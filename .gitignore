@@ -1,0 +1,29 @@
+# dependencies and build output
+node_modules/
+/dist/
+*.tsbuildinfo
+
+# local environment (per-machine settings)
+.env
+.env.local
+.env.*.local
+
+# portable Node.js used on machines without a system install
+.tools/
+
+# design tooling scratch output
+.taste-skill/
+
+# editor and OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# test artefacts
+test-results/
+playwright-report/
+.screenshots/
+
+# local development data (the backend's stand-in for the Google Sheet)
+.data/

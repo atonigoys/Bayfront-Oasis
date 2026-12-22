@@ -1,0 +1,176 @@
+import type {
+  BookingSource,
+  BookingStatus,
+  ExpenseCategory,
+  GalleryCategory,
+  PaymentMethod,
+  PaymentStatus,
+  PriceBasis,
+  ProductKind,
+  ReservationType,
+  SaleCategory,
+  UserRole,
+} from "@/types/domain";
+
+export const BRAND = {
+  name: "Bayfront Oasis",
+  legalName: "Bayfront-Oasis Events Place & Resto Bar",
+  tagline: "Where Memorable Moments Meet Exceptional Hospitality.",
+  /** The full badge logo (transparent background). Its lettering is dark, so show it on a light surface. */
+  logo: "/images/brand/logo.png",
+  /** The round sunset scene from the logo, for small sizes: beside the name, and the browser tab. */
+  emblem: "/images/brand/emblem.png",
+  /** The "Bayfront-Oasis" name as drawn lettering (brown, gold leaf), and an ivory version for dark photographs. */
+  wordmark: "/images/brand/wordmark.png",
+  wordmarkLight: "/images/brand/wordmark-light.png",
+} as const;
+
+export const roleLabels: Record<UserRole, string> = {
+  admin: "Administrator",
+  staff: "Staff",
+};
+
+export const bookingStatusLabels: Record<BookingStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+export const bookingStatuses = Object.keys(bookingStatusLabels) as BookingStatus[];
+
+export const reservationTypeLabels: Record<ReservationType, string> = {
+  dining: "Dining",
+  event: "Event",
+};
+
+export const bookingSourceLabels: Record<BookingSource, string> = {
+  website: "Website",
+  staff: "Entered by staff",
+  phone: "Phone",
+  walk_in: "Walk-in",
+};
+
+export const saleCategoryLabels: Record<SaleCategory, string> = {
+  restaurant: "Restaurant",
+  event: "Event",
+  other: "Other",
+};
+export const saleCategories = Object.keys(saleCategoryLabels) as SaleCategory[];
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  cash: "Cash",
+  gcash: "GCash",
+  bank_transfer: "Bank Transfer",
+  other: "Other",
+};
+export const paymentMethods = Object.keys(paymentMethodLabels) as PaymentMethod[];
+
+export const paymentStatusLabels: Record<PaymentStatus, string> = {
+  paid: "Paid",
+  partial: "Partially Paid",
+  unpaid: "Unpaid",
+  refunded: "Refunded",
+};
+export const paymentStatuses = Object.keys(paymentStatusLabels) as PaymentStatus[];
+
+export const expenseCategoryLabels: Record<ExpenseCategory, string> = {
+  ingredients_supplies: "Ingredients and Supplies",
+  utilities: "Utilities",
+  payroll: "Payroll",
+  maintenance: "Maintenance",
+  event_preparation: "Event Preparation",
+  equipment: "Equipment",
+  operational: "Operational Expenses",
+  miscellaneous: "Miscellaneous",
+};
+export const expenseCategories = Object.keys(expenseCategoryLabels) as ExpenseCategory[];
+
+export const productKindLabels: Record<ProductKind, string> = {
+  food: "Food",
+  beverage: "Beverage",
+  other: "Other",
+};
+export const productKinds = Object.keys(productKindLabels) as ProductKind[];
+
+export const galleryCategoryLabels: Record<GalleryCategory, string> = {
+  waterfront: "Waterfront views",
+  interiors: "Restaurant interiors",
+  dining: "Dining experiences",
+  events: "Events and celebrations",
+  venue: "Venue",
+};
+export const galleryCategories = Object.keys(galleryCategoryLabels) as GalleryCategory[];
+
+export const priceBasisLabels: Record<PriceBasis, string> = {
+  per_event: "per event",
+  per_guest: "per guest",
+};
+
+/**
+ * Data series colours. The order is fixed and was validated for colour-vision
+ * deficiency against a white chart surface; a series keeps its colour wherever
+ * it appears, and a filter never repaints the survivors.
+ */
+export const chartColors = {
+  series: ["#0087a2", "#c08a1e", "#8a4490", "#c2553a", "#3b72bd", "#5f8f2f"],
+  grid: "#eee7dc",
+  axis: "#cfc4b4",
+  quiet: "#bdb3a6",
+  ink: "#252525",
+  inkMuted: "#6e6257",
+  surface: "#ffffff",
+} as const;
+
+export const saleCategoryColors: Record<SaleCategory, string> = {
+  restaurant: chartColors.series[0],
+  event: chartColors.series[1],
+  other: chartColors.series[2],
+};
+
+export const paymentMethodColors: Record<PaymentMethod, string> = {
+  cash: chartColors.series[0],
+  gcash: chartColors.series[1],
+  bank_transfer: chartColors.series[2],
+  other: chartColors.series[3],
+};
+
+/** Measures plotted together on the revenue charts. */
+export const measureColors = {
+  revenue: chartColors.series[0],
+  collected: chartColors.series[1],
+  expenses: chartColors.series[2],
+} as const;
+
+/**
+ * Placeholder stock photography bundled with the site (see public/images/stock/README.md).
+ * Used wherever the business has not uploaded its own image yet.
+ */
+export const stockImages = {
+  hero: "/images/stock/hero-bay-sunset.jpg",
+  intro: "/images/stock/venue-terrace.jpg",
+  about: "/images/stock/venue-pavilion.jpg",
+  aboutSecondary: "/images/stock/venue-interior.jpg",
+  shore: "/images/stock/venue-shore.jpg",
+  dining: "/images/stock/dining-table.jpg",
+  diningPlate: "/images/stock/dining-plate.jpg",
+  diningSpread: "/images/stock/dining-spread.jpg",
+  bar: "/images/stock/bar-pour.jpg",
+  events: "/images/stock/event-anniversary.jpg",
+  bayMorning: "/images/stock/bay-morning.jpg",
+  bayBeach: "/images/stock/bay-beach.jpg",
+} as const;
+
+export const eventStockImages: Record<string, string> = {
+  weddings: "/images/stock/event-wedding.jpg",
+  "birthday-celebrations": "/images/stock/event-birthday.jpg",
+  anniversaries: "/images/stock/event-anniversary.jpg",
+  "corporate-gatherings": "/images/stock/event-corporate.jpg",
+  "family-celebrations": "/images/stock/event-family.jpg",
+  "private-events": "/images/stock/event-private.jpg",
+};
+
+export function isStockImage(url: string | null | undefined): boolean {
+  return !url || url.startsWith("/images/stock/");
+}
+
+export const PAGE_SIZE = 25;
