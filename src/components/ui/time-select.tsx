@@ -49,20 +49,21 @@ export function TimeSelect({
   ...props
 }: TimeSelectProps) {
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const viewportRef = React.useRef<HTMLDivElement>(null);
+  const startLater = React.useRef(false);
 
   function onOpenChange(open: boolean) {
     if (!open) return;
     makeRoomBelow(triggerRef.current, LIST_HEIGHT);
-    if (value) return;
-    // After Radix has placed the list and focused its first item.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const item = viewportRef.current?.querySelector<HTMLElement>(`[data-time="${OPENS_AT}"]`);
-        item?.focus({ preventScroll: true });
-        item?.scrollIntoView({ block: "start", behavior: "instant" });
-      }),
-    );
+    startLater.current = !value;
+  }
+
+  // Radix focuses the first item once the list is in place. With nothing chosen, move on to OPENS_AT.
+  function onFirstFocus(event: React.FocusEvent<HTMLDivElement>) {
+    if (!startLater.current) return;
+    startLater.current = false;
+    const item = event.currentTarget.querySelector<HTMLElement>(`[data-time="${OPENS_AT}"]`);
+    item?.focus({ preventScroll: true });
+    item?.scrollIntoView({ block: "start", behavior: "instant" });
   }
 
   return (
@@ -97,7 +98,7 @@ export function TimeSelect({
           <SelectPrimitive.ScrollUpButton className="grid h-7 shrink-0 place-items-center border-b border-line text-muted">
             <ChevronUp className="size-4" aria-hidden />
           </SelectPrimitive.ScrollUpButton>
-          <SelectPrimitive.Viewport ref={viewportRef} className="min-h-0 p-1.5">
+          <SelectPrimitive.Viewport onFocusCapture={onFirstFocus} className="min-h-0 p-1.5">
             {clearLabel ? <Item value={NONE}>{clearLabel}</Item> : null}
             {timeChoices(value, after).map((time) => (
               <Item key={time} value={time}>
