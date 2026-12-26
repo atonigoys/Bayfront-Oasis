@@ -32,7 +32,7 @@ import {
   validateStep,
 } from "@/features/reservations-public/wizard";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { priceBasisLabels } from "@/lib/constants";
+import { priceBasisLabels, RESERVATION_HOURS } from "@/lib/constants";
 import { addDays, formatDate, formatTime, nowTimeInManila, todayInManila } from "@/lib/dates";
 import { isBackendConfigured } from "@/lib/env";
 import { getErrorMessage } from "@/lib/errors";
@@ -498,11 +498,12 @@ export default function ReservePage() {
                     />
                   )}
                 </Field>
-                <Field label="Preferred time" error={errors.time} hint="Philippine time.">
+                <Field label="Preferred time" error={errors.time} hint={`${formatTime(RESERVATION_HOURS.first)} to ${formatTime(RESERVATION_HOURS.last)}, Philippine time.`}>
                   {(p) => (
                     <TimeSelect
                       {...p}
                       className={controlSize}
+                      hours={RESERVATION_HOURS}
                       after={values.date === today ? nowTimeInManila().slice(0, 5) : undefined}
                       value={values.time}
                       onValueChange={(time) => set("time", time)}

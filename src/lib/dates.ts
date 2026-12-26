@@ -153,11 +153,11 @@ export function formatTime(time: string | null | undefined): string {
 export const halfHourTimes: readonly string[] = Array.from({ length: 48 }, (_, i) => `${pad(Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 
 /**
- * The half hours to offer, leaving out those up to `after`. The current value is
+ * The half hours to offer, leaving out those up to `after` and outside `hours`. The current value is
  * always included, so a reservation saved at another minute keeps its time.
  */
-export function timeChoices(current: string, after?: string): string[] {
-  const times = halfHourTimes.filter((t) => !after || t > after);
+export function timeChoices(current: string, after?: string, hours?: { first: string; last: string }): string[] {
+  const times = halfHourTimes.filter((t) => (!after || t > after) && (!hours || (t >= hours.first && t <= hours.last)));
   return current && !times.includes(current) ? [...times, current].sort() : times;
 }
 

@@ -19,6 +19,8 @@ interface TimeSelectProps extends Partial<FieldControlProps> {
   onValueChange: (value: string) => void;
   /** Offer only times later than this (HH:MM). */
   after?: string;
+  /** Offer only times from first to last (HH:MM). */
+  hours?: { first: string; last: string };
   placeholder?: string;
   /** Adds a first choice with this text that clears the time. */
   clearLabel?: string;
@@ -44,6 +46,7 @@ export function TimeSelect({
   value,
   onValueChange,
   after,
+  hours,
   placeholder = "Choose a time",
   clearLabel,
   className,
@@ -105,12 +108,12 @@ export function TimeSelect({
             className="min-h-0 overscroll-contain p-1.5 [scrollbar-color:var(--color-line-strong)_transparent]! [scrollbar-width:thin]! [&::-webkit-scrollbar]:block!"
           >
             {clearLabel ? <Item value={NONE}>{clearLabel}</Item> : null}
-            {timeChoices(value, after).map((time) => (
+            {timeChoices(value, after, hours).map((time) => (
               <Item key={time} value={time}>
                 {formatTime(time)}
               </Item>
             ))}
-            {!value && timeChoices(value, after).length === 0 ? (
+            {!value && timeChoices(value, after, hours).length === 0 ? (
               <p className="px-3 py-4 text-sm text-muted">No times left today. Choose another date.</p>
             ) : null}
           </SelectPrimitive.Viewport>

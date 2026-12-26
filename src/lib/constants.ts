@@ -43,6 +43,9 @@ export const reservationTypeLabels: Record<ReservationType, string> = {
   event: "Event",
 };
 
+/** The first and last times a visitor can request on the website, every day. Staff can enter any time. */
+export const RESERVATION_HOURS = { first: "10:00", last: "21:00" } as const;
+
 /** From this many guests an event takes the whole venue. The database enforces it (private.event_is_exclusive). */
 export const EXCLUSIVE_EVENT_GUESTS = 100;
 

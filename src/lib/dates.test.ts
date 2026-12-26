@@ -115,6 +115,13 @@ describe("time choices", () => {
     expect(timeChoices("", "22:33")).toEqual(["23:00", "23:30"]);
     expect(timeChoices("", "22:30")[0]).toBe("23:00");
   });
+  it("keeps to the given hours", () => {
+    const hours = { first: "10:00", last: "21:00" };
+    const times = timeChoices("", undefined, hours);
+    expect([times.length, times[0], times.at(-1)]).toEqual([23, "10:00", "21:00"]);
+    expect(timeChoices("", "20:10", hours)).toEqual(["20:30", "21:00"]);
+    expect(timeChoices("", "21:00", hours)).toEqual([]);
+  });
   it("keeps a time saved at another minute", () => {
     expect(timeChoices("18:35")).toContain("18:35");
     expect(timeChoices("18:35")).toHaveLength(49);

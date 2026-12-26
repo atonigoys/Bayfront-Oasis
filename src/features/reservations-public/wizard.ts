@@ -1,4 +1,5 @@
-import { addDays, isISODate, nowTimeInManila } from "@/lib/dates";
+import { RESERVATION_HOURS } from "@/lib/constants";
+import { addDays, formatTime, isISODate, nowTimeInManila } from "@/lib/dates";
 import type { ReservationType } from "@/types/domain";
 import { emailPattern, isValidPhone, MAX_DAYS_AHEAD, MAX_GUESTS, MAX_REQUEST_LENGTH } from "./api";
 
@@ -83,6 +84,9 @@ export function validateStep(
     else if (values.date > addDays(today, MAX_DAYS_AHEAD)) errors.date = "Choose a date within the next two years.";
 
     if (!/^\d{2}:\d{2}/.test(values.time)) errors.time = "Choose a preferred time.";
+    else if (values.time.slice(0, 5) < RESERVATION_HOURS.first || values.time.slice(0, 5) > RESERVATION_HOURS.last) {
+      errors.time = `Choose a time from ${formatTime(RESERVATION_HOURS.first)} to ${formatTime(RESERVATION_HOURS.last)}.`;
+    }
     else if (values.date === today && values.time.slice(0, 5) <= now.slice(0, 5)) {
       errors.time = "That time has already passed today. Choose a later time.";
     }
