@@ -1,5 +1,6 @@
 import type { CellDef, RowInput, Styles } from "jspdf-autotable";
 import { formatDate } from "@/lib/dates";
+import { fitLogo, loadExportLogo } from "./logo";
 import {
   type ExportCellType,
   type ExportColumn,
@@ -67,24 +68,35 @@ export async function exportPdf(report: ReportExport): Promise<void> {
 
   doc.setProperties({ title: `${report.title} - ${report.periodLabel}`, author: report.businessName, creator: report.businessName });
 
-  // Heading
+  // Heading: the logo, with the report's details beside it
+  const logo = await loadExportLogo(report.logoUrl);
+  let textX = margin;
+  let logoBottom = 0;
   let y = margin + 4;
+  if (logo) {
+    const size = fitLogo(logo, 50, 27);
+    const top = margin - 4;
+    doc.addImage(logo.dataUrl, "PNG", margin, top, size.width, size.height, "logo", "FAST");
+    textX = margin + size.width + 6;
+    logoBottom = top + size.height;
+    y = top + 7;
+  }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(15);
   doc.setTextColor(...ESPRESSO);
-  doc.text(pdfSafe(report.businessName), margin, y);
+  doc.text(pdfSafe(report.businessName), textX, y);
   y += 7.5;
   doc.setFontSize(12);
   doc.setTextColor(...INK);
-  doc.text(pdfSafe(report.title), margin, y);
+  doc.text(pdfSafe(report.title), textX, y);
   y += 5.5;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(...MUTED);
-  doc.text(pdfSafe(`Period: ${report.periodLabel}`), margin, y);
+  doc.text(pdfSafe(`Period: ${report.periodLabel}`), textX, y);
   y += 4.5;
-  doc.text(pdfSafe(`Generated: ${report.generatedAt} (Philippine time)`), margin, y);
-  y += 3;
+  doc.text(pdfSafe(`Generated: ${report.generatedAt} (Philippine time)`), textX, y);
+  y = Math.max(y + 3, logoBottom + 2);
 
   const notes = report.includesSampleData ? [SAMPLE_DATA_NOTE, ...report.notes] : report.notes;
   if (notes.length > 0) {

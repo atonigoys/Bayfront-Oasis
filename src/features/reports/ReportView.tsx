@@ -7,6 +7,7 @@ import { ChartCard, type ChartTable, type LegendItem } from "@/components/charts
 import { Button } from "@/components/ui/button";
 import { Card, ErrorState, LoadingBlock, Pagination, Table, TD, TFoot, TH, THead, TR } from "@/components/ui/display";
 import { type DateRange, formatDate, formatDateRange, formatDateTime } from "@/lib/dates";
+import { BRAND } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
 import type { ExportCellType, ExportSummaryItem, ExportTable, ExportValue, ReportExport } from "@/lib/export";
 import { formatNumber, formatPercent, formatPeso } from "@/lib/money";
@@ -175,6 +176,10 @@ function ReportTable({ table, showAll }: { table: ExportTable; showAll: boolean 
   );
 }
 
+/** Tables with more columns than this print sideways, as they do in the PDF. */
+const PORTRAIT_COLUMNS = 6;
+const landscapeStyles = "@media print { @page { size: landscape; } }";
+
 const printStyles = `
 @media print {
   .report-print .report-table { break-inside: auto; }
@@ -219,6 +224,7 @@ export function ReportView({
         slug: def.id,
         title: def.title,
         businessName: settings.business_name || settings.legal_name || "Bayfront Oasis",
+        logoUrl: settings.logo_url,
         periodLabel,
         from: range.from,
         to: range.to,
@@ -257,15 +263,21 @@ export function ReportView({
   return (
     <div className="report-print">
       <style>{printStyles}</style>
+      {body?.tables.some((table) => table.columns.length > PORTRAIT_COLUMNS) ? <style>{landscapeStyles}</style> : null}
 
       {/* The printed heading. On screen the page header carries this. */}
       <div className="print-only mb-4">
-        <p className="text-lg font-semibold text-espresso">{report?.businessName ?? settings.business_name}</p>
-        <p className="text-base font-semibold text-charcoal">{def.title}</p>
-        <p className="text-xs text-muted">
-          Period: {periodLabel} · Generated {generatedAt} (Philippine time)
-          {sample ? " · Includes sample data" : ""}
-        </p>
+        <div className="flex items-center gap-4">
+          <img src={settings.logo_url || BRAND.logo} alt="" className="h-24 w-auto max-w-48 object-contain" />
+          <div>
+            <p className="text-lg font-semibold text-espresso">{report?.businessName ?? settings.business_name}</p>
+            <p className="text-base font-semibold text-charcoal">{def.title}</p>
+            <p className="text-xs text-muted">
+              Period: {periodLabel} · Generated {generatedAt} (Philippine time)
+              {sample ? " · Includes sample data" : ""}
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">

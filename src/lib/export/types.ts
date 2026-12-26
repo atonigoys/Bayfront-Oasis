@@ -54,6 +54,8 @@ export interface ReportExport {
   slug: string;
   title: string;
   businessName: string;
+  /** A logo uploaded in Settings. The built-in one is used when there is none. */
+  logoUrl?: string | null;
   /** The period in words: "Dec 1 – 21, 2026". */
   periodLabel: string;
   from: string;
