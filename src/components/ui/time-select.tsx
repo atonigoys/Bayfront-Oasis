@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { Check, Clock } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import * as React from "react";
 import { formatTime, timeChoices } from "@/lib/dates";
@@ -10,7 +10,8 @@ import { controlClass } from "./input";
 const NONE = "none";
 /** Where the list opens when nothing is chosen yet, so nobody scrolls past the small hours. */
 const OPENS_AT = "10:00";
-const LIST_HEIGHT = 320;
+/** The list shrinks to the space below the field; the page moves only when there is less than this. */
+const MIN_LIST_HEIGHT = 220;
 
 interface TimeSelectProps extends Partial<FieldControlProps> {
   /** HH:MM, or "" for none. */
@@ -53,7 +54,7 @@ export function TimeSelect({
 
   function onOpenChange(open: boolean) {
     if (!open) return;
-    makeRoomBelow(triggerRef.current, LIST_HEIGHT);
+    makeRoomBelow(triggerRef.current, MIN_LIST_HEIGHT);
     startLater.current = !value;
   }
 
@@ -61,9 +62,12 @@ export function TimeSelect({
   function onFirstFocus(event: React.FocusEvent<HTMLDivElement>) {
     if (!startLater.current) return;
     startLater.current = false;
-    const item = event.currentTarget.querySelector<HTMLElement>(`[data-time="${OPENS_AT}"]`);
-    item?.focus({ preventScroll: true });
-    item?.scrollIntoView({ block: "start", behavior: "instant" });
+    const list = event.currentTarget;
+    const item = list.querySelector<HTMLElement>(`[data-time="${OPENS_AT}"]`);
+    if (!item) return;
+    item.focus({ preventScroll: true });
+    // Scroll the list only, never the page.
+    list.scrollTop += item.getBoundingClientRect().top - list.getBoundingClientRect().top - 6;
   }
 
   return (
@@ -95,10 +99,11 @@ export function TimeSelect({
           avoidCollisions={false}
           className="z-[60] flex max-h-[min(20rem,calc(var(--radix-select-content-available-height)-0.75rem))] w-[var(--radix-select-trigger-width)] min-w-40 flex-col overflow-hidden rounded-md border border-line bg-white shadow-raised data-[state=open]:animate-fade-in"
         >
-          <SelectPrimitive.ScrollUpButton className="grid h-7 shrink-0 place-items-center border-b border-line text-muted">
-            <ChevronUp className="size-4" aria-hidden />
-          </SelectPrimitive.ScrollUpButton>
-          <SelectPrimitive.Viewport onFocusCapture={onFirstFocus} className="min-h-0 p-1.5">
+          {/* An ordinary scrollbar: Radix hides it and offers arrows that race through the list on hover. */}
+          <SelectPrimitive.Viewport
+            onFocusCapture={onFirstFocus}
+            className="min-h-0 overscroll-contain p-1.5 [scrollbar-color:var(--color-line-strong)_transparent]! [scrollbar-width:thin]! [&::-webkit-scrollbar]:block!"
+          >
             {clearLabel ? <Item value={NONE}>{clearLabel}</Item> : null}
             {timeChoices(value, after).map((time) => (
               <Item key={time} value={time}>
@@ -109,9 +114,6 @@ export function TimeSelect({
               <p className="px-3 py-4 text-sm text-muted">No times left today. Choose another date.</p>
             ) : null}
           </SelectPrimitive.Viewport>
-          <SelectPrimitive.ScrollDownButton className="grid h-7 shrink-0 place-items-center border-t border-line text-muted">
-            <ChevronDown className="size-4" aria-hidden />
-          </SelectPrimitive.ScrollDownButton>
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>

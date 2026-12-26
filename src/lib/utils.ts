@@ -42,8 +42,10 @@ export function isNonEmpty<T>(value: T | null | undefined): value is T {
   return value !== null && value !== undefined;
 }
 
-/** Scrolls a field up when there is less than `height` px below it, so its popup can open downward. */
+/** Makes sure there are `height` px below a field for its popup, scrolling only by what is missing. */
 export function makeRoomBelow(field: HTMLElement | null, height: number): void {
   if (!field || window.innerHeight - field.getBoundingClientRect().bottom >= height) return;
-  field.scrollIntoView({ block: "start", behavior: "instant" });
+  field.style.scrollMarginBottom = `${height}px`;
+  field.scrollIntoView({ block: "nearest", behavior: "instant" });
+  field.style.scrollMarginBottom = "";
 }
