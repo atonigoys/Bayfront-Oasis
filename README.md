@@ -5,7 +5,7 @@ The website and business management platform for Bayfront-Oasis Events Place & R
 - **Public website** at `/`: home, about, events and celebrations, dining menu, gallery, contact, online reservation requests and a reservation status lookup.
 - **Dashboard** at `/admin`: reservations, sales transactions, customers, menu, event packages, expenses, revenue analytics, financial performance, reports (PDF, Excel, print), website content, staff, audit log and settings.
 
-Built with React, TypeScript, Tailwind CSS, Radix UI components in the shadcn/ui style, Lucide icons and Recharts. The records live in a **Google Sheet**, behind a Google Apps Script web app that enforces the business rules and permissions (see [backend/README.md](backend/README.md)).
+Built with React, TypeScript, Tailwind CSS, Radix UI components in the shadcn/ui style, Lucide icons and Recharts. The backend is **Neon**: Postgres holds the records and enforces the business rules and permissions, with Neon Auth for sign-in and Neon Object Storage for files (see [neon/README.md](neon/README.md)).
 
 ## Run it on your computer
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. In development the same backend code runs inside the development server and keeps its records in `.data/db.json`, so everything works without a Google account. Delete the `.data` folder to start again from empty.
+Copy `.env.example` to `.env.local` first; it points to the Neon `dev` branch, which is separate from the live site's data. Then open http://localhost:5173. `VITE_*` variables already set in the terminal override `.env.local`, so check them if the wrong records appear.
 
 This computer has no system-wide Node.js, so a portable copy sits in `.tools/` (it is not part of the repository). `run.cmd` uses it for you:
 
@@ -24,19 +24,18 @@ This computer has no system-wide Node.js, so a portable copy sits in `.tools/` (
 run                 starts the development server
 run build           builds the site into dist\
 run test            runs the tests
-run backend:build   writes backend\dist\Code.gs for Apps Script
 ```
 
 On first use, open `/admin`: it asks you to create the owner account.
 
 ## Put it online (once)
 
-1. **Connect the Google Sheet.** Follow [backend/README.md](backend/README.md): create the sheet, paste in `backend/dist/Code.gs`, run `setup`, deploy it as a web app and copy its `/exec` URL.
-2. **Tell the website where the backend is.** Set `VITE_API_URL` to that URL: copy `.env.example` to `.env.local` for a local build, or set it in the hosting provider's environment settings (on Vercel: Project → Settings → Environment Variables). `vercel.json` already routes every page to the app.
+1. **Set up the Neon branch.** Follow [neon/README.md](neon/README.md).
+2. **Tell the website where the backend is.** Set `VITE_NEON_URL` and `VITE_NEON_FUNCTION_URL` in the hosting provider's environment settings (on Vercel: Project → Settings → Environment Variables). The live site uses the `production` branch. The addresses are built into the site, so redeploy after changing them.
 3. **Build and deploy the website:** `npm run build` produces `dist/`.
 4. **Create the owner account.** Open `/admin`. The first visit shows a one-time form that creates the first administrator. After that, add staff from **Staff** in the dashboard.
 
-A build made without `VITE_API_URL` still shows the public website with its default text and placeholder photographs; online reservations then say they are not connected yet, and `/admin` explains how to connect the backend.
+A build made without `VITE_NEON_URL` still shows the public website with its default text and placeholder photographs; online reservations then say they are not connected yet, and `/admin` explains how to connect the backend.
 
 ### Trying it with sample data
 
@@ -55,7 +54,7 @@ A build made without `VITE_API_URL` still shows the public website with its defa
 | Event packages, website content, staff, settings, audit log | No | Yes |
 | Delete customers, reservations, menu items | No | Yes |
 
-The dashboard hides what a role cannot use, and the backend refuses it independently on every request, so the rules hold even if someone bypasses the interface. Nobody except the sheet's owner needs access to the Google Sheet itself.
+The dashboard hides what a role cannot use, and the backend refuses it independently on every request, so the rules hold even if someone bypasses the interface.
 
 ## How the money figures are defined
 
@@ -70,7 +69,7 @@ Every figure on the dashboard and in reports is calculated from the recorded tra
 Rules the backend enforces:
 
 - A sale's subtotal, discount, total, amount paid, balance and payment status are calculated from its line items and payment entries. They cannot be typed in.
-- Sales, line items and payments change only through backend actions (`save_sale`, `record_payment`, `record_refund`, `void_payment`, `void_sale`) that validate every entry. A payment cannot exceed the balance due.
+- Sales, line items and payments change only through database functions (`save_sale`, `record_payment`, `record_refund`, `void_payment`, `void_sale`) that validate every entry. A payment cannot exceed the balance due.
 - A deposit is a payment recorded on a reservation. Converting the reservation creates one sale and moves the existing deposit onto it. Nothing is copied, so no amount is counted twice, and a reservation can be converted only once.
 - Nothing financial is deleted. Mistakes are voided with a reason and stay on record.
 - Changes to records are written to the audit log with who made them and when.
@@ -84,21 +83,21 @@ The printed receipt is an acknowledgement of payment. It is not a BIR-registered
 - **Photographs.** The pictures in `public/images/stock` are licensed stock placeholders (see the README there), not photographs of the venue. Replace them in **Website**; the **Launch checklist** there lists what is still a placeholder.
 - **Content.** Packages, prices, menu items, contact details, opening hours and testimonials start empty on purpose. Enter the real ones in the dashboard; the website shows a section only when it has content.
 - **Sample data.** Remove it in **Settings** before real use.
-- **Google Sheets limits.** Read "Limits to know about" in [backend/README.md](backend/README.md): requests take a second or more, and the sheet must not be edited by hand.
+- **Backups.** The Neon Free plan keeps about 6 hours of history. Arrange longer retention or regular backups.
 
 ## Tests
 
 ```
-npm test            # unit tests, backend rules, and code-against-schema checks
+npm test            # unit tests and database rules
 npm run typecheck
 npm run build
 ```
 
 - `src/lib/*.test.ts` covers peso arithmetic and Philippine date handling.
-- `backend/tests/backend.test.mjs` runs the real backend code against an in-memory store and tests accounts and sign-in, totals and rounding, payments, refunds, voids, deposits, conversion, reservation requests, access rules for visitors, staff and administrators, the audit trail, reports reconciling with the records, uploads, and sample data.
-- `backend/tests/contract.test.mjs` reads the application code and checks that every table, column and backend action it names exists, and that every column it writes is one its role may write.
+- `archive/supabase/tests/database.test.mjs` applies the database migrations to an in-memory Postgres and tests access rules, totals and rounding, payments, refunds, voids, deposits, conversion, reservation requests, reports, the audit trail and sample data.
+- `neon/tests/booking-safety.test.mjs` tests event clashes, whole-venue events, editing reservations and website request limits.
 
-The tests cannot exercise Google's own services (Sheets, Drive, the web app). Check the first real setup by hand, as described in [backend/README.md](backend/README.md).
+The tests do not cover Neon's own services (Auth, the Data API, Object Storage). Check those by hand on the `dev` branch.
 
 ## Where things are
 
@@ -113,11 +112,10 @@ src/
   features/            data access and components per area (sales, bookings, customers, ...)
   lib/                 money, dates, export, backend client (db.ts)
   types/domain.ts      shapes of the stored records
-backend/
-  src/                 the backend: tables, rules, reports, accounts, Sheets storage
-  local/               runs the backend on this computer for development and tests
-  tests/               backend and contract tests
-  build.mjs            builds dist/Code.gs for Apps Script
+neon/                  Neon setup guide, migrations and tests
+functions/             the "bayfront" Neon Function (stored files)
 public/images/stock/   placeholder photographs
-archive/supabase/      an earlier PostgreSQL version of the backend, kept for reference only
+archive/supabase/      the base database migrations and their tests, still used by Neon
+backend/               the retired Google Sheets backend, not used
+archive/sheets-frontend/  its website client, not used
 ```
