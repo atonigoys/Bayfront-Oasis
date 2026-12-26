@@ -76,7 +76,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (!profile?.is_active || seenFor.current === profile.id) return;
     seenFor.current = profile.id;
-    void db.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", profile.id);
+    // The request is only sent once something waits for it. A failure here must not get in anyone's way.
+    db.from("profiles")
+      .update({ last_seen_at: new Date().toISOString() })
+      .eq("id", profile.id)
+      .then(
+        ({ error }: { error: unknown }) => {
+          if (error) console.warn("The sign-in time could not be recorded.", error);
+        },
+        (error: unknown) => console.warn("The sign-in time could not be recorded.", error),
+      );
   }, [profile]);
 
   let status: AuthStatus;

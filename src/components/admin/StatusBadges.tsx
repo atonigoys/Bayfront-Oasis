@@ -1,6 +1,6 @@
-import { Ban, Check, CircleDashed, CircleDot, Clock, Undo2 } from "lucide-react";
+import { Ban, Check, CircleAlert, CircleDashed, CircleDot, Clock, Undo2 } from "lucide-react";
 import { Badge, type BadgeProps } from "@/components/ui/display";
-import { bookingStatusLabels, paymentStatusLabels } from "@/lib/constants";
+import { bookingStatusLabels, NO_PRICE_LABEL, paymentStatusLabels, saleHasNoPrice } from "@/lib/constants";
 import type { BookingStatus, PaymentStatus, Sale } from "@/types/domain";
 
 /** Each status pairs a colour with an icon and a word, so it reads without colour. */
@@ -53,13 +53,27 @@ export function PaymentStatusBadge({ status, className }: { status: PaymentStatu
   );
 }
 
-/** Payment status for a sale, or "Voided" when the transaction has been voided. */
-export function SaleStatusBadge({ sale, className }: { sale: Pick<Sale, "payment_status" | "voided_at">; className?: string }) {
+/** Payment status for a sale, "Voided" when it has been voided, or "No price set" while it has nothing to bill. */
+export function SaleStatusBadge({
+  sale,
+  className,
+}: {
+  sale: Pick<Sale, "payment_status" | "voided_at" | "subtotal">;
+  className?: string;
+}) {
   if (sale.voided_at) {
     return (
       <Badge tone="neutral" className={className}>
         <Ban className="size-3" aria-hidden />
         Voided
+      </Badge>
+    );
+  }
+  if (saleHasNoPrice(sale)) {
+    return (
+      <Badge tone="warning" className={className}>
+        <CircleAlert className="size-3" aria-hidden />
+        {NO_PRICE_LABEL}
       </Badge>
     );
   }

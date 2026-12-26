@@ -77,6 +77,16 @@ export const paymentStatusLabels: Record<PaymentStatus, string> = {
   unpaid: "Unpaid",
   refunded: "Refunded",
 };
+
+/**
+ * A sale with no priced items yet, such as a reservation converted without a
+ * quoted total. The database calls it "paid" because nothing is owed.
+ */
+export function saleHasNoPrice(sale: { subtotal: number; payment_status: PaymentStatus }): boolean {
+  return Number(sale.subtotal) === 0 && sale.payment_status === "paid";
+}
+export const NO_PRICE_LABEL = "No price set";
+
 export const paymentStatuses = Object.keys(paymentStatusLabels) as PaymentStatus[];
 
 export const expenseCategoryLabels: Record<ExpenseCategory, string> = {

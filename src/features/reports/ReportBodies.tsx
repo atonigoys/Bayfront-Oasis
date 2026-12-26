@@ -6,7 +6,9 @@ import {
   measureColors,
   paymentMethodColors,
   paymentMethodLabels,
+  NO_PRICE_LABEL,
   paymentStatusLabels,
+  saleHasNoPrice,
   saleCategoryColors,
   saleCategoryLabels,
 } from "@/lib/constants";
@@ -154,7 +156,7 @@ function transactionsTable(detail: DetailRows<SaleReportRow>, title: string): Ex
           paid: Number(s.amount_paid),
           refunded: Number(s.amount_refunded),
           balance: Number(s.balance_due),
-          status: paymentStatusLabels[s.payment_status] ?? s.payment_status,
+          status: saleHasNoPrice(s) ? NO_PRICE_LABEL : (paymentStatusLabels[s.payment_status] ?? s.payment_status),
         },
       }),
     ),

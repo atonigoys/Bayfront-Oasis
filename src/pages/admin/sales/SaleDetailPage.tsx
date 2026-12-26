@@ -30,7 +30,7 @@ import { RecordPaymentDialog, RefundDialog } from "@/features/payments/PaymentDi
 import { PaymentsTable } from "@/features/payments/PaymentsTable";
 import { type SaleDetail, useSale, voidSale } from "@/features/sales/api";
 import { SaleHistory } from "@/features/sales/SaleHistory";
-import { saleCategoryLabels } from "@/lib/constants";
+import { saleCategoryLabels, saleHasNoPrice } from "@/lib/constants";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatNumber, formatPeso, toCentavos } from "@/lib/money";
 import { invalidateFinancials } from "@/lib/query";
@@ -302,7 +302,9 @@ function SaleView({ sale }: { sale: SaleDetail }) {
                     ? "Everything collected has been refunded, so nothing further is due."
                     : sale.balance_due > 0
                       ? "Billed is what was sold; collected is what has actually been received."
-                      : "Paid in full."}
+                      : saleHasNoPrice(sale)
+                        ? "No price has been set. Edit this transaction to add its items and prices."
+                        : "Paid in full."}
               </p>
             </CardBody>
           </Card>

@@ -22,7 +22,7 @@ import {
 import { Checkbox, SearchInput, Select } from "@/components/ui/input";
 import { type SalesFilters, type SaleStatusFilter, useSalesPage, useSalesTotals } from "@/features/sales/api";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { PAGE_SIZE, paymentStatusLabels, saleCategories, saleCategoryLabels } from "@/lib/constants";
+import { NO_PRICE_LABEL, PAGE_SIZE, paymentStatusLabels, saleCategories, saleCategoryLabels } from "@/lib/constants";
 import { formatDate, formatDateRange } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { cn, plural } from "@/lib/utils";
@@ -34,6 +34,7 @@ const statusOptions: { value: SaleStatusFilter; label: string }[] = [
   { value: "partial", label: paymentStatusLabels.partial },
   { value: "paid", label: paymentStatusLabels.paid },
   { value: "refunded", label: paymentStatusLabels.refunded },
+  { value: "no_price", label: NO_PRICE_LABEL },
 ];
 
 function readCategory(value: string | null): SaleCategory | null {

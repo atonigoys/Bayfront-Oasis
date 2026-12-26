@@ -175,6 +175,7 @@ export type CustomerSaleRow = Pick<
   | "reference"
   | "sale_date"
   | "category"
+  | "subtotal"
   | "total"
   | "amount_paid"
   | "amount_refunded"
@@ -194,7 +195,7 @@ export async function fetchCustomerSales(customerId: string, limit = 200): Promi
   const { data, error, count } = await db
     .from("sales")
     .select(
-      "id, reference, sale_date, category, total, amount_paid, amount_refunded, balance_due, payment_status, voided_at, is_sample",
+      "id, reference, sale_date, category, subtotal, total, amount_paid, amount_refunded, balance_due, payment_status, voided_at, is_sample",
       { count: "exact" },
     )
     .eq("customer_id", customerId)

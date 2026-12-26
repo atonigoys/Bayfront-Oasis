@@ -27,7 +27,7 @@ export interface SaleDetail extends Sale {
 }
 
 /** "open" means still owed: unpaid or partially paid. */
-export type SaleStatusFilter = PaymentStatus | "open";
+export type SaleStatusFilter = PaymentStatus | "open" | "no_price";
 
 export interface SalesFilters {
   /** Reference, or a customer's name, phone or email. */
@@ -107,6 +107,9 @@ function applyFilters<Q>(query: Q, filters: SalesFilters, searchFilter: string |
   if (filters.range) q = q.gte("sale_date", filters.range.from).lte("sale_date", filters.range.to);
   if (filters.category) q = q.eq("category", filters.category);
   if (filters.status === "open") q = q.in("payment_status", ["unpaid", "partial"]);
+  // The database calls a sale with no price "paid"; here they are told apart (see saleHasNoPrice).
+  else if (filters.status === "no_price") q = q.eq("payment_status", "paid").eq("subtotal", 0);
+  else if (filters.status === "paid") q = q.eq("payment_status", "paid").gt("subtotal", 0);
   else if (filters.status) q = q.eq("payment_status", filters.status);
   if (!filters.includeVoided) q = q.is("voided_at", null);
   if (searchFilter) q = q.or(searchFilter);
