@@ -35,7 +35,7 @@ import {
   removeReceipt,
 } from "@/features/expenses/api";
 import { ExpenseDialog } from "@/features/expenses/ExpenseDialog";
-import { useOpenReceipt } from "@/features/expenses/useOpenReceipt";
+import { type ReceiptDocument, ReceiptViewer } from "@/features/expenses/ReceiptViewer";
 import { RankedBars, ViewToggle } from "@/features/menu/RankedBars";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { expenseCategories, expenseCategoryLabels, measureColors, PAGE_SIZE, paymentMethodLabels, paymentMethods } from "@/lib/constants";
@@ -111,7 +111,7 @@ export default function ExpensesPage() {
   const [dialog, setDialog] = React.useState<{ open: boolean; expense: Expense | null }>({ open: false, expense: null });
   const [toDelete, setToDelete] = React.useState<Expense | null>(null);
   const [view, setView] = React.useState<"chart" | "table">("chart");
-  const receipt = useOpenReceipt();
+  const [receipt, setReceipt] = React.useState<{ open: boolean; document: ReceiptDocument | null }>({ open: false, document: null });
 
   const rows = list.data?.rows ?? [];
   const total = list.data?.total ?? 0;
@@ -348,8 +348,9 @@ export default function ExpensesPage() {
                           variant="link"
                           size="sm"
                           className="max-w-40"
-                          onClick={() => receipt.open(expense.receipt_path as string)}
-                          loading={receipt.openingPath === expense.receipt_path}
+                          onClick={() =>
+                            setReceipt({ open: true, document: { path: expense.receipt_path as string, name: expense.receipt_name } })
+                          }
                           title={expense.receipt_name ?? undefined}
                         >
                           <Paperclip aria-hidden />
@@ -423,6 +424,12 @@ export default function ExpensesPage() {
         onOpenChange={(open) => setDialog((state) => ({ ...state, open }))}
         expense={dialog.expense}
         defaultCategory={category}
+      />
+
+      <ReceiptViewer
+        document={receipt.document}
+        open={receipt.open}
+        onOpenChange={(open) => setReceipt((state) => ({ ...state, open }))}
       />
 
       <ConfirmDialog

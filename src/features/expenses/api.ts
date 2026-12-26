@@ -214,28 +214,14 @@ export async function removeReceipt(path: string): Promise<void> {
   if (error) throw error;
 }
 
-/** A link to a stored document that works for one minute. */
-export async function receiptSignedUrl(path: string): Promise<string> {
-  const { data, error } = await db.storage.from(RECEIPTS_BUCKET).createSignedUrl(path, 60);
+/** Fetches a stored document. The type comes from our own file name, never from the response. */
+export async function downloadReceipt(path: string): Promise<Blob> {
+  const { data, error } = await db.storage.from(RECEIPTS_BUCKET).download(path);
   if (error) throw error;
-  return data.signedUrl;
-}
-
-/**
- * Opens a stored document in a new tab. The tab is opened first, while the
- * click is still being handled, so browsers do not treat it as a pop-up.
- */
-export async function openReceipt(path: string): Promise<void> {
-  const tab = window.open("", "_blank");
-  try {
-    const url = await receiptSignedUrl(path);
-    if (!tab) throw new Error("Your browser blocked the new tab. Allow pop-ups for this site, then try again.");
-    tab.opener = null;
-    tab.location.href = url;
-  } catch (error) {
-    tab?.close();
-    throw error;
-  }
+  if (!data) throw new Error("The file was not found.");
+  const extension = path.split(".").pop();
+  const type = Object.keys(RECEIPT_TYPES).find((t) => RECEIPT_TYPES[t] === extension);
+  return new Blob([data], { type: type ?? "application/octet-stream" });
 }
 
 /** "248 KB", "1.4 MB". */

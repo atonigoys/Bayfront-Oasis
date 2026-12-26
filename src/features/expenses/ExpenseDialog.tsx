@@ -24,7 +24,7 @@ import {
   updateExpense,
   uploadReceipt,
 } from "./api";
-import { useOpenReceipt } from "./useOpenReceipt";
+import { ReceiptViewer } from "./ReceiptViewer";
 
 interface ExpenseDialogProps {
   open: boolean;
@@ -131,7 +131,7 @@ export function ExpenseDialog({ open, onOpenChange, expense, defaultCategory }: 
     onError: (e) => setFormError(getErrorMessage(e)),
   });
 
-  const receipt = useOpenReceipt();
+  const [viewing, setViewing] = React.useState(false);
 
   function chooseFile(chosen: File | undefined) {
     if (fileInput.current) fileInput.current.value = "";
@@ -246,7 +246,7 @@ export function ExpenseDialog({ open, onOpenChange, expense, defaultCategory }: 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-line-strong bg-ivory/60 px-3 py-2.5">
                   <FileText className="size-4 shrink-0 text-muted" aria-hidden />
                   <p className="min-w-0 flex-1 truncate text-sm font-medium text-charcoal">{expense?.receipt_name || "Attached document"}</p>
-                  <Button variant="outline" size="sm" onClick={() => receipt.open(storedPath)} loading={receipt.openingPath === storedPath}>
+                  <Button variant="outline" size="sm" onClick={() => setViewing(true)}>
                     View
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => fileInput.current?.click()}>
@@ -291,6 +291,11 @@ export function ExpenseDialog({ open, onOpenChange, expense, defaultCategory }: 
             </Button>
           </DialogFooter>
         </form>
+        <ReceiptViewer
+          document={storedPath ? { path: storedPath, name: expense?.receipt_name ?? null } : null}
+          open={viewing}
+          onOpenChange={setViewing}
+        />
       </DialogContent>
     </Dialog>
   );

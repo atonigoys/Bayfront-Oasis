@@ -144,25 +144,12 @@ function bucket(name: string) {
       if (error || !response) return { data: null, error };
       return { data: (await response.json()) as { name: string }[], error: null };
     },
+    /** Fetches a private file through the function, which checks who is asking. */
     async download(path: string) {
       const query = new URLSearchParams({ bucket: name, path });
       const { response, error } = await callFunction(`/files/download?${query}`);
       if (error || !response) return { data: null, error };
       return { data: await response.blob(), error: null };
-    },
-    /**
-     * Private files are fetched through the function (which checks who is
-     * asking) and handed to the page as a temporary in-browser address.
-     */
-    async createSignedUrl(
-      path: string,
-      _expiresIn: number,
-    ): Promise<{ data: { signedUrl: string }; error: null } | { data: null; error: DbError }> {
-      const file = await this.download(path);
-      if (file.error || !file.data) return { data: null, error: file.error ?? new DbError("404", "The file was not found.") };
-      const signedUrl = URL.createObjectURL(file.data);
-      setTimeout(() => URL.revokeObjectURL(signedUrl), 10 * 60 * 1000);
-      return { data: { signedUrl }, error: null };
     },
   };
 }
