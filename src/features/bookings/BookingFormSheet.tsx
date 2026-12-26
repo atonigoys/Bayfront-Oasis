@@ -3,6 +3,7 @@ import { TriangleAlert } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader } from "@/components/ui/dialog";
 import { Field, FormError, FormSection } from "@/components/ui/field";
 import { Input, MoneyInput, Select, Textarea } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { useEventPackages, useEventTypes } from "@/features/content/api";
 import { type CustomerLite, fetchCustomer } from "@/features/customers/api";
 import { CustomerPicker } from "@/features/customers/CustomerPicker";
 import { bookingSourceLabels, EXCLUSIVE_EVENT_GUESTS, priceBasisLabels, reservationTypeLabels } from "@/lib/constants";
-import { formatDate, isISODate, todayInManila } from "@/lib/dates";
+import { isISODate, todayInManila } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { formatPeso, parseAmount } from "@/lib/money";
 import { invalidateFinancials, qk } from "@/lib/query";
@@ -510,21 +511,15 @@ export function BookingFormSheet({
                 <Field
                   label="Date"
                   error={errors.event_date}
-                  hint={
-                    pastDate ? (
-                      <span className="text-warning">This date has already passed.</span>
-                    ) : isISODate(form.event_date) ? (
-                      formatDate(form.event_date, "weekday")
-                    ) : undefined
-                  }
+                  hint={pastDate ? <span className="text-warning">This date has already passed.</span> : undefined}
                 >
-                  {(p) => <Input {...p} type="date" value={form.event_date} onChange={(e) => set("event_date", e.target.value)} />}
+                  {(p) => <DatePicker {...p} value={form.event_date} onValueChange={(date) => set("event_date", date)} />}
                 </Field>
                 <Field label="Start time" error={errors.start_time}>
-                  {(p) => <TimeSelect {...p} value={form.start_time} onChange={(e) => set("start_time", e.target.value)} />}
+                  {(p) => <TimeSelect {...p} value={form.start_time} onValueChange={(time) => set("start_time", time)} />}
                 </Field>
                 <Field label="End time" optional error={errors.end_time} hint={endsNextDay ? "Ends after midnight, on the next day." : isEvent && !form.end_time ? "Without one, the event holds the venue until midnight." : undefined}>
-                  {(p) => <TimeSelect {...p} placeholder="No end time" value={form.end_time} onChange={(e) => set("end_time", e.target.value)} />}
+                  {(p) => <TimeSelect {...p} placeholder="No end time" clearLabel="No end time" value={form.end_time} onValueChange={(time) => set("end_time", time)} />}
                 </Field>
               </div>
 

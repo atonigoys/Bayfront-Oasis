@@ -41,3 +41,9 @@ export function slugify(value: string): string {
 export function isNonEmpty<T>(value: T | null | undefined): value is T {
   return value !== null && value !== undefined;
 }
+
+/** Scrolls a field up when there is less than `height` px below it, so its popup can open downward. */
+export function makeRoomBelow(field: HTMLElement | null, height: number): void {
+  if (!field || window.innerHeight - field.getBoundingClientRect().bottom >= height) return;
+  field.scrollIntoView({ block: "start", behavior: "instant" });
+}

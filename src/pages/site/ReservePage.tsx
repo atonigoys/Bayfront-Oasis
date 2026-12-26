@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { guestRange, useContactInfo, useSiteEventTypes } from "@/components/site/content";
 import { ContactDetails, SectionError, SectionLoading, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { SampleBadge } from "@/components/ui/display";
 import { Field, FormError } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
@@ -487,14 +488,13 @@ export default function ReservePage() {
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <Field label="Preferred date" error={errors.date}>
                   {(p) => (
-                    <Input
+                    <DatePicker
                       {...p}
-                      type="date"
                       className={controlSize}
                       min={today}
                       max={lastDate}
                       value={values.date}
-                      onChange={(e) => set("date", e.target.value)}
+                      onValueChange={(date) => set("date", date)}
                     />
                   )}
                 </Field>
@@ -505,7 +505,7 @@ export default function ReservePage() {
                       className={controlSize}
                       after={values.date === today ? nowTimeInManila().slice(0, 5) : undefined}
                       value={values.time}
-                      onChange={(e) => set("time", e.target.value)}
+                      onValueChange={(time) => set("time", time)}
                     />
                   )}
                 </Field>
