@@ -14,6 +14,7 @@ import {
   previousRange,
   resolvePreset,
   startOfWeek,
+  timeChoices,
   todayInManila,
 } from "./dates";
 
@@ -100,5 +101,22 @@ describe("report ranges", () => {
     expect(grid).toHaveLength(42);
     expect(grid[0]).toBe("2026-11-30");
     expect(grid[41]).toBe("2027-01-10");
+  });
+});
+
+describe("time choices", () => {
+  it("offers every half hour of the day", () => {
+    const times = timeChoices("");
+    expect(times).toHaveLength(48);
+    expect(times.every((t) => /^\d{2}:(00|30)$/.test(t))).toBe(true);
+    expect([times[0], times[21], times[47]]).toEqual(["00:00", "10:30", "23:30"]);
+  });
+  it("leaves out times that have passed", () => {
+    expect(timeChoices("", "22:33")).toEqual(["23:00", "23:30"]);
+    expect(timeChoices("", "22:30")[0]).toBe("23:00");
+  });
+  it("keeps a time saved at another minute", () => {
+    expect(timeChoices("18:35")).toContain("18:35");
+    expect(timeChoices("18:35")).toHaveLength(49);
   });
 });

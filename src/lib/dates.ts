@@ -149,6 +149,18 @@ export function formatTime(time: string | null | undefined): string {
   return `${hour12}:${pad(m)} ${period}`;
 }
 
+/** Every half hour of the day as HH:MM, from "00:00" to "23:30". */
+export const halfHourTimes: readonly string[] = Array.from({ length: 48 }, (_, i) => `${pad(Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
+
+/**
+ * The half hours to offer, leaving out those up to `after`. The current value is
+ * always included, so a reservation saved at another minute keeps its time.
+ */
+export function timeChoices(current: string, after?: string): string[] {
+  const times = halfHourTimes.filter((t) => !after || t > after);
+  return current && !times.includes(current) ? [...times, current].sort() : times;
+}
+
 /** "5:30 PM – 10:00 PM", or just the start when there is no end time. */
 export function formatTimeRange(start: string | null | undefined, end: string | null | undefined): string {
   if (!start) return "—";

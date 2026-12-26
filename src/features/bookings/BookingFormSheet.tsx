@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader } from "@/components/ui/dialog";
 import { Field, FormError, FormSection } from "@/components/ui/field";
 import { Input, MoneyInput, Select, Textarea } from "@/components/ui/input";
+import { TimeSelect } from "@/components/ui/time-select";
 import { useEventPackages, useEventTypes } from "@/features/content/api";
 import { type CustomerLite, fetchCustomer } from "@/features/customers/api";
 import { CustomerPicker } from "@/features/customers/CustomerPicker";
@@ -520,10 +521,10 @@ export function BookingFormSheet({
                   {(p) => <Input {...p} type="date" value={form.event_date} onChange={(e) => set("event_date", e.target.value)} />}
                 </Field>
                 <Field label="Start time" error={errors.start_time}>
-                  {(p) => <Input {...p} type="time" value={form.start_time} onChange={(e) => set("start_time", e.target.value)} />}
+                  {(p) => <TimeSelect {...p} value={form.start_time} onChange={(e) => set("start_time", e.target.value)} />}
                 </Field>
                 <Field label="End time" optional error={errors.end_time} hint={endsNextDay ? "Ends after midnight, on the next day." : isEvent && !form.end_time ? "Without one, the event holds the venue until midnight." : undefined}>
-                  {(p) => <Input {...p} type="time" value={form.end_time} onChange={(e) => set("end_time", e.target.value)} />}
+                  {(p) => <TimeSelect {...p} placeholder="No end time" value={form.end_time} onChange={(e) => set("end_time", e.target.value)} />}
                 </Field>
               </div>
 

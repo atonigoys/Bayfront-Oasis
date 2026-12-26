@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SampleBadge } from "@/components/ui/display";
 import { Field, FormError } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
+import { TimeSelect } from "@/components/ui/time-select";
 import { useBusinessSettings, useEventPackages } from "@/features/content/api";
 import {
   type BookingRequestResult,
@@ -31,7 +32,7 @@ import {
 } from "@/features/reservations-public/wizard";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { priceBasisLabels } from "@/lib/constants";
-import { addDays, formatDate, formatTime, todayInManila } from "@/lib/dates";
+import { addDays, formatDate, formatTime, nowTimeInManila, todayInManila } from "@/lib/dates";
 import { isBackendConfigured } from "@/lib/env";
 import { getErrorMessage } from "@/lib/errors";
 import { formatPeso } from "@/lib/money";
@@ -499,10 +500,10 @@ export default function ReservePage() {
                 </Field>
                 <Field label="Preferred time" error={errors.time} hint="Philippine time.">
                   {(p) => (
-                    <Input
+                    <TimeSelect
                       {...p}
-                      type="time"
                       className={controlSize}
+                      after={values.date === today ? nowTimeInManila().slice(0, 5) : undefined}
                       value={values.time}
                       onChange={(e) => set("time", e.target.value)}
                     />
