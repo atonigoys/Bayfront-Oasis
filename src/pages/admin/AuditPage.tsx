@@ -27,6 +27,7 @@ import { PAGE_SIZE } from "@/lib/constants";
 import { formatDate, formatDateTime, formatTime } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import type { AuditLog } from "@/types/domain";
+import { displayUsername } from "@/lib/usernames";
 
 // ---------------------------------------------------------------------------
 // Names people recognise
@@ -537,7 +538,7 @@ export default function AuditPage() {
             <option value="system">Website visitors and the system</option>
             {(staff.data ?? []).map((member) => (
               <option key={member.id} value={member.id}>
-                {member.full_name || member.email}
+                {member.full_name || displayUsername(member.email)}
               </option>
             ))}
           </Select>

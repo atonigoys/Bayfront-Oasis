@@ -65,7 +65,7 @@ export function getErrorMessage(error: unknown, fallback = "Something went wrong
     return "Could not reach the server. Check your internet connection and try again.";
   }
   if (/invalid login credentials/i.test(message)) {
-    return "The email or password is incorrect.";
+    return "The username or password is incorrect.";
   }
   if (/email not confirmed/i.test(message)) {
     return "This email address has not been confirmed yet.";

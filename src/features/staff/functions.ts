@@ -31,6 +31,7 @@ export async function createStaffAccount(input: StaffAccountInput): Promise<{ id
     p_role: input.role,
     p_password_hash: hash,
   });
+  if (error?.code === "23505") throw new Error("That username is already taken. Choose another one.");
   if (error) throw error;
   return { id: data as string };
 }

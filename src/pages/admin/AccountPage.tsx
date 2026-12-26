@@ -11,6 +11,7 @@ import { roleLabels } from "@/lib/constants";
 import { formatDate, instantToISODate } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { PASSWORD_HINT } from "@/lib/passwords";
+import { displayUsername } from "@/lib/usernames";
 
 function NameForm() {
   const profile = useProfile();
@@ -56,12 +57,12 @@ function NameForm() {
             className="max-w-md"
           />
           <DescriptionList>
-            <DescriptionItem label="Email">{profile.email}</DescriptionItem>
+            <DescriptionItem label="Username">{displayUsername(profile.email)}</DescriptionItem>
             <DescriptionItem label="Role">{roleLabels[profile.role]}</DescriptionItem>
             <DescriptionItem label="Account created">{formatDate(instantToISODate(profile.created_at))}</DescriptionItem>
           </DescriptionList>
           <p className="text-[13px] leading-snug text-muted">
-            Your email address and role can only be changed by an administrator.
+            Your username cannot be changed. Your role can only be changed by an administrator.
           </p>
           <SaveBar
             dirty={form.dirty}
@@ -165,7 +166,7 @@ function PasswordForm() {
       <CardBody>
         <form onSubmit={submit} noValidate className="max-w-md space-y-4">
           {/* Lets password managers pair the new password with this account. */}
-          <input type="email" name="email" value={profile.email} autoComplete="username" readOnly hidden />
+          <input type="text" name="username" value={displayUsername(profile.email)} autoComplete="username" readOnly hidden />
           <PasswordInput
             label="Current password"
             value={draft.current}

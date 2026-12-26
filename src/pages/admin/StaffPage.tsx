@@ -45,6 +45,7 @@ import { formatDateTime, timeAgo } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import type { Profile, UserRole } from "@/types/domain";
 import { PASSWORD_HINT } from "@/lib/passwords";
+import { displayUsername, normalizeUsername, toSignInId, USERNAME_HINT, usernameProblem } from "@/lib/usernames";
 
 // ---------------------------------------------------------------------------
 // Password field with "generate" and "copy"
@@ -99,9 +100,9 @@ function PasswordField({
 }
 
 /** The sign-in details to pass on, shown once after they are set. */
-function CredentialsNote({ email, password }: { email: string; password: string }) {
+function CredentialsNote({ username, password }: { username: string; password: string }) {
   async function copyBoth() {
-    const ok = await copyText(`Email: ${email}\nPassword: ${password}`);
+    const ok = await copyText(`Username: ${username}\nPassword: ${password}`);
     if (ok) toast.success("Sign-in details copied.");
     else toast.error("The browser did not allow copying. Select the details and copy them by hand.");
   }
@@ -109,8 +110,8 @@ function CredentialsNote({ email, password }: { email: string; password: string 
     <div className="space-y-4">
       <dl className="grid gap-3 rounded-sm border border-line bg-ivory px-4 py-3 text-sm">
         <div>
-          <dt className="text-xs text-muted">Email</dt>
-          <dd className="break-all text-charcoal">{email}</dd>
+          <dt className="text-xs text-muted">Username</dt>
+          <dd className="break-all text-charcoal">{username}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted">Password</dt>
@@ -158,19 +159,19 @@ function RoleSelect({
 
 interface NewStaffDraft {
   full_name: string;
-  email: string;
+  username: string;
   role: UserRole;
   password: string;
 }
 
-const emptyNewStaff = (): NewStaffDraft => ({ full_name: "", email: "", role: "staff", password: "" });
+const emptyNewStaff = (): NewStaffDraft => ({ full_name: "", username: "", role: "staff", password: "" });
 
 function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [draft, setDraft] = React.useState<NewStaffDraft>(emptyNewStaff);
   const [errors, setErrors] = React.useState<Partial<Record<keyof NewStaffDraft, string>>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
-  const [created, setCreated] = React.useState<{ email: string; password: string; name: string } | null>(null);
+  const [created, setCreated] = React.useState<{ username: string; password: string; name: string } | null>(null);
 
   React.useEffect(() => {
     if (open) {
@@ -184,11 +185,12 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const name = draft.full_name.trim();
-    const email = draft.email.trim().toLowerCase();
+    const username = normalizeUsername(draft.username);
     const found: Partial<Record<keyof NewStaffDraft, string>> = {};
     if (name.length < 2) found.full_name = "Enter their full name.";
     else if (name.length > 120) found.full_name = "Keep the name under 120 characters.";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) found.email = "Enter a valid email address.";
+    const nameProblem = usernameProblem(username);
+    if (nameProblem) found.username = nameProblem;
     const problem = passwordProblem(draft.password);
     if (problem) found.password = problem;
     setErrors(found);
@@ -197,9 +199,9 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
     setSaving(true);
     setError(null);
     try {
-      await createStaffAccount({ email, full_name: name, role: draft.role, password: draft.password });
+      await createStaffAccount({ email: toSignInId(username), full_name: name, role: draft.role, password: draft.password });
       await invalidateStaff();
-      setCreated({ email, password: draft.password, name });
+      setCreated({ username, password: draft.password, name });
       toast.success(`Account created for ${name}.`);
     } catch (e) {
       setError(getErrorMessage(e));
@@ -215,7 +217,7 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
           <>
             <DialogHeader title="Account created" description={`${created.name} can now sign in to the dashboard.`} />
             <DialogBody>
-              <CredentialsNote email={created.email} password={created.password} />
+              <CredentialsNote username={created.username} password={created.password} />
             </DialogBody>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>Done</Button>
@@ -225,7 +227,7 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
           <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
             <DialogHeader
               title="Add a staff member"
-              description="They sign in to the dashboard with this email address and the password you set here."
+              description="They sign in to the dashboard with this username and the password you set here."
             />
             <DialogBody className="space-y-4">
               <TextField
@@ -237,12 +239,12 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
                 autoComplete="off"
               />
               <TextField
-                label="Email"
-                type="email"
-                value={draft.email}
-                onChange={(email) => setDraft((d) => ({ ...d, email }))}
-                error={errors.email}
-                hint="Used to sign in. It cannot be changed later from here."
+                label="Username"
+                value={draft.username}
+                onChange={(username) => setDraft((d) => ({ ...d, username }))}
+                error={errors.username}
+                maxLength={30}
+                hint={`${USERNAME_HINT} It cannot be changed later.`}
                 autoComplete="off"
               />
               <RoleSelect value={draft.role} onChange={(role) => setDraft((d) => ({ ...d, role }))} />
@@ -331,7 +333,7 @@ function EditStaffDialog({
     <Dialog open={member !== null} onOpenChange={(next) => (saving ? undefined : onOpenChange(next))}>
       <DialogContent size="sm">
         <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
-          <DialogHeader title="Edit staff member" description={member?.email} />
+          <DialogHeader title="Edit staff member" description={member ? displayUsername(member.email) : undefined} />
           <DialogBody className="space-y-4">
             <TextField label="Full name" value={name} onChange={setName} error={nameError} maxLength={120} autoComplete="off" />
             <RoleSelect
@@ -408,7 +410,7 @@ function ResetPasswordDialog({ member, onOpenChange }: { member: Profile | null;
           <>
             <DialogHeader title="Password reset" description={`${member.full_name} can now sign in with this password.`} />
             <DialogBody>
-              <CredentialsNote email={member.email} password={password} />
+              <CredentialsNote username={displayUsername(member.email)} password={password} />
             </DialogBody>
             <DialogFooter>
               <Button onClick={() => onOpenChange(false)}>Done</Button>
@@ -529,7 +531,7 @@ export default function StaffPage() {
               <THead>
                 <tr>
                   <TH>Name</TH>
-                  <TH>Email</TH>
+                  <TH>Username</TH>
                   <TH>Role</TH>
                   <TH>Access</TH>
                   <TH>Last signed in</TH>
@@ -554,7 +556,7 @@ export default function StaffPage() {
                           </Badge>
                         ) : null}
                       </TD>
-                      <TD className="break-all text-muted">{member.email}</TD>
+                      <TD className="break-all text-muted">{displayUsername(member.email)}</TD>
                       <TD>{roleLabels[member.role]}</TD>
                       <TD>
                         {member.is_active ? (
@@ -577,7 +579,7 @@ export default function StaffPage() {
                       <TD className="w-12 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${member.full_name || member.email}`}>
+                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${member.full_name || displayUsername(member.email)}`}>
                               <Ellipsis aria-hidden />
                             </Button>
                           </DropdownMenuTrigger>

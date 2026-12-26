@@ -6,6 +6,7 @@ import { LoadingBlock } from "@/components/ui/display";
 import { isBackendConfigured } from "@/lib/env";
 import { useAuth } from "./AuthProvider";
 import { AuthShell } from "./AuthShell";
+import { displayUsername } from "@/lib/usernames";
 
 /** Lets active staff through; everyone else is sent to sign in or told why they cannot enter. */
 export function RequireStaff() {
@@ -21,7 +22,7 @@ export function RequireStaff() {
     return (
       <AuthShell title="No access to the dashboard">
         <p className="text-sm leading-relaxed text-muted">
-          <span className="font-medium text-charcoal">{session?.user.email}</span> is signed in, but this account does
+          <span className="font-medium text-charcoal">{displayUsername(session?.user.email)}</span> is signed in, but this account does
           not have dashboard access. It may have been deactivated. Ask an administrator to restore it.
         </p>
         <Button className="mt-6 w-full" variant="outline" onClick={() => void signOut()}>

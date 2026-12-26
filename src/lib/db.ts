@@ -198,7 +198,7 @@ function authError(e: unknown, fallback: string): DbError {
   const err = e as { code?: string; status?: number; message?: string } | null;
   const message = err?.message ?? "";
   if (/invalid (email or password|login credentials|password)/i.test(message) || err?.code === "invalid_credentials") {
-    return new DbError("invalid_credentials", "The email address or password is incorrect.");
+    return new DbError("invalid_credentials", "The username or password is incorrect.");
   }
   if (/too many/i.test(message) || err?.status === 429) {
     return new DbError("too_many_attempts", "Too many unsuccessful attempts. Please wait a few minutes and try again.");

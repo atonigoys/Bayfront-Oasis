@@ -25,6 +25,7 @@ import { BRAND, roleLabels } from "@/lib/constants";
 import { timeAgo } from "@/lib/dates";
 import { cn, initials } from "@/lib/utils";
 import { visibleNavGroups } from "./navigation";
+import { displayUsername } from "@/lib/usernames";
 
 function Wordmark({ className }: { className?: string }) {
   return (
@@ -168,14 +169,14 @@ function UserMenu() {
         <button
           type="button"
           className="flex items-center gap-2.5 rounded-sm py-1 pl-1 pr-2 text-left transition-colors hover:bg-sand"
-          aria-label={`Account menu for ${profile.full_name || profile.email}`}
+          aria-label={`Account menu for ${profile.full_name || displayUsername(profile.email)}`}
         >
           <span className="grid size-8 place-items-center rounded-full bg-espresso text-xs font-semibold text-gold" aria-hidden>
-            {initials(profile.full_name || profile.email)}
+            {initials(profile.full_name || displayUsername(profile.email))}
           </span>
           <span className="hidden min-w-0 sm:block">
             <span className="block max-w-40 truncate text-[13px] font-medium leading-tight text-charcoal">
-              {profile.full_name || profile.email}
+              {profile.full_name || displayUsername(profile.email)}
             </span>
             <span className="block text-xs leading-tight text-muted">{roleLabels[profile.role]}</span>
           </span>
@@ -184,7 +185,7 @@ function UserMenu() {
       <DropdownMenuContent className="w-56">
         <div className="px-2.5 py-2">
           <p className="truncate text-sm font-medium text-charcoal">{profile.full_name || "Unnamed"}</p>
-          <p className="truncate text-xs text-muted">{profile.email}</p>
+          <p className="truncate text-xs text-muted">{displayUsername(profile.email)}</p>
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate("/admin/account")}>

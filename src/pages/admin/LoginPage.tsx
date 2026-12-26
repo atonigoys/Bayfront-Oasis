@@ -14,9 +14,10 @@ import { AuthShell } from "@/features/auth/AuthShell";
 import { isBackendConfigured } from "@/lib/env";
 import { getErrorMessage } from "@/lib/errors";
 import { db } from "@/lib/db";
+import { toSignInId } from "@/lib/usernames";
 
 const schema = z.object({
-  email: z.string().trim().min(1, "Enter your email address.").email("Enter a valid email address."),
+  username: z.string().trim().min(1, "Enter your username."),
   password: z.string().min(1, "Enter your password."),
 });
 
@@ -81,7 +82,7 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } });
+  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { username: "", password: "" } });
 
   if (!isBackendConfigured) return <BackendNotConfigured />;
   if (status === "ready" || status === "no_access") return <Navigate to={destination} replace />;
@@ -91,7 +92,7 @@ export default function LoginPage() {
   async function onSubmit(values: FormValues) {
     setFormError(null);
     try {
-      await signIn(values.email, values.password);
+      await signIn(toSignInId(values.username), values.password);
       navigate(destination, { replace: true });
     } catch (e) {
       setFormError(getErrorMessage(e));
@@ -101,8 +102,18 @@ export default function LoginPage() {
   return (
     <AuthShell title="Sign in" description="Staff and administrators of Bayfront Oasis.">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <Field label="Email" error={errors.email?.message}>
-          {(p) => <Input {...p} type="email" autoComplete="username" autoFocus {...register("email")} />}
+        <Field label="Username" error={errors.username?.message}>
+          {(p) => (
+            <Input
+              {...p}
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              autoFocus
+              {...register("username")}
+            />
+          )}
         </Field>
         <Field label="Password" error={errors.password?.message}>
           {(p) => (

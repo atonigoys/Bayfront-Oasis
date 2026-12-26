@@ -14,12 +14,16 @@ import { db } from "@/lib/db";
 import { isBackendConfigured } from "@/lib/env";
 import { getErrorMessage } from "@/lib/errors";
 import { PASSWORD_HINT, passwordRule } from "@/lib/passwords";
+import { toSignInId, USERNAME_HINT, usernameProblem } from "@/lib/usernames";
 import { BackendNotConfigured, useSetupRequired } from "./LoginPage";
 
 const schema = z
   .object({
     full_name: z.string().trim().min(2, "Enter your name.").max(120),
-    email: z.string().trim().min(1, "Enter your email address.").email("Enter a valid email address."),
+    username: z.string().superRefine((value, ctx) => {
+      const problem = usernameProblem(value);
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
+    }),
     password: passwordRule,
     confirm: z.string(),
   })
@@ -41,7 +45,7 @@ export default function SetupPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { full_name: "", email: "", password: "", confirm: "" },
+    defaultValues: { full_name: "", username: "", password: "", confirm: "" },
   });
 
   if (!isBackendConfigured) return <BackendNotConfigured />;
@@ -51,12 +55,13 @@ export default function SetupPage() {
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
+    const signInId = toSignInId(values.username);
     try {
       // 1. The sign-in (Neon Auth). If it already exists from an earlier attempt, sign in with it instead.
-      const created = await db.auth.signUp({ email: values.email, password: values.password, name: values.full_name });
+      const created = await db.auth.signUp({ email: signInId, password: values.password, name: values.full_name });
       if (created.error) {
         if (!/already exists/i.test(created.error.message)) throw created.error;
-        await signIn(values.email, values.password);
+        await signIn(signInId, values.password);
       }
       // 2. The owner profile. The database allows this only while no account exists.
       const { data: claimed, error } = await db.rpc("claim_ownership", { p_full_name: values.full_name });
@@ -85,8 +90,18 @@ export default function SetupPage() {
         <Field label="Your name" error={errors.full_name?.message}>
           {(p) => <Input {...p} autoComplete="name" autoFocus {...register("full_name")} />}
         </Field>
-        <Field label="Email" error={errors.email?.message} hint="You will sign in with this address.">
-          {(p) => <Input {...p} type="email" autoComplete="username" {...register("email")} />}
+        <Field label="Username" error={errors.username?.message} hint={USERNAME_HINT}>
+          {(p) => (
+            <Input
+              {...p}
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={30}
+              {...register("username")}
+            />
+          )}
         </Field>
         <Field label="Password" error={errors.password?.message} hint={PASSWORD_HINT}>
           {(p) => <Input {...p} type="password" autoComplete="new-password" {...register("password")} />}
