@@ -69,9 +69,6 @@ export function SiteFooter() {
             © {year} {legalName}
           </p>
           {usingPlaceholderPhotos ? <p>Photographs shown are placeholders until venue photography is added.</p> : null}
-          <Link to="/admin/login" className="underline-offset-4 hover:text-ivory hover:underline">
-            Staff sign in
-          </Link>
         </div>
       </div>
     </footer>
