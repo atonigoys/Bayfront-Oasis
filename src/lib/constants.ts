@@ -43,6 +43,9 @@ export const reservationTypeLabels: Record<ReservationType, string> = {
   event: "Event",
 };
 
+/** From this many guests an event takes the whole venue. The database enforces it (private.event_is_exclusive). */
+export const EXCLUSIVE_EVENT_GUESTS = 100;
+
 export const bookingSourceLabels: Record<BookingSource, string> = {
   website: "Website",
   staff: "Entered by staff",

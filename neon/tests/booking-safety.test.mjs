@@ -16,12 +16,12 @@ beforeAll(async () => {
 }, 120_000);
 beforeEach(() => db.exec("delete from public.bookings"));
 
-const book = (day, start, end, { status = "confirmed", type = "event" } = {}) =>
+const book = (day, start, end, { status = "confirmed", type = "event", guests = 50 } = {}) =>
   as(db, staff, () =>
     one(
       `insert into public.bookings (customer_id, contact_name, contact_phone, reservation_type, event_date, start_time, end_time, guest_count, status)
-       values ($1, 'Guest', '09170000000', $2, public.business_today() + $3::int, $4, $5, 50, $6) returning id`,
-      [customer, type, day, start, end, status],
+       values ($1, 'Guest', '09170000000', $2, public.business_today() + $3::int, $4, $5, $7, $6) returning id`,
+      [customer, type, day, start, end, status, guests],
     ),
   );
 const update = (id, set) => as(db, staff, () => db.query(`update public.bookings set ${set} where id = $1`, [id]));
@@ -72,6 +72,57 @@ describe("one event at a time", () => {
     await book(10, "18:00", "20:00", { type: "dining" });
     await book(10, "18:00", "20:00", { type: "dining" });
     await update(event.id, "guest_count = 60");
+  });
+});
+
+describe("events that take the whole venue", () => {
+  const table = { type: "dining", guests: 4 };
+  it("refuses tables from 100 guests, and allows them below", async () => {
+    await book(10, "17:00", "22:00", { guests: 100 });
+    await expect(book(10, "18:00", null, table)).rejects.toThrow(/whole venue is reserved.*5:00 PM to 10:00 PM/);
+    await book(11, "17:00", "22:00", { guests: 99 });
+    await book(11, "18:00", null, table);
+  });
+  it("leaves tables before and after the event alone", async () => {
+    await book(10, "17:00", "22:00", { guests: 150 });
+    await book(10, "12:00", null, table);
+    await book(10, "15:00", "17:00", table);
+    await book(10, "22:00", null, table);
+    await expect(book(10, "16:00", "18:00", table)).rejects.toThrow(/whole venue/);
+  });
+  it("asks for confirmed tables to be moved first", async () => {
+    const t = await book(10, "18:00", null, table);
+    await expect(book(10, "17:00", "22:00", { guests: 100 })).rejects.toThrow(/table is already confirmed.*Move or cancel/);
+    const small = await book(10, "17:00", "22:00", { guests: 50 });
+    await expect(update(small.id, "guest_count = 100")).rejects.toThrow(/table is already confirmed/);
+    await update(t.id, "status = 'cancelled'");
+    await update(small.id, "guest_count = 100");
+  });
+  it("refuses website table requests, without naming the customer", async () => {
+    await book(30, "17:00", "22:00", { guests: 100 });
+    const error = await request(1, { type: "dining" }).catch((e) => e);
+    expect(error.message).toBe("The whole venue is reserved for a private event at that date and time. Please choose another date or time.");
+    await request(1, { type: "dining", time: "12:00" });
+  });
+});
+
+describe("a missing end time", () => {
+  it("is explained when it causes the refusal, and adding one resolves it", async () => {
+    await book(10, "17:00", "22:00");
+    const morning = await book(10, "10:00", null, { status: "pending" });
+    await expect(update(morning.id, "status = 'confirmed'")).rejects.toThrow(/no end time.*add an end time/);
+    await update(morning.id, "end_time = '14:00'");
+    await update(morning.id, "status = 'confirmed'");
+  });
+  it("points to the other event when that one has no end time", async () => {
+    await book(10, "10:00", null);
+    await expect(book(10, "17:00", "22:00")).rejects.toThrow(/to midnight \(no end time set\).*add its end time first/);
+  });
+  it("is not mentioned when it is not the cause", async () => {
+    await book(10, "17:00", "22:00");
+    const error = await book(10, "18:00", null).catch((e) => e);
+    expect(error.message).toMatch(TAKEN);
+    expect(error.message).not.toMatch(/end time/);
   });
 });
 

@@ -9,7 +9,7 @@ import { Input, MoneyInput, Select, Textarea } from "@/components/ui/input";
 import { useEventPackages, useEventTypes } from "@/features/content/api";
 import { type CustomerLite, fetchCustomer } from "@/features/customers/api";
 import { CustomerPicker } from "@/features/customers/CustomerPicker";
-import { bookingSourceLabels, priceBasisLabels, reservationTypeLabels } from "@/lib/constants";
+import { bookingSourceLabels, EXCLUSIVE_EVENT_GUESTS, priceBasisLabels, reservationTypeLabels } from "@/lib/constants";
 import { formatDate, isISODate, todayInManila } from "@/lib/dates";
 import { getErrorMessage } from "@/lib/errors";
 import { formatPeso, parseAmount } from "@/lib/money";
@@ -527,7 +527,16 @@ export function BookingFormSheet({
                 </Field>
               </div>
 
-              <Field label="Number of guests" error={errors.guest_count} className="sm:max-w-[12rem]">
+              <Field
+                label="Number of guests"
+                error={errors.guest_count}
+                hint={
+                  isEvent && guests !== null && guests >= EXCLUSIVE_EVENT_GUESTS
+                    ? "Takes the whole venue: no tables can be confirmed during this event."
+                    : undefined
+                }
+                className="sm:max-w-[12rem]"
+              >
                 {(p) => (
                   <Input
                     {...p}

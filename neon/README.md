@@ -38,6 +38,8 @@ Both values are public addresses, not secrets.
    ```
    Recreate the two `profiles` policies `to bayfront_user` if they were dropped in step 4.
 6. **Run `neon/migrations/20261221000800_staff_accounts.sql`** (owner claim, staff accounts, password resets).
+   Then run `neon/migrations/20261226000900_booking_safety.sql` (one event at a time, whole-venue events,
+   website request limits).
 7. **Refresh the Data API schema cache** after any schema change (Console → Data API → Refresh).
 8. **Create the buckets**: `media` (public read) and `receipts` (private).
 9. **Deploy the function**: `npm run function:build`, then deploy `functions/dist/bayfront.zip` as the
@@ -50,5 +52,9 @@ the owner inside the database (`admin_create_staff_account`), so they do not nee
 
 ## Branches in this project
 
-- `production` (`br-wandering-sunset-bi9bxsam`): empty, not set up yet.
-- `dev` (`br-tiny-union-bi5jdhm1`): fully set up and used by `.env.local`.
+- `production` (`br-wandering-sunset-bi9bxsam`): set up 2026-12-22, used by the live website.
+  - `VITE_NEON_URL=https://ep-flat-bonus-bit77q7u.c-5.ap-southeast-1.aws.neon.tech/neondb`
+  - `VITE_NEON_FUNCTION_URL=https://br-wandering-sunset-bi9bxsam-bayfront.compute.c-5.ap-southeast-1.aws.neon.tech`
+- `dev` (`br-tiny-union-bi5jdhm1`): for testing; used by `.env.local`.
+  - `VITE_NEON_URL=https://ep-old-night-bihrgn4j.c-5.ap-southeast-1.aws.neon.tech/neondb`
+  - `VITE_NEON_FUNCTION_URL=https://br-tiny-union-bi5jdhm1-bayfront.compute.c-5.ap-southeast-1.aws.neon.tech`

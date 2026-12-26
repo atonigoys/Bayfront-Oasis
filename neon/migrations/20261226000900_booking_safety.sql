@@ -1,11 +1,23 @@
 -- Bayfront Oasis · Neon · booking safety
 --
--- The venue hosts one event at a time. This is enforced here, so it holds for
--- every way a reservation can be confirmed or moved. Table reservations are
--- not affected, and requests may still be pending for the same time: staff
--- choose which one to confirm.
+-- The venue hosts one confirmed event at a time. An event for 100 guests or
+-- more takes the whole venue, so no table can be confirmed during it; smaller
+-- events leave the restaurant open. This is enforced here, so it holds for
+-- every way a reservation can be confirmed or moved. Requests may still be
+-- pending for the same time: staff choose which one to confirm.
 --
 -- Safe to run more than once.
+
+-- From this many guests an event takes the whole venue.
+-- Keep in step with EXCLUSIVE_EVENT_GUESTS in src/lib/constants.ts.
+create or replace function private.event_is_exclusive(p_guest_count integer)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select p_guest_count >= 100
+$$;
 
 -- The time an event holds the venue. Without an end time it holds it until
 -- midnight; an end time at or before the start is on the following day.
@@ -25,6 +37,19 @@ as $$
   )
 $$;
 
+-- The time a reservation occupies. A table without an end time counts at its arrival time only.
+create or replace function private.booking_span(p_type public.reservation_type, p_date date, p_start time, p_end time)
+returns tsrange
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_type = 'dining' and p_end is null then tsrange(p_date + p_start, p_date + p_start, '[]')
+    else private.event_span(p_date, p_start, p_end)
+  end
+$$;
+
 create or replace function private.bookings_one_event_at_a_time()
 returns trigger
 language plpgsql
@@ -33,38 +58,67 @@ set search_path = ''
 as $$
 declare
   v_other public.bookings%rowtype;
+  v_when text;
+  v_hint text := '';
 begin
-  if new.reservation_type <> 'event' or new.status <> 'confirmed' or new.is_sample then
+  if new.status <> 'confirmed' or new.is_sample then
     return new;
   end if;
   if tg_op = 'UPDATE'
      and old.reservation_type = new.reservation_type and old.status = new.status
      and old.event_date = new.event_date and old.start_time = new.start_time
-     and old.end_time is not distinct from new.end_time then
+     and old.end_time is not distinct from new.end_time
+     and private.event_is_exclusive(old.guest_count) = private.event_is_exclusive(new.guest_count) then
     return new;
   end if;
 
   -- Two people confirming at the same moment take turns here.
   perform pg_advisory_xact_lock(hashtext('bayfront.event_calendar'));
 
+  -- Two events always clash. A table clashes only with an event that takes the whole venue.
   select * into v_other
     from public.bookings b
    where b.id <> new.id
-     and b.reservation_type = 'event' and b.status = 'confirmed' and not b.is_sample
+     and b.status = 'confirmed' and not b.is_sample
      and b.event_date between new.event_date - 1 and new.event_date + 1
-     and private.event_span(b.event_date, b.start_time, b.end_time)
-         && private.event_span(new.event_date, new.start_time, new.end_time)
-   order by b.event_date, b.start_time
+     and case
+           when b.reservation_type = 'event' and new.reservation_type = 'event' then true
+           when b.reservation_type = 'event' then private.event_is_exclusive(b.guest_count)
+           when new.reservation_type = 'event' then private.event_is_exclusive(new.guest_count)
+           else false
+         end
+     and private.booking_span(b.reservation_type, b.event_date, b.start_time, b.end_time)
+         && private.booking_span(new.reservation_type, new.event_date, new.start_time, new.end_time)
+   order by (b.reservation_type = 'event') desc, b.event_date, b.start_time
    limit 1;
-  if found then
-    raise exception 'The venue is already booked at that time: % for % on %, % to %. Only one event can be confirmed at a time.',
-      v_other.reference, v_other.contact_name, to_char(v_other.event_date, 'FMMon FMDD, YYYY'),
-      to_char(v_other.event_date + v_other.start_time, 'FMHH12:MI AM'),
-      case when v_other.end_time is null then 'midnight (no end time set)'
-           else to_char(v_other.event_date + v_other.end_time, 'FMHH12:MI AM') end
-      using errcode = '23514';
+  if not found then
+    return new;
   end if;
-  return new;
+
+  v_when := v_other.reference || ' for ' || v_other.contact_name || ' on '
+    || to_char(v_other.event_date, 'FMMon FMDD, YYYY') || ', '
+    || to_char(v_other.event_date + v_other.start_time, 'FMHH12:MI AM')
+    || case
+         when v_other.end_time is not null then ' to ' || to_char(v_other.event_date + v_other.end_time, 'FMHH12:MI AM')
+         when v_other.reservation_type = 'event' then ' to midnight (no end time set)'
+         else ''
+       end;
+
+  -- When only a missing end time causes the clash, say how to resolve it.
+  if new.reservation_type = 'event' and new.end_time is null
+     and new.event_date + new.start_time < v_other.event_date + v_other.start_time then
+    v_hint := ' This event has no end time, so it holds the venue until midnight. If it finishes earlier, edit it to add an end time, then confirm it.';
+  elsif v_other.reservation_type = 'event' and v_other.end_time is null
+     and v_other.event_date + v_other.start_time < new.event_date + new.start_time then
+    v_hint := ' If that event finishes earlier, add its end time first.';
+  end if;
+
+  if new.reservation_type = 'dining' then
+    raise exception 'The whole venue is reserved for an event at that time: %.%', v_when, v_hint using errcode = '23514';
+  elsif v_other.reservation_type = 'dining' then
+    raise exception 'An event for 100 guests or more takes the whole venue, but a table is already confirmed at that time: %. Move or cancel the table first.%', v_when, v_hint using errcode = '23514';
+  end if;
+  raise exception 'The venue is already booked at that time: %. Only one event can be confirmed at a time.%', v_when, v_hint using errcode = '23514';
 end
 $$;
 
@@ -74,7 +128,9 @@ create trigger bookings_one_event_at_a_time
   before insert or update on public.bookings
   for each row execute function private.bookings_one_event_at_a_time();
 
+revoke all on function private.event_is_exclusive(integer) from public, anon;
 revoke all on function private.event_span(date, time, time) from public, anon;
+revoke all on function private.booking_span(public.reservation_type, date, time, time) from public, anon;
 revoke all on function private.bookings_one_event_at_a_time() from public, anon;
 
 -- Website requests: as before, and also refuses times that have passed, times
@@ -169,6 +225,16 @@ begin
        and private.event_span(b.event_date, b.start_time, b.end_time) @> (p_event_date + p_start_time)
   ) then
     raise exception 'The venue is already booked for an event at that date and time. Please choose another date or time.' using errcode = '23514';
+  end if;
+
+  if p_reservation_type = 'dining' and exists (
+    select 1 from public.bookings b
+     where b.reservation_type = 'event' and b.status = 'confirmed' and not b.is_sample
+       and private.event_is_exclusive(b.guest_count)
+       and b.event_date between p_event_date - 1 and p_event_date
+       and private.event_span(b.event_date, b.start_time, b.end_time) @> (p_event_date + p_start_time)
+  ) then
+    raise exception 'The whole venue is reserved for a private event at that date and time. Please choose another date or time.' using errcode = '23514';
   end if;
 
   -- One request at a time from here, so simultaneous submissions cannot slip past the limits.
