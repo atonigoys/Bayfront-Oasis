@@ -32,7 +32,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "neon/tests/**/*.test.mjs", "archive/supabase/tests/database.test.mjs"],
+    hookTimeout: 120_000,
     testTimeout: 30_000,
   },
 });

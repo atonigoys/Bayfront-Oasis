@@ -1,0 +1,105 @@
+// The booking rules, tested on an in-memory Postgres built from the real migrations.
+import { readFileSync } from "node:fs";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { as, createDatabase, createStaff } from "../../archive/supabase/tests/database.mjs";
+
+const migration = readFileSync(new URL("../migrations/20261226000900_booking_safety.sql", import.meta.url), "utf8");
+let db, staff, customer;
+const one = async (sql, params = []) => (await db.query(sql, params)).rows[0];
+
+beforeAll(async () => {
+  db = await createDatabase();
+  await db.exec(migration);
+  await db.exec(migration); // safe to run twice
+  staff = await createStaff(db, { email: "s@example.test", fullName: "Staff" });
+  customer = (await one("insert into public.customers (full_name, phone) values ('Guest', '09170000000') returning id")).id;
+}, 120_000);
+beforeEach(() => db.exec("delete from public.bookings"));
+
+const book = (day, start, end, { status = "confirmed", type = "event" } = {}) =>
+  as(db, staff, () =>
+    one(
+      `insert into public.bookings (customer_id, contact_name, contact_phone, reservation_type, event_date, start_time, end_time, guest_count, status)
+       values ($1, 'Guest', '09170000000', $2, public.business_today() + $3::int, $4, $5, 50, $6) returning id`,
+      [customer, type, day, start, end, status],
+    ),
+  );
+const update = (id, set) => as(db, staff, () => db.query(`update public.bookings set ${set} where id = $1`, [id]));
+const request = (n, { day = 30, time = "18:00", type = "event" } = {}) =>
+  as(db, null, () =>
+    one("select public.create_booking_request($1, $2, $3, $4, public.business_today() + $5::int, $6, 20) as r", [
+      "Guest " + n, "0917000" + (1000 + n), "g" + n + "@example.test", type, day, time,
+    ]),
+  );
+const TAKEN = /already booked/;
+
+describe("one event at a time", () => {
+  it("refuses an overlapping confirmed event and names the one in the way", async () => {
+    await book(10, "17:00", "22:00");
+    await expect(book(10, "21:00", "23:00")).rejects.toThrow(/already booked at that time: RSV-\w+ for Guest .* 5:00 PM to 10:00 PM/);
+  });
+  it("allows events that follow one another on the same day", async () => {
+    await book(10, "09:00", "13:00");
+    await book(10, "13:00", "17:00");
+  });
+  it("holds the venue until midnight when there is no end time", async () => {
+    await book(10, "17:00", null);
+    await expect(book(10, "22:00", "23:00")).rejects.toThrow(TAKEN);
+    await book(11, "09:00", "12:00");
+  });
+  it("counts events that run past midnight", async () => {
+    await book(10, "20:00", "02:00");
+    await expect(book(11, "01:00", "05:00")).rejects.toThrow(TAKEN);
+    await book(11, "02:00", "05:00");
+  });
+  it("checks when a request is confirmed, moved, or turned into an event", async () => {
+    await book(10, "17:00", "22:00");
+    const pending = await book(10, "18:00", "21:00", { status: "pending" });
+    await expect(update(pending.id, "status = 'confirmed'")).rejects.toThrow(TAKEN);
+    const other = await book(12, "18:00", "21:00");
+    await expect(update(other.id, "event_date = public.business_today() + 10")).rejects.toThrow(TAKEN);
+    const table = await book(10, "18:00", "20:00", { type: "dining" });
+    await expect(update(table.id, "reservation_type = 'event'")).rejects.toThrow(TAKEN);
+  });
+  it("frees the time when the event is cancelled", async () => {
+    const first = await book(10, "17:00", "22:00");
+    await update(first.id, "status = 'cancelled'");
+    await book(10, "17:00", "22:00");
+    await expect(update(first.id, "status = 'confirmed'")).rejects.toThrow(TAKEN);
+  });
+  it("leaves tables and other edits alone", async () => {
+    const event = await book(10, "17:00", "22:00");
+    await book(10, "18:00", "20:00", { type: "dining" });
+    await book(10, "18:00", "20:00", { type: "dining" });
+    await update(event.id, "guest_count = 60");
+  });
+});
+
+describe("editing a reservation", () => {
+  it("saves every kind of change and records it in the history", async () => {
+    const b = await book(10, "17:00", "22:00");
+    await update(b.id, "event_date = event_date + 1, start_time = '16:00', guest_count = 60, quoted_total = 5000, deposit_required = 1000, contact_name = 'New name'");
+    const entry = await one("select description from public.booking_events where booking_id = $1 and type = 'updated'", [b.id]);
+    expect(entry.description).toBe("Updated date, time, number of guests, quoted total, required deposit, contact details");
+  });
+});
+
+describe("website requests", () => {
+  it("refuses an event when the venue is taken, but not a table", async () => {
+    await book(30, "17:00", "22:00");
+    await expect(request(1)).rejects.toThrow(TAKEN);
+    await request(1, { type: "dining" });
+    await request(2, { time: "10:00" });
+  });
+  it("refuses a time that has passed today", async () => {
+    await expect(request(1, { day: 0, time: "00:00", type: "dining" })).rejects.toThrow(/already passed/);
+  });
+  it("refuses the same request twice", async () => {
+    await request(1);
+    await expect(request(1)).rejects.toThrow(/already have your request/);
+  });
+  it("stops a flood that uses different contacts", async () => {
+    for (let n = 0; n < 20; n++) await request(n);
+    await expect(request(99)).rejects.toThrow(/many requests/);
+  });
+});

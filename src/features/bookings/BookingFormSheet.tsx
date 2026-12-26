@@ -522,7 +522,7 @@ export function BookingFormSheet({
                 <Field label="Start time" error={errors.start_time}>
                   {(p) => <Input {...p} type="time" value={form.start_time} onChange={(e) => set("start_time", e.target.value)} />}
                 </Field>
-                <Field label="End time" optional error={errors.end_time} hint={endsNextDay ? "Ends after midnight, on the next day." : undefined}>
+                <Field label="End time" optional error={errors.end_time} hint={endsNextDay ? "Ends after midnight, on the next day." : isEvent && !form.end_time ? "Without one, the event holds the venue until midnight." : undefined}>
                   {(p) => <Input {...p} type="time" value={form.end_time} onChange={(e) => set("end_time", e.target.value)} />}
                 </Field>
               </div>

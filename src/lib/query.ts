@@ -11,7 +11,9 @@ export const queryClient = new QueryClient({
       gcTime: 5 * 60_000,
       retry: (failureCount, error) => {
         const code = (error as { code?: string } | null)?.code;
-        if (code === "42501" || code === "PGRST301" || code === "P0002" || code === "22023") return false;
+        // Just after an account is created, a read can be refused before its access is recognised.
+        if (code === "42501") return failureCount < 2;
+        if (code === "PGRST301" || code === "P0002" || code === "22023") return false;
         return failureCount < 1;
       },
       refetchOnWindowFocus: true,

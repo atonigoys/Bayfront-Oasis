@@ -1,4 +1,4 @@
-import { addDays, isISODate } from "@/lib/dates";
+import { addDays, isISODate, nowTimeInManila } from "@/lib/dates";
 import type { ReservationType } from "@/types/domain";
 import { emailPattern, isValidPhone, MAX_DAYS_AHEAD, MAX_GUESTS, MAX_REQUEST_LENGTH } from "./api";
 
@@ -62,7 +62,12 @@ export function parseGuests(value: string): number | null {
  * Checks one step. The rules match the checks in the database function
  * `create_booking_request`, so a request that passes here is accepted there.
  */
-export function validateStep(step: StepId, values: ReservationValues, today: string): ReservationErrors {
+export function validateStep(
+  step: StepId,
+  values: ReservationValues,
+  today: string,
+  now: string = nowTimeInManila(),
+): ReservationErrors {
   const errors: ReservationErrors = {};
 
   if (step === "type" || step === "review") {
@@ -78,6 +83,9 @@ export function validateStep(step: StepId, values: ReservationValues, today: str
     else if (values.date > addDays(today, MAX_DAYS_AHEAD)) errors.date = "Choose a date within the next two years.";
 
     if (!/^\d{2}:\d{2}/.test(values.time)) errors.time = "Choose a preferred time.";
+    else if (values.date === today && values.time.slice(0, 5) <= now.slice(0, 5)) {
+      errors.time = "That time has already passed today. Choose a later time.";
+    }
 
     const guests = parseGuests(values.guests);
     if (guests === null || guests < 1) errors.guests = "Enter the number of guests.";
