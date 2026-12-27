@@ -23,7 +23,7 @@ function HeroPreview({
 }) {
   return (
     <figure>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-espresso">
+      <div className="on-dark relative aspect-[16/10] overflow-hidden rounded-sm bg-espresso">
         <img src={imageUrl} alt="" className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-0 bg-espresso/50" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 p-4 text-ivory sm:p-6">

@@ -11,6 +11,17 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Dark dashboard: colour the page before the app loads, so it does not flash white (src/lib/theme.ts).
+      try {
+        if (/^\/admin(?!\/(login|setup)(\/|$))(\/|$)/.test(location.pathname) && localStorage.getItem("bayfront-theme") === "dark") {
+          document.documentElement.dataset.app = "admin";
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.backgroundColor = "#16100c";
+          addEventListener("load", () => document.documentElement.style.removeProperty("background-color"));
+        }
+      } catch {}
+    </script>
     <title>Bayfront Oasis · Events Place &amp; Resto Bar</title>
   </head>
   <body>

@@ -86,7 +86,7 @@ function Receipt({ sale, entries, settings }: { sale: SaleDetail; entries: Payme
         </Button>
       </div>
 
-      <article className="receipt-sheet rounded-md border border-line bg-white p-6 text-[13px] leading-snug text-charcoal shadow-card sm:p-7">
+      <article className="receipt-sheet paper rounded-md border border-line bg-white p-6 text-[13px] leading-snug text-charcoal shadow-card sm:p-7">
         <header className="text-center">
           <img src={settings.logo_url || BRAND.logo} alt="" className="mx-auto mb-3 h-24 w-auto" />
           <p className="text-lg font-semibold leading-tight text-espresso">{settings.business_name}</p>

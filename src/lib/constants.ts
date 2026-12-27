@@ -125,16 +125,24 @@ export const priceBasisLabels: Record<PriceBasis, string> = {
 /**
  * Data series colours. The order is fixed and was validated for colour-vision
  * deficiency against a white chart surface; a series keeps its colour wherever
- * it appears, and a filter never repaints the survivors.
+ * it appears, and a filter never repaints the survivors. Dark mode uses its own
+ * steps of the same hues, checked the same way on the dark card (--chart-* in index.css).
  */
 export const chartColors = {
-  series: ["#0087a2", "#c08a1e", "#8a4490", "#c2553a", "#3b72bd", "#5f8f2f"],
-  grid: "#eee7dc",
-  axis: "#cfc4b4",
-  quiet: "#bdb3a6",
-  ink: "#252525",
-  inkMuted: "#6e6257",
-  surface: "#ffffff",
+  series: [
+    "var(--chart-1, #0087a2)",
+    "var(--chart-2, #c08a1e)",
+    "var(--chart-3, #8a4490)",
+    "var(--chart-4, #c2553a)",
+    "var(--chart-5, #3b72bd)",
+    "var(--chart-6, #5f8f2f)",
+  ],
+  grid: "var(--chart-grid, #eee7dc)",
+  axis: "var(--chart-axis, #cfc4b4)",
+  quiet: "var(--chart-quiet, #bdb3a6)",
+  ink: "var(--chart-ink, #252525)",
+  inkMuted: "var(--chart-ink-muted, #6e6257)",
+  surface: "var(--chart-surface, #ffffff)",
 } as const;
 
 export const saleCategoryColors: Record<SaleCategory, string> = {

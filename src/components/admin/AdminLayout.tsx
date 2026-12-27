@@ -1,4 +1,4 @@
-import { Bell, ExternalLink, FlaskConical, LogOut, Menu, UserRound } from "lucide-react";
+import { Bell, ExternalLink, FlaskConical, LogOut, Menu, Moon, Sun, UserRound } from "lucide-react";
 import * as React from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  Tooltip,
 } from "@/components/ui/menus";
 import { useAuth, useProfile } from "@/features/auth/AuthProvider";
 import { useBusinessSettings } from "@/features/content/api";
@@ -23,6 +24,7 @@ import {
 } from "@/features/notifications/api";
 import { BRAND, roleLabels } from "@/lib/constants";
 import { timeAgo } from "@/lib/dates";
+import { setTheme, useTheme } from "@/lib/theme";
 import { cn, initials } from "@/lib/utils";
 import { visibleNavGroups } from "./navigation";
 import { displayUsername } from "@/lib/usernames";
@@ -159,6 +161,18 @@ function NotificationBell() {
   );
 }
 
+function ThemeToggle() {
+  const dark = useTheme() === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  return (
+    <Tooltip label={label} side="bottom">
+      <Button variant="ghost" size="icon" aria-label={label} onClick={() => setTheme(dark ? "light" : "dark")}>
+        {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+      </Button>
+    </Tooltip>
+  );
+}
+
 function UserMenu() {
   const profile = useProfile();
   const { signOut } = useAuth();
@@ -171,7 +185,7 @@ function UserMenu() {
           className="flex items-center gap-2.5 rounded-sm py-1 pl-1 pr-2 text-left transition-colors hover:bg-sand"
           aria-label={`Account menu for ${profile.full_name || displayUsername(profile.email)}`}
         >
-          <span className="grid size-9 place-items-center rounded-full bg-espresso text-xs font-semibold text-gold ring-1 ring-gold/50 ring-offset-2 ring-offset-white" aria-hidden>
+          <span className="on-dark grid size-9 place-items-center rounded-full bg-espresso text-xs font-semibold text-gold ring-1 ring-gold/50 ring-offset-2 ring-offset-white in-data-[theme=dark]:ring-offset-[#211913]" aria-hidden>
             {initials(profile.full_name || displayUsername(profile.email))}
           </span>
           <span className="hidden min-w-0 sm:block">
@@ -223,23 +237,15 @@ export function AdminLayout() {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  // The dashboard theme (index.css) applies only while the dashboard is open.
-  React.useLayoutEffect(() => {
-    document.documentElement.dataset.app = "admin";
-    return () => {
-      delete document.documentElement.dataset.app;
-    };
-  }, []);
-
   return (
     <div className="min-h-dvh bg-ivory lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="admin-sidebar no-print sticky top-0 hidden h-dvh flex-col lg:flex">
+      <aside className="on-dark admin-sidebar no-print sticky top-0 hidden h-dvh flex-col lg:flex">
         <Wordmark className="px-6 pb-6 pt-7" />
         <SidebarNav />
       </aside>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" width="max-w-[17.5rem]" className="admin-sidebar [&>button]:text-ivory/70 [&>button]:hover:bg-walnut [&>button]:hover:text-ivory" aria-describedby={undefined}>
+        <SheetContent side="left" width="max-w-[17.5rem]" className="on-dark admin-sidebar [&>button]:text-ivory/70 [&>button]:hover:bg-walnut [&>button]:hover:text-ivory" aria-describedby={undefined}>
           <Wordmark className="pb-7 pl-6 pr-14 pt-7" />
           <SidebarNav onNavigate={() => setMenuOpen(false)} />
         </SheetContent>
@@ -250,11 +256,13 @@ export function AdminLayout() {
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open the menu">
             <Menu aria-hidden />
           </Button>
-          <span className="flex items-center gap-2 lg:hidden">
-            <img src={BRAND.emblem} alt="" width={32} height={32} className="size-8" />
-            <img src={BRAND.wordmark} alt={BRAND.name} width={1400} height={272} className="h-6 w-auto" />
+          <span className="flex min-w-0 items-center gap-2 lg:hidden">
+            <img src={BRAND.emblem} alt="" width={32} height={32} className="size-8 shrink-0" />
+            <img src={BRAND.wordmark} alt={BRAND.name} width={1400} height={272} className="h-auto max-h-6 w-auto min-w-0 in-data-[theme=dark]:hidden" />
+            <img src={BRAND.wordmarkLight} alt={BRAND.name} width={1400} height={272} className="hidden h-auto max-h-6 w-auto min-w-0 in-data-[theme=dark]:block" />
           </span>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <ThemeToggle />
             <NotificationBell />
             <UserMenu />
           </div>

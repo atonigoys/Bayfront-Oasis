@@ -15,7 +15,7 @@ export function AuthShell({
 }) {
   useDocumentTitle(title);
   return (
-    <div className="grid min-h-dvh bg-ivory lg:grid-cols-[minmax(0,30rem)_1fr]">
+    <div className="paper grid min-h-dvh bg-ivory lg:grid-cols-[minmax(0,30rem)_1fr]">
       <div className="flex flex-col px-6 py-8 sm:px-12 lg:py-12">
         <Link to="/" className="mt-8 flex w-full max-w-sm items-center justify-center gap-3 lg:mt-12" aria-label={`${BRAND.name}, home`}>
           <img src={BRAND.emblem} alt="" width={56} height={56} className="size-12 shrink-0 sm:size-14" />

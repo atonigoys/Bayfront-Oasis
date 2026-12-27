@@ -154,7 +154,7 @@ export function TimeSeriesChart({
           />
           <Tooltip
             isAnimationActive={false}
-            cursor={isLine ? { stroke: chartColors.axis, strokeWidth: 1 } : { fill: "rgb(40 21 9 / 0.045)" }}
+            cursor={isLine ? { stroke: chartColors.axis, strokeWidth: 1 } : { fill: "var(--chart-hover, rgb(40 21 9 / 0.045))" }}
             content={({ active, payload }) => {
               const row = active && payload && payload.length > 0 ? (payload[0].payload as SeriesRow | undefined) : undefined;
               if (!row) return null;

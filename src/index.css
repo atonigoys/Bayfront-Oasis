@@ -222,7 +222,9 @@
  * is open, so menus and dialogs rendered into <body> follow it too, and the public
  * website keeps its own look.
  */
-html[data-app="admin"] {
+html[data-app="admin"],
+html[data-theme="dark"] .paper {
+  --color-white: #fff;
   --color-espresso: #24150d;
   --color-espresso-deep: #180d07;
   --color-walnut: #382316;
@@ -237,6 +239,16 @@ html[data-app="admin"] {
   --color-faint: #786c62;
   --color-line: #e7e0d4;
   --color-line-strong: #d3c8b6;
+  --color-beige: #e9e0d2;
+  --color-walnut-soft: #5a4030;
+  --color-success: #2e6b47;
+  --color-success-wash: #e5f0e8;
+  --color-warning: #8a5a0b;
+  --color-warning-wash: #fbf0d8;
+  --color-danger: #a33b2e;
+  --color-danger-wash: #f8e6e2;
+  --color-info: #2f5d7c;
+  --color-info-wash: #e3edf3;
   --radius-xs: 4px;
   --radius-sm: 7px;
   --radius-md: 12px;
@@ -246,7 +258,7 @@ html[data-app="admin"] .shadow-card {
   --tw-shadow: 0 1px 2px rgb(36 21 13 / 0.05), 0 14px 32px -22px rgb(36 21 13 / 0.22);
 }
 html[data-app="admin"] thead {
-  background: color-mix(in srgb, var(--color-sand) 60%, #fff);
+  background: color-mix(in srgb, var(--color-sand) 60%, var(--color-white));
 }
 
 /* A table that fills a card follows the card's rounded corners. */
@@ -274,6 +286,95 @@ html[data-app="admin"] .shadow-card > .scrollbar-quiet:has(> table) {
     --color-gold-deep: #dcbd80;
     border-color: #382316;
     background: linear-gradient(120deg, #24150d 0%, #382316 100%);
+  }
+}
+
+/*
+ * Dark mode. Text and surface tokens swap places: espresso and charcoal become light
+ * text, ivory and white become dark surfaces, so pairs such as bg-espresso with
+ * text-ivory stay readable. Screen only: paper is always light.
+ *   .on-dark  surfaces that are dark in both modes (sidebar, photos, tooltips)
+ *   .paper    surfaces that stay light in both modes (the receipt)
+ */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-white: #211913;
+    --color-ivory: #16100c;
+    --color-sand: #30261d;
+    --color-beige: #3a2e24;
+    --color-espresso: #f6ead3;
+    --color-espresso-deep: #b8924c;
+    --color-walnut: #d9b878;
+    --color-walnut-soft: #d2c3ae;
+    --color-charcoal: #ece4d8;
+    --color-muted: #bdb09f;
+    --color-faint: #a89a89;
+    --color-line: #392d24;
+    --color-line-strong: #57483a;
+    --color-gold-deep: #dcbd80;
+    --color-gold-soft: #5c4826;
+    --color-gold-wash: #372b1a;
+    --color-success: #8fcfa4;
+    --color-success-wash: #1d3226;
+    --color-warning: #e8bf6c;
+    --color-warning-wash: #392b14;
+    --color-danger: #f3a595;
+    --color-danger-wash: #43221c;
+    --color-info: #9cc6e2;
+    --color-info-wash: #1c303d;
+    --chart-1: #5fcbe2;
+    --chart-2: #d69e30;
+    --chart-3: #9f5cab;
+    --chart-4: #d4613f;
+    --chart-5: #729fe6;
+    --chart-6: #b0d97c;
+    --chart-grid: #33281f;
+    --chart-axis: #57483a;
+    --chart-quiet: #7d6d5d;
+    --chart-ink: #ece4d8;
+    --chart-ink-muted: #bdb09f;
+    --chart-surface: #211913;
+    --chart-hover: rgb(255 244 224 / 0.07);
+  }
+  html[data-theme="dark"] body {
+    color: var(--color-charcoal);
+  }
+  html[data-theme="dark"] .bg-espresso:not(:hover, .on-dark, .on-dark *) {
+    background-color: var(--color-gold);
+  }
+  html[data-theme="dark"] .bg-gold {
+    color: #24150d;
+  }
+  html[data-theme="dark"] .text-white {
+    color: #fff;
+  }
+  html[data-theme="dark"] .bg-danger:not(:hover) {
+    background-color: #a33b2e;
+  }
+  html[data-theme="dark"] .dialog-overlay {
+    background-color: rgb(8 5 3 / 0.68);
+  }
+  html[data-theme="dark"] :is(.shadow-card, .shadow-raised) {
+    --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  }
+  html[data-theme="dark"] .tile-lead {
+    border-color: #6b5130;
+    background: linear-gradient(120deg, #33210f 0%, #4a3320 100%);
+  }
+  html[data-theme="dark"] .on-dark {
+    --color-white: #fff;
+    --color-ivory: #f7f5f0;
+    --color-espresso: #382316;
+    --color-walnut: #4a3222;
+  }
+  html[data-theme="dark"] .admin-sidebar {
+    border-right: 1px solid #33271e;
+    background: linear-gradient(180deg, #1f150e 0%, #1a110b 38%, #120b07 100%);
+  }
+  html[data-theme="dark"] .paper {
+    color-scheme: light;
+    color: var(--color-charcoal);
   }
 }
 

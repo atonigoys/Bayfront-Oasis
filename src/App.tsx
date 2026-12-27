@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingBlock } from "@/components/ui/display";
 import { RequireAdmin, RequireStaff } from "@/features/auth/guards";
 import { getErrorMessage } from "@/lib/errors";
+import { useApplyTheme } from "@/lib/theme";
 
 // Public website
 const HomePage = React.lazy(() => import("@/pages/site/HomePage"));
@@ -49,6 +50,7 @@ const SettingsPage = React.lazy(() => import("@/pages/admin/SettingsPage"));
 const TimeClockPage = React.lazy(() => import("@/pages/TimeClockPage"));
 
 function Suspended() {
+  useApplyTheme();
   return (
     <React.Suspense fallback={<LoadingBlock className="min-h-dvh" />}>
       <Outlet />

@@ -7,7 +7,7 @@ import { Button } from "./button";
 import { Textarea } from "./input";
 
 const overlayClass =
-  "fixed inset-0 z-50 bg-espresso-deep/55 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out";
+  "dialog-overlay fixed inset-0 z-50 bg-espresso-deep/55 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;

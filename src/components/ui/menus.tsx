@@ -108,7 +108,7 @@ export function Tooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className="z-[60] max-w-64 rounded-sm bg-espresso px-2.5 py-1.5 text-xs leading-snug text-ivory shadow-raised data-[state=delayed-open]:animate-fade-in"
+          className="on-dark z-[60] max-w-64 rounded-sm bg-espresso px-2.5 py-1.5 text-xs leading-snug text-ivory shadow-raised data-[state=delayed-open]:animate-fade-in"
         >
           {label}
         </TooltipPrimitive.Content>
@@ -171,7 +171,7 @@ export const Switch = React.forwardRef<
     )}
     {...props}
   >
-    <SwitchPrimitive.Thumb className="block size-[18px] translate-x-[3px] rounded-full bg-white shadow-sm transition-transform duration-200 data-[state=checked]:translate-x-[22px]" />
+    <SwitchPrimitive.Thumb className="block size-[18px] translate-x-[3px] rounded-full bg-white in-data-[theme=dark]:data-[state=unchecked]:bg-[#e9dfd0] shadow-sm transition-transform duration-200 data-[state=checked]:translate-x-[22px]" />
   </SwitchPrimitive.Root>
 ));
 Switch.displayName = "Switch";
