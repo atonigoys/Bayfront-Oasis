@@ -4,6 +4,7 @@ import { as, createDatabase, createStaff } from "../../archive/supabase/tests/da
 
 const read = (name) => readFileSync(new URL("../migrations/" + name, import.meta.url), "utf8");
 export const timeClockMigration = read("20261228001000_time_clock.sql");
+const simplePins = read("20261228001100_simple_pins.sql");
 
 // The parts of Neon Auth that the staff account functions write to.
 const NEON_AUTH_STUB = `
@@ -26,6 +27,8 @@ export async function createNeonDatabase() {
   await db.exec(read("20261226000900_booking_safety.sql"));
   await db.exec(timeClockMigration);
   await db.exec(timeClockMigration); // safe to run twice
+  await db.exec(simplePins);
+  await db.exec(simplePins);
   const admin = await createStaff(db, { email: "admin@x.test", fullName: "Admin", role: "admin" });
   const staff = await createStaff(db, { email: "staff@x.test", fullName: "Staff" });
   const tablet = await as(db, admin, async () => (await db.query("select public.admin_create_time_clock_account('tablet@x.test', 'Tablet', $1) as id", [HASH])).rows[0].id);

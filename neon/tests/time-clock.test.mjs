@@ -79,8 +79,13 @@ describe("PINs", () => {
     const other = await one("select id from public.staff_members where not has_pin limit 1");
     expect(await check(other.id, "")).toEqual({ ok: false, reason: "no_pin" });
   });
-  it("must be 4 digits and not obvious", async () => {
-    for (const pin of ["12", "abcd", "1234", "7777"]) await expect(save(admin, [{ id: maria, name: "Maria Santos", pin }])).rejects.toThrow(/PIN/);
+  it("must be 4 digits, and may be a simple one", async () => {
+    for (const pin of ["12", "abcd", "12345"]) await expect(save(admin, [{ id: maria, name: "Maria Santos", pin }])).rejects.toThrow(/4 digits/);
+    for (const pin of ["1234", "7777"]) {
+      await save(admin, [{ id: maria, name: "Maria Santos", pin }]);
+      expect(await check(maria, pin)).toMatchObject({ ok: true });
+    }
+    await expect(save(staff, [{ id: maria, name: "Maria Santos", pin: "1234" }])).rejects.toThrow(/administrator/);
   });
   it("is never stored or logged as typed", async () => {
     const pins = JSON.stringify((await db.query("select * from private.staff_pins")).rows);
