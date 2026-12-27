@@ -20,7 +20,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, actions, back, meta, className }: PageHeaderProps) {
   useDocumentTitle(title);
   return (
-    <header className={cn("mb-6 no-print", className)}>
+    <header className={cn("mb-6 border-b border-line pb-5 no-print", className)}>
       {back ? (
         <Link
           to={back.to}
@@ -30,13 +30,13 @@ export function PageHeader({ title, description, actions, back, meta, className 
           {back.label}
         </Link>
       ) : null}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-1 basis-80">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="font-serif text-[1.75rem] leading-tight text-espresso sm:text-[2rem]">{title}</h1>
+            <h1 className="font-serif text-[2rem] leading-tight text-espresso sm:text-[2.375rem]">{title}</h1>
             {meta}
           </div>
-          {description ? <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
+          {description ? <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>

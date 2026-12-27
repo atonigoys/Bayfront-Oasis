@@ -30,10 +30,10 @@ import { displayUsername } from "@/lib/usernames";
 function Wordmark({ className }: { className?: string }) {
   return (
     <Link to="/admin" className={cn("flex items-center gap-3", className)} aria-label={`${BRAND.name} Management, overview`}>
-      <img src={BRAND.emblem} alt="" width={48} height={48} className="size-12 shrink-0" />
+      <img src={BRAND.emblem} alt="" width={48} height={48} className="size-12 shrink-0 rounded-full ring-1 ring-gold/40 ring-offset-2 ring-offset-espresso" />
       <span className="min-w-0 flex-1">
         <img src={BRAND.wordmarkLight} alt="" width={1400} height={272} className="block h-auto w-full" />
-        <span className="mt-1 block text-xs text-gold">Management</span>
+        <span className="mt-1.5 block text-xs font-medium text-gold">Management</span>
       </span>
     </Link>
   );
@@ -43,10 +43,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { isAdmin } = useAuth();
   const groups = visibleNavGroups(isAdmin);
   return (
-    <nav aria-label="Dashboard" className="scrollbar-quiet flex-1 overflow-y-auto px-3 pb-6">
+    <nav aria-label="Dashboard" className="scrollbar-quiet flex-1 overflow-y-auto border-t border-ivory/10 px-3 pb-6 pt-5">
       {groups.map((group, index) => (
-        <div key={group.label ?? index} className={cn(index > 0 && "mt-6")}>
-          {group.label ? <p className="mb-1.5 px-3 text-xs text-ivory/45">{group.label}</p> : null}
+        <div key={group.label ?? index} className={cn(index > 0 && "mt-5 border-t border-ivory/10 pt-5")}>
+          {group.label ? <p className="mb-2 px-3 text-xs font-medium text-gold/80">{group.label}</p> : null}
           <ul className="space-y-0.5">
             {group.items.map((item) => (
               <li key={item.to}>
@@ -56,14 +56,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      "relative flex items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors",
+                      "group relative flex items-center gap-3 rounded-sm px-3 py-2 text-sm transition-colors duration-200",
                       isActive
-                        ? "bg-walnut font-medium text-gold before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-gold"
-                        : "text-ivory/75 hover:bg-walnut/60 hover:text-ivory",
+                        ? "bg-gold/15 font-medium text-[#f0dcb4] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-gold [&_svg]:text-gold"
+                        : "text-ivory/80 hover:bg-ivory/[0.07] hover:text-ivory [&_svg]:text-ivory/55",
                     )
                   }
                 >
-                  <item.icon className="size-4 shrink-0" aria-hidden />
+                  <item.icon className="size-[18px] shrink-0 transition-colors duration-200 group-hover:text-gold" strokeWidth={1.75} aria-hidden />
                   {item.label}
                 </NavLink>
               </li>
@@ -171,7 +171,7 @@ function UserMenu() {
           className="flex items-center gap-2.5 rounded-sm py-1 pl-1 pr-2 text-left transition-colors hover:bg-sand"
           aria-label={`Account menu for ${profile.full_name || displayUsername(profile.email)}`}
         >
-          <span className="grid size-8 place-items-center rounded-full bg-espresso text-xs font-semibold text-gold" aria-hidden>
+          <span className="grid size-9 place-items-center rounded-full bg-espresso text-xs font-semibold text-gold ring-1 ring-gold/50 ring-offset-2 ring-offset-white" aria-hidden>
             {initials(profile.full_name || displayUsername(profile.email))}
           </span>
           <span className="hidden min-w-0 sm:block">
@@ -223,22 +223,30 @@ export function AdminLayout() {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
+  // The dashboard theme (index.css) applies only while the dashboard is open.
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.app = "admin";
+    return () => {
+      delete document.documentElement.dataset.app;
+    };
+  }, []);
+
   return (
-    <div className="min-h-dvh bg-ivory lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-      <aside className="no-print sticky top-0 hidden h-dvh flex-col bg-espresso lg:flex">
-        <Wordmark className="px-6 pb-7 pt-7" />
+    <div className="min-h-dvh bg-ivory lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside className="admin-sidebar no-print sticky top-0 hidden h-dvh flex-col lg:flex">
+        <Wordmark className="px-6 pb-6 pt-7" />
         <SidebarNav />
       </aside>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" width="max-w-[17.5rem]" className="bg-espresso [&>button]:text-ivory/70 [&>button]:hover:bg-walnut [&>button]:hover:text-ivory" aria-describedby={undefined}>
+        <SheetContent side="left" width="max-w-[17.5rem]" className="admin-sidebar [&>button]:text-ivory/70 [&>button]:hover:bg-walnut [&>button]:hover:text-ivory" aria-describedby={undefined}>
           <Wordmark className="pb-7 pl-6 pr-14 pt-7" />
           <SidebarNav onNavigate={() => setMenuOpen(false)} />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-ivory/92 px-3 backdrop-blur-sm sm:px-6 lg:px-8">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white/90 px-3 backdrop-blur-sm sm:px-6 lg:px-8">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open the menu">
             <Menu aria-hidden />
           </Button>
@@ -268,7 +276,7 @@ export function AdminLayout() {
         ) : null}
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto w-full max-w-[86rem]">
+          <div className="mx-auto w-full max-w-[100rem]">
             <React.Suspense fallback={<LoadingBlock className="min-h-[50vh]" />}>
               <Outlet />
             </React.Suspense>

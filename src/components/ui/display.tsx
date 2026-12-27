@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { ChevronLeft, ChevronRight, CircleAlert, LoaderCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, Inbox, LoaderCircle } from "lucide-react";
 import * as React from "react";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -140,6 +140,12 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("mx-auto max-w-md px-6 py-14 text-center", className)}>
+      <span
+        className="mx-auto mb-4 hidden size-12 place-items-center rounded-full bg-gold-wash text-gold-deep in-data-[app=admin]:grid"
+        aria-hidden
+      >
+        <Inbox className="size-5" strokeWidth={1.75} />
+      </span>
       <p className="font-serif text-xl leading-snug text-espresso">{title}</p>
       {description ? <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-5 flex justify-center gap-2">{action}</div> : null}

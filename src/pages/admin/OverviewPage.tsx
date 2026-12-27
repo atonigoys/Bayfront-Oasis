@@ -1,4 +1,20 @@
-import { CalendarPlus, Plus, RefreshCw } from "lucide-react";
+import {
+  Banknote,
+  BellRing,
+  CalendarCheck2,
+  CalendarHeart,
+  CalendarPlus,
+  CalendarRange,
+  HandCoins,
+  Hourglass,
+  Landmark,
+  PhilippinePeso,
+  Plus,
+  Receipt,
+  RefreshCw,
+  Sun,
+  TrendingUp,
+} from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -71,7 +87,7 @@ function QuickActions() {
   );
 }
 
-const sectionHeading = "mb-3 text-sm font-medium text-muted";
+const sectionHeading = "mb-3 font-serif text-xl leading-snug text-espresso";
 
 function ExecutiveOverview() {
   const today = todayInManila();
@@ -139,6 +155,7 @@ function ExecutiveOverview() {
                 emphasis
                 loading={loading}
                 label="Revenue this month"
+                icon={PhilippinePeso}
                 value={formatPeso(month?.current.gross_revenue ?? 0)}
                 delta={
                   month ? (
@@ -155,6 +172,7 @@ function ExecutiveOverview() {
               <StatTile
                 loading={loading}
                 label="Revenue today"
+                icon={Sun}
                 value={formatPeso(data?.today.current.gross_revenue ?? 0)}
                 delta={
                   data ? (
@@ -170,6 +188,7 @@ function ExecutiveOverview() {
               <StatTile
                 loading={loading}
                 label="Revenue this week"
+                icon={CalendarRange}
                 value={formatPeso(data?.week.current.gross_revenue ?? 0)}
                 delta={
                   data ? (
@@ -186,6 +205,7 @@ function ExecutiveOverview() {
               <StatTile
                 loading={loading}
                 label="Annual revenue"
+                icon={CalendarCheck2}
                 value={formatPeso(data?.year.current.gross_revenue ?? 0)}
                 delta={
                   data ? (
@@ -202,6 +222,7 @@ function ExecutiveOverview() {
               <StatTile
                 loading={loading}
                 label="Total revenue"
+                icon={Landmark}
                 value={formatPeso(data?.all_time.current.gross_revenue ?? 0)}
                 hint={
                   data?.record_counts.first_sale_date
@@ -213,6 +234,7 @@ function ExecutiveOverview() {
               <StatTile
                 loading={loading}
                 label="Transactions this month"
+                icon={Receipt}
                 value={formatNumber(month?.current.transactions ?? 0)}
                 delta={
                   month ? (
@@ -230,6 +252,7 @@ function ExecutiveOverview() {
               <StatTile
                 loading={loading}
                 label="Collected this month"
+                icon={HandCoins}
                 value={formatPeso(month?.current.collected ?? 0)}
                 delta={
                   month ? (
@@ -250,10 +273,12 @@ function ExecutiveOverview() {
             <h2 id="overview-position" className={sectionHeading}>
               Profit, costs and reservations
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
               <StatTile
+                className="lg:col-span-2"
                 loading={loading}
                 label="Estimated net profit this month"
+                icon={TrendingUp}
                 value={formatPeso(month?.current.net_profit ?? 0)}
                 delta={
                   month ? (
@@ -268,8 +293,10 @@ function ExecutiveOverview() {
                 to="/admin/financials"
               />
               <StatTile
+                className="lg:col-span-2"
                 loading={loading}
                 label="Operational expenses this month"
+                icon={Banknote}
                 value={formatPeso(month?.current.expenses ?? 0)}
                 delta={
                   month ? (
@@ -285,8 +312,10 @@ function ExecutiveOverview() {
                 to="/admin/expenses"
               />
               <StatTile
+                className="lg:col-span-2"
                 loading={loading}
                 label="Outstanding payments"
+                icon={Hourglass}
                 value={formatPeso(data?.receivables.total ?? 0)}
                 hint={
                   data
@@ -296,8 +325,10 @@ function ExecutiveOverview() {
                 to="/admin/financials#receivables"
               />
               <StatTile
+                className="lg:col-span-3"
                 loading={loading}
                 label="Confirmed bookings"
+                icon={CalendarHeart}
                 value={formatNumber(data?.bookings.confirmed_upcoming ?? 0)}
                 hint={
                   data
@@ -307,8 +338,10 @@ function ExecutiveOverview() {
                 to="/admin/reservations?status=confirmed"
               />
               <StatTile
+                className="lg:col-span-3"
                 loading={loading}
                 label="Pending reservations"
+                icon={BellRing}
                 value={formatNumber(data?.bookings.pending ?? 0)}
                 hint={
                   data
@@ -399,10 +432,10 @@ function ExecutiveOverview() {
         </ChartCard>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <TodayReservationsPanel today={today} />
         <PendingRequestsPanel today={today} />
-        <UpcomingReservationsPanel today={today} className="lg:col-span-2 xl:col-span-1" />
+        <UpcomingReservationsPanel today={today} wide className="lg:col-span-2" />
       </div>
     </>
   );

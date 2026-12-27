@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, type LucideIcon, Minus } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router";
 import { Skeleton } from "@/components/ui/display";
@@ -67,23 +67,32 @@ interface StatTileProps {
   /** Makes the whole tile a link to the records behind the figure. */
   to?: string;
   loading?: boolean;
+  /** A small picture of what is counted, beside the label. */
+  icon?: LucideIcon;
   /** Larger figure for the one number a page leads with. */
   emphasis?: boolean;
   className?: string;
 }
 
 /** One headline figure with its label, its change and what it counts. */
-export function StatTile({ label, value, delta, hint, to, loading, emphasis, className }: StatTileProps) {
+export function StatTile({ label, value, delta, hint, to, loading, emphasis, icon: Icon, className }: StatTileProps) {
   const body = (
     <>
-      <p className="text-[13px] text-muted">{label}</p>
+      <div className="tile-label flex items-start justify-between gap-3">
+        <p className="text-[13px] font-medium leading-5 text-muted">{label}</p>
+        {Icon ? (
+          <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-gold-wash text-gold-deep" aria-hidden>
+            <Icon className="size-4" strokeWidth={1.75} />
+          </span>
+        ) : null}
+      </div>
       {loading ? (
         <Skeleton className={cn("mt-2 w-32", emphasis ? "h-10" : "h-7")} />
       ) : (
         <p
           className={cn(
-            "mt-1 font-semibold leading-tight text-espresso",
-            emphasis ? "text-[2.5rem] tracking-tight sm:text-5xl" : "text-2xl",
+            "mt-1.5 font-semibold leading-tight tracking-tight text-espresso",
+            emphasis ? "text-[clamp(1.5rem,12.5cqi,3rem)]" : "text-[1.625rem]",
           )}
         >
           {value}
@@ -96,7 +105,8 @@ export function StatTile({ label, value, delta, hint, to, loading, emphasis, cla
 
   const classes = cn(
     "block rounded-md border border-line bg-white p-4 shadow-card sm:p-5",
-    to && "transition-colors hover:border-line-strong hover:bg-ivory/50",
+    emphasis && "tile-lead @container",
+    to && "transition-[border-color,box-shadow] duration-200 hover:border-gold hover:shadow-raised",
     className,
   );
 

@@ -6,7 +6,7 @@ import { BookingStatusBadge } from "@/components/admin/StatusBadges";
 import { Card, CardHeader, ErrorState, SampleBadge, Skeleton } from "@/components/ui/display";
 import { addDays, formatDate, formatTime, relativeDay, timeAgo } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
-import { plural } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
 import {
   type BookingLite,
   type SaleReportRow,
@@ -50,11 +50,11 @@ function BookingRow({ booking, lead }: { booking: BookingLite; lead: React.React
       >
         <span className="tnum w-[4.75rem] shrink-0 text-[13px] text-muted">{lead}</span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="truncate text-sm font-medium text-charcoal">{booking.contact_name}</span>
+          <span className="block break-words text-sm font-medium leading-snug text-charcoal">{booking.contact_name}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+            {what(booking)}
             {booking.is_sample ? <SampleBadge /> : null}
           </span>
-          <span className="block truncate text-xs text-muted">{what(booking)}</span>
         </span>
         <BookingStatusBadge status={booking.status} className="shrink-0" />
       </Link>
@@ -105,8 +105,8 @@ export function TodayReservationsPanel({ today, className }: { today: string; cl
   );
 }
 
-/** Pending and confirmed reservations for the seven days after today, grouped by day. */
-export function UpcomingReservationsPanel({ today, className }: { today: string; className?: string }) {
+/** Pending and confirmed reservations for the seven days after today, grouped by day. `wide` sets the days side by side. */
+export function UpcomingReservationsPanel({ today, wide, className }: { today: string; wide?: boolean; className?: string }) {
   const from = addDays(today, 1);
   const to = addDays(today, 7);
   const query = useActiveBookings(from, to, 30);
@@ -131,7 +131,7 @@ export function UpcomingReservationsPanel({ today, className }: { today: string;
             days.set(booking.event_date, list);
           }
           return (
-            <div className="pb-2 pt-3">
+            <div className={cn("pb-2 pt-3", wide && "sm:grid sm:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] sm:gap-x-5 sm:gap-y-3 sm:px-5 sm:pb-5 sm:[&_a]:rounded-sm sm:[&_h3]:rounded-sm")}>
               {[...days.entries()].map(([date, bookings]) => (
                 <section key={date}>
                   <h3 className="flex items-baseline justify-between gap-3 bg-ivory/70 px-5 py-1.5 text-xs text-muted">

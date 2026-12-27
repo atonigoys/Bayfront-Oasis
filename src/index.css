@@ -217,6 +217,66 @@
   padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
+/*
+ * Dashboard theme. AdminLayout sets data-app="admin" on <html> while the dashboard
+ * is open, so menus and dialogs rendered into <body> follow it too, and the public
+ * website keeps its own look.
+ */
+html[data-app="admin"] {
+  --color-espresso: #24150d;
+  --color-espresso-deep: #180d07;
+  --color-walnut: #382316;
+  --color-gold: #c6a15b;
+  --color-gold-deep: #80602a; /* links and small text: #c6a15b is too pale to read on white */
+  --color-gold-soft: #e8d8b6;
+  --color-gold-wash: #f7f0e1;
+  --color-ivory: #f7f5f0;
+  --color-sand: #f1ede4;
+  --color-charcoal: #292521;
+  --color-muted: #675c53;
+  --color-faint: #786c62;
+  --color-line: #e7e0d4;
+  --color-line-strong: #d3c8b6;
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+}
+html[data-app="admin"] .shadow-card {
+  --tw-shadow: 0 1px 2px rgb(36 21 13 / 0.05), 0 14px 32px -22px rgb(36 21 13 / 0.22);
+}
+html[data-app="admin"] thead {
+  background: color-mix(in srgb, var(--color-sand) 60%, #fff);
+}
+
+/* A table that fills a card follows the card's rounded corners. */
+html[data-app="admin"] .shadow-card > .scrollbar-quiet:has(> table) {
+  border-radius: calc(var(--radius-md) - 1px);
+}
+
+.admin-sidebar {
+  background: linear-gradient(180deg, #2b1a10 0%, #24150d 38%, #1c1009 100%);
+}
+.admin-sidebar :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+/* The one figure a page leads with. Screen only: printers drop backgrounds. */
+@media screen {
+  html[data-app="admin"] .tile-lead {
+    --color-espresso: #fffaf0;
+    --color-muted: #d9cdbb;
+    --color-faint: #bfb09b;
+    --color-success: #a5d6b4;
+    --color-danger: #f3b0a2;
+    --color-sand: #4a3324;
+    --color-gold-wash: rgb(198 161 91 / 0.16);
+    --color-gold-deep: #dcbd80;
+    border-color: #382316;
+    background: linear-gradient(120deg, #24150d 0%, #382316 100%);
+  }
+}
+
 /* Printing: receipts and reports print as documents, without the application chrome. */
 @media print {
   @page {
