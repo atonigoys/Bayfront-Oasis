@@ -1,4 +1,4 @@
-import { addDays, instantToISODate, type ISODate } from "@/lib/dates";
+import { addDays, type DateRange, diffInDays, instantToISODate, type ISODate } from "@/lib/dates";
 
 // PREVIEW ONLY. Made-up staff, kept in this browser. Nothing here reads or writes the real database.
 
@@ -35,7 +35,8 @@ export const LOCK_SECONDS = 30;
 /** An open shift older than this is a missed clock-out, not someone still at work. */
 export const MISSED_AFTER_HOURS = 16;
 
-export const EMPLOYEES: Employee[] = [
+/** Mock names; an administrator can change them. */
+export const SAMPLE_EMPLOYEES: Employee[] = [
   { id: "maria", name: "Maria Santos", job: "Server" },
   { id: "jose", name: "Jose Reyes", job: "Cook" },
   { id: "ana", name: "Ana Cruz", job: "Cashier" },
@@ -121,21 +122,89 @@ export function correctShift(shift: Shift, inTime: string, outTime: string, reas
   return { ...shift, in: start, out: end, breaks, correction: reason.trim(), approved: false };
 }
 
+/** The first day of one cut-off, a Monday. Every other cut-off is counted from it. */
+const CUT_OFF_ANCHOR: ISODate = "2026-12-21";
+export const CUT_OFF_DAYS = 14;
+
+/** The 2-week cut-off containing a date, or one that many cut-offs before or after it. */
+export function cutOffFor(date: ISODate, offset = 0): DateRange {
+  const index = Math.floor(diffInDays(CUT_OFF_ANCHOR, date) / CUT_OFF_DAYS) + offset;
+  const from = addDays(CUT_OFF_ANCHOR, index * CUT_OFF_DAYS);
+  return { from, to: addDays(from, CUT_OFF_DAYS - 1) };
+}
+
+/** A shift belongs to the cut-off of the day it started, even when it ends after midnight. */
+export const shiftCutOff = (shift: Shift): DateRange => cutOffFor(instantToISODate(shift.in));
+
+export function shiftsIn(shifts: Shift[], period: DateRange): Shift[] {
+  return shifts.filter((s) => shiftCutOff(s).from === period.from);
+}
+
+export interface StaffSummary {
+  employee: Employee;
+  days: number;
+  /** Minutes in finished shifts. Open shifts and missed clock-outs are left out. */
+  approved: number;
+  waiting: number;
+  missed: number;
+}
+
+export function summarize(employees: Employee[], shifts: Shift[], now: Date): StaffSummary[] {
+  return employees.map((employee) => {
+    const own = shifts.filter((s) => s.employeeId === employee.id);
+    const minutes = (approved: boolean) => own.filter((s) => s.out && s.approved === approved).reduce((sum, s) => sum + (workedMinutes(s, now) ?? 0), 0);
+    return {
+      employee,
+      days: new Set(own.map((s) => instantToISODate(s.in))).size,
+      approved: minutes(true),
+      waiting: minutes(false),
+      missed: own.filter((s) => missedClockOut(s, now)).length,
+    };
+  });
+}
+
+/** Tidied names, or an error when one is missing or used twice: the tablet must show who is who. */
+export function validateEmployees(employees: Employee[]): Employee[] {
+  const tidy = employees.map((e) => ({ ...e, name: e.name.trim().replace(/\s+/g, " "), job: e.job.trim() }));
+  tidy.forEach((e, i) => {
+    if (e.name.length < 2) throw new Error(`Enter a name for staff ${i + 1}.`);
+    if (tidy.some((other, j) => j < i && other.name.toLowerCase() === e.name.toLowerCase())) {
+      throw new Error(`"${e.name}" is used twice. Add a last name or initial.`);
+    }
+  });
+  return tidy;
+}
+
+/** About three weeks of made-up shifts, so the current and earlier cut-offs both have something to show. */
 export function sampleShifts(now: Date): Shift[] {
-  const yesterday = addDays(instantToISODate(now), -1);
-  const at = (time: string) => manilaInstant(yesterday, time);
+  const today = instantToISODate(now);
+  const current = cutOffFor(today);
   const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
   const base = { approved: false, correction: null };
-  // Yesterday's finished shifts are only added once they are really in the past.
-  const finished: Shift[] = [
-    { ...base, id: "s1", employeeId: "maria", in: at("09:58"), out: at("19:02"), breaks: [{ start: at("14:00"), end: at("14:30") }] },
-    { ...base, id: "s2", employeeId: "jose", in: at("10:12"), out: at("21:05"), breaks: [{ start: at("15:00"), end: at("15:45") }] },
-  ];
-  const missed: Shift = { ...base, id: "s3", employeeId: "ana", in: new Date(Math.min(ms(at("10:01")), now.getTime() - 17 * HOUR)).toISOString(), out: null, breaks: [] };
+  const shifts: Shift[] = [];
+  for (let back = 21; back >= 1; back--) {
+    const date = addDays(today, -back);
+    SAMPLE_EMPLOYEES.forEach((employee, i) => {
+      // One day off a week each; Ana's shift yesterday is the missed clock-out below.
+      if ((back + i) % 7 === 0 || (back === 1 && employee.id === "ana")) return;
+      const at = (hour: number, minute: number) => manilaInstant(date, `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+      const vary = (back * 7 + i * 5) % 20;
+      shifts.push({
+        ...base,
+        id: `${employee.id}-${date}`,
+        employeeId: employee.id,
+        in: at(10, vary),
+        out: at(19, (vary * 3) % 30),
+        breaks: [{ start: at(14, vary), end: at(14, vary + 30) }],
+        approved: date < current.from || back > 3,
+      });
+    });
+  }
+  const missedIn = Math.min(ms(manilaInstant(addDays(today, -1), "10:01")), now.getTime() - 17 * HOUR);
   return [
-    ...finished,
-    missed,
-    { ...base, id: "s4", employeeId: "paolo", in: ago(135), out: null, breaks: [] },
-    { ...base, id: "s5", employeeId: "liza", in: ago(200), out: null, breaks: [{ start: ago(12), end: null }] },
+    ...shifts,
+    { ...base, id: "missed", employeeId: "ana", in: new Date(missedIn).toISOString(), out: null, breaks: [] },
+    { ...base, id: "open-1", employeeId: "paolo", in: ago(135), out: null, breaks: [] },
+    { ...base, id: "open-2", employeeId: "liza", in: ago(200), out: null, breaks: [{ start: ago(12), end: null }] },
   ];
 }

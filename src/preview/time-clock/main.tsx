@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
 import { AdminHours } from "./AdminHours";
 import { Kiosk } from "./Kiosk";
 import { PREVIEW_PIN } from "./logic";
-import { useShifts } from "./store";
+import { usePreviewData } from "./store";
 
 type View = "clock" | "admin";
 const viewFromHash = (): View => (window.location.hash === "#admin" ? "admin" : "clock");
 
 function Preview() {
-  const { shifts, update, reset } = useShifts();
+  const { employees, shifts, update, saveEmployees, reset } = usePreviewData();
   const [view, setView] = React.useState<View>(viewFromHash);
 
   React.useEffect(() => {
@@ -50,7 +50,7 @@ function Preview() {
           Reset sample data
         </button>
       </header>
-      {view === "clock" ? <Kiosk shifts={shifts} update={update} /> : <AdminHours shifts={shifts} update={update} />}
+      {view === "clock" ? <Kiosk employees={employees} shifts={shifts} update={update} /> : <AdminHours employees={employees} shifts={shifts} update={update} saveEmployees={saveEmployees} />}
     </div>
   );
 }

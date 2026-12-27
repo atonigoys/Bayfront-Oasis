@@ -1,45 +1,54 @@
 import * as React from "react";
-import { type Shift, sampleShifts } from "./logic";
+import { type Employee, SAMPLE_EMPLOYEES, type Shift, sampleShifts } from "./logic";
 
-const KEY = "bayfront-time-clock-preview";
+const KEY = "bayfront-time-clock-preview-2";
 
-function read(): Shift[] {
+interface Saved {
+  employees: Employee[];
+  shifts: Shift[];
+}
+
+function read(): Saved {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as Shift[] | null;
-    if (Array.isArray(saved)) return saved;
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null;
+    if (Array.isArray(saved?.employees) && Array.isArray(saved?.shifts)) return saved;
   } catch {
     // Unreadable: start again with the samples.
   }
-  const fresh = sampleShifts(new Date());
-  localStorage.setItem(KEY, JSON.stringify(fresh));
-  return fresh;
+  return write({ employees: SAMPLE_EMPLOYEES, shifts: sampleShifts(new Date()) });
+}
+
+function write(next: Saved): Saved {
+  localStorage.setItem(KEY, JSON.stringify(next));
+  return next;
 }
 
 /** The preview's records, shared by every window open on this computer. */
-export function useShifts() {
-  const [shifts, setShifts] = React.useState(read);
+export function usePreviewData() {
+  const [data, setData] = React.useState(read);
 
   React.useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (event.key === KEY) setShifts(read());
+      if (event.key === KEY) setData(read());
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  /** Works from the latest saved records, so two open windows do not overwrite each other. */
+  // Changes start from the latest saved records, so two open windows do not overwrite each other.
   const update = React.useCallback((change: (shifts: Shift[]) => Shift[]) => {
-    const next = change(read());
-    localStorage.setItem(KEY, JSON.stringify(next));
-    setShifts(next);
+    const latest = read();
+    setData(write({ ...latest, shifts: change(latest.shifts) }));
   }, []);
+
+  const saveEmployees = React.useCallback((employees: Employee[]) => setData(write({ ...read(), employees })), []);
 
   const reset = React.useCallback(() => {
     localStorage.removeItem(KEY);
-    setShifts(read());
+    setData(read());
   }, []);
 
-  return { shifts, update, reset };
+  return { ...data, update, saveEmployees, reset };
 }
 
 export function useNow(everyMs = 1000): Date {

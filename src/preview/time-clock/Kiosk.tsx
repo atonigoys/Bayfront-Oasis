@@ -9,7 +9,6 @@ import {
   type Action,
   applyAction,
   currentShift,
-  EMPLOYEES,
   type Employee,
   formatMinutes,
   LOCK_SECONDS,
@@ -54,7 +53,7 @@ function StepHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Kiosk({ shifts, update }: { shifts: Shift[]; update: (change: (shifts: Shift[]) => Shift[]) => void }) {
+export function Kiosk({ employees, shifts, update }: { employees: Employee[]; shifts: Shift[]; update: (change: (shifts: Shift[]) => Shift[]) => void }) {
   const now = useNow();
   const [step, setStep] = React.useState<Step>({ name: "names" });
   const [error, setError] = React.useState<string | null>(null);
@@ -101,7 +100,7 @@ export function Kiosk({ shifts, update }: { shifts: Shift[]; update: (change: (s
   }
 
   const [clock, period] = formatTime(nowTimeInManila(now)).split(" ");
-  const working = EMPLOYEES.filter((e) => statusOf(currentShift(shifts, e.id, now)) !== "out").length;
+  const working = employees.filter((e) => statusOf(currentShift(shifts, e.id, now)) !== "out").length;
 
   return (
     <div className="grid flex-1 grid-rows-[auto_1fr] md:grid-cols-[minmax(17rem,2fr)_3fr] md:grid-rows-1" onPointerDown={() => setActivity((n) => n + 1)} onKeyDown={() => setActivity((n) => n + 1)}>
@@ -123,7 +122,7 @@ export function Kiosk({ shifts, update }: { shifts: Shift[]; update: (change: (s
             <>
               <StepHeading>Tap your name</StepHeading>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                {EMPLOYEES.map((employee) => {
+                {employees.map((employee) => {
                   const status = statusOf(currentShift(shifts, employee.id, now));
                   return (
                     <li key={employee.id}>
