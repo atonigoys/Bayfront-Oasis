@@ -96,7 +96,7 @@ export default function StaffHoursPage() {
     <>
       <PageHeader
         title="Staff hours"
-        description="Hours appear here as soon as staff clock in on the tablet. Approve finished shifts at the end of each cut-off."
+        description="Hours appear here as soon as staff clock in. Approve finished shifts at the end of each cut-off."
         actions={
           <>
             <Button variant="outline" onClick={() => setEditingStaff(true)} disabled={!members.data}>
@@ -219,7 +219,7 @@ export default function StaffHoursPage() {
               }
             />
             {rows.length === 0 ? (
-              <EmptyState title="No shifts in this period" description="Shifts appear here when staff clock in on the tablet." />
+              <EmptyState title="No shifts in this period" description="Shifts appear here when staff clock in." />
             ) : (
               <Table>
                 <THead>
@@ -451,7 +451,7 @@ function StaffForm({ staff, onClose }: { staff: StaffMember[]; onClose: () => vo
 
   return (
     <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
-      <DialogHeader title="Staff and PINs" description="The people on the tablet. Give each PIN privately to its owner. Saved PINs are never shown again; leave the box empty to keep the current one." />
+      <DialogHeader title="Staff and PINs" description="The people on the time clock. Give each PIN privately to its owner. Saved PINs are never shown again; leave the box empty to keep the current one." />
       <DialogBody>
         <ul className="divide-y divide-line">
           {draft.map((m, i) => (
@@ -473,8 +473,8 @@ function StaffForm({ staff, onClose }: { staff: StaffMember[]; onClose: () => vo
                 )}
               </Field>
               <label className="flex h-10 cursor-pointer items-center gap-2 self-end text-sm text-charcoal">
-                <Checkbox checked={m.is_active} onChange={(e) => change(m.key, { is_active: e.target.checked })} aria-label={`Show ${m.name || `person ${i + 1}`} on the tablet`} />
-                On tablet
+                <Checkbox checked={m.is_active} onChange={(e) => change(m.key, { is_active: e.target.checked })} aria-label={`Show ${m.name || `person ${i + 1}`} on the time clock`} />
+                On time clock
               </label>
             </li>
           ))}

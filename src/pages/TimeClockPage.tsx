@@ -53,7 +53,7 @@ export default function TimeClockPage() {
     return (
       <AuthShell title="This is the staff time clock">
         <p className="text-sm leading-relaxed text-muted">
-          It opens with the tablet's own account, so nobody at the tablet can reach the dashboard. Sign out here, then sign in with the time clock account.
+          You are signed in with a dashboard account. The time clock has its own account, so staff who clock in cannot open the dashboard. Sign out, then sign in with the time clock account.
         </p>
         <div className="mt-6 space-y-2">
           <Button className="w-full" onClick={() => void signOut()}>
@@ -180,7 +180,7 @@ function Clock() {
         open={leaving}
         onOpenChange={setLeaving}
         title="Sign out the time clock?"
-        description="Nobody can clock in on this tablet until someone signs in again with the time clock account's password."
+        description="Nobody can clock in on this device until someone signs in again with the time clock account's password."
         confirmLabel="Sign out"
         onConfirm={signOut}
       />
@@ -191,7 +191,7 @@ function Clock() {
 function SignOutButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="rounded-sm px-2 py-2 text-[13px] underline-offset-4 hover:underline">
-      Sign out tablet
+      Sign out time clock
     </button>
   );
 }

@@ -133,7 +133,7 @@ function CredentialsNote({ username, password }: { username: string; password: s
 /** What an account is for: a role, or the shared time clock tablet. */
 type AccountKind = UserRole | "time_clock";
 const kindOf = (member: Profile): AccountKind => (member.is_time_clock ? "time_clock" : member.role);
-const kindLabels: Record<AccountKind, string> = { ...roleLabels, time_clock: "Time clock tablet" };
+const kindLabels: Record<AccountKind, string> = { ...roleLabels, time_clock: "Time clock" };
 
 function RoleSelect({
   value,
@@ -260,7 +260,7 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
                 withTablet
                 value={draft.role}
                 onChange={(role) => setDraft((d) => ({ ...d, role }))}
-                hint={draft.role === "time_clock" ? "For the shared tablet. It opens the time clock and nothing else." : undefined}
+                hint={draft.role === "time_clock" ? "For the shared laptop or tablet. It opens the time clock and nothing else." : undefined}
               />
               <PasswordField
                 label="Starting password"
@@ -362,7 +362,7 @@ function EditStaffDialog({
                   : isLastAdmin
                     ? "This is the only active administrator. Make someone else an administrator first."
                     : isTablet
-                      ? "The tablet's account cannot be changed into a staff account."
+                      ? "The time clock account cannot be changed into a staff account."
                       : undefined
               }
             />

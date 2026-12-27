@@ -69,7 +69,7 @@ const fieldLabels: Record<string, string> = {
   clock_out: "Clock out",
   correction_reason: "Reason for correcting",
   reason_removed: "Reason for deleting",
-  on_time_clock: "On the tablet",
+  on_time_clock: "On the time clock",
   pin: "PIN",
   cut_off_start: "First cut-off day",
   is_active: "Can sign in",
