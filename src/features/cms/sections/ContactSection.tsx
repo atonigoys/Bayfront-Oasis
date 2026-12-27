@@ -255,7 +255,7 @@ export function ContactSection() {
               value={draft.map_url}
               onChange={(map_url) => form.patch({ map_url })}
               error={errors.map_url}
-              hint="The share link to your location on Google Maps or a similar service."
+              hint="Open your place on Google Maps on a computer and copy the full address from the top of the browser. The Contact page shows the map from it. Short share links only show a link."
               placeholder="https://"
               optional
             />

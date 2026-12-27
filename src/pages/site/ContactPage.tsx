@@ -4,7 +4,8 @@ import { ContactDetails, ContentNotice, PageIntro, Photo, Reveal, SectionError, 
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { stockImages } from "@/lib/constants";
+import { BRAND, stockImages } from "@/lib/constants";
+import { mapLinks } from "@/lib/maps";
 
 export default function ContactPage() {
   useDocumentTitle("Contact");
@@ -12,6 +13,7 @@ export default function ContactPage() {
   const settingsQuery = useBusinessSettings();
   const contact = useContactInfo();
   const { settings } = settingsQuery;
+  const map = mapLinks(contact.mapUrl, BRAND.name);
 
   return (
     <>
@@ -46,6 +48,23 @@ export default function ContactPage() {
               Contact details have not been published yet.
             </p>
           )}
+          {map ? (
+            <div className="mt-9">
+              <iframe
+                src={map.embedUrl}
+                title={`Map showing ${BRAND.name}`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="block h-[22rem] w-full rounded-lg border border-line bg-beige shadow-card sm:h-[26rem]"
+              />
+              <Button asChild size="lg" className="mt-5 w-full sm:w-auto">
+                <a href={map.directionsUrl} target="_blank" rel="noopener noreferrer">
+                  Get directions on Google Maps
+                </a>
+              </Button>
+            </div>
+          ) : null}
         </section>
 
         <section className="lg:col-span-6 lg:col-start-7" aria-labelledby="contact-reserve-heading">
