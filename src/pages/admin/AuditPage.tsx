@@ -51,6 +51,9 @@ const recordTypes: Record<string, string> = {
   business_settings: "Business settings",
   profiles: "Staff account",
   sample_data: "Sample data",
+  staff_members: "Time clock staff",
+  staff_shifts: "Staff shift",
+  time_clock_settings: "Time clock settings",
 };
 
 function recordTypeLabel(table: string): string {
@@ -62,6 +65,13 @@ const actionTones: Record<AuditAction, BadgeProps["tone"]> = { insert: "success"
 
 const fieldLabels: Record<string, string> = {
   full_name: "Name",
+  clock_in: "Clock in",
+  clock_out: "Clock out",
+  correction_reason: "Reason for correcting",
+  reason_removed: "Reason for deleting",
+  on_time_clock: "On the tablet",
+  pin: "PIN",
+  cut_off_start: "First cut-off day",
   is_active: "Can sign in",
   is_published: "Published",
   is_sample: "Sample record",

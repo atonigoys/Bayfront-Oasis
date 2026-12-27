@@ -32,6 +32,8 @@ export interface Profile {
   full_name: string;
   role: UserRole;
   is_active: boolean;
+  /** The shared tablet's account: it can only use the time clock. */
+  is_time_clock?: boolean;
   last_seen_at: string | null;
   created_at: string;
   updated_at: string;

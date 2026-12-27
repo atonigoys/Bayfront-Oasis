@@ -10,7 +10,7 @@ import { displayUsername } from "@/lib/usernames";
 
 /** Lets active staff through; everyone else is sent to sign in or told why they cannot enter. */
 export function RequireStaff() {
-  const { status, signOut, session } = useAuth();
+  const { status, signOut, session, profile } = useAuth();
   const location = useLocation();
 
   if (!isBackendConfigured) return <Navigate to="/admin/login" replace />;
@@ -31,6 +31,7 @@ export function RequireStaff() {
       </AuthShell>
     );
   }
+  if (profile?.is_time_clock) return <Navigate to="/time-clock" replace />;
   return <Outlet />;
 }
 

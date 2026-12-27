@@ -12,7 +12,8 @@ import { passwordRule } from "@/lib/passwords";
 export interface StaffAccountInput {
   email: string;
   full_name: string;
-  role: "admin" | "staff";
+  /** "time_clock" is the shared tablet, which can only clock people in and out. */
+  role: "admin" | "staff" | "time_clock";
   password: string;
 }
 
@@ -25,12 +26,11 @@ function checkedPassword(password: string): string {
 /** Creates a sign-in and a staff profile. Administrators only (enforced by the database). */
 export async function createStaffAccount(input: StaffAccountInput): Promise<{ id: string }> {
   const hash = await hashPassword(checkedPassword(input.password));
-  const { data, error } = await db.rpc("admin_create_staff_account", {
-    p_email: input.email,
-    p_full_name: input.full_name,
-    p_role: input.role,
-    p_password_hash: hash,
-  });
+  const account = { p_email: input.email, p_full_name: input.full_name, p_password_hash: hash };
+  const { data, error } =
+    input.role === "time_clock"
+      ? await db.rpc("admin_create_time_clock_account", account)
+      : await db.rpc("admin_create_staff_account", { ...account, p_role: input.role });
   if (error?.code === "23505") throw new Error("That username is already taken. Choose another one.");
   if (error) throw error;
   return { id: data as string };

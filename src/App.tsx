@@ -41,8 +41,12 @@ const ExpensesPage = React.lazy(() => import("@/pages/admin/ExpensesPage"));
 const ReportsPage = React.lazy(() => import("@/pages/admin/ReportsPage"));
 const WebsitePage = React.lazy(() => import("@/pages/admin/WebsitePage"));
 const StaffPage = React.lazy(() => import("@/pages/admin/StaffPage"));
+const StaffHoursPage = React.lazy(() => import("@/pages/admin/StaffHoursPage"));
 const AuditPage = React.lazy(() => import("@/pages/admin/AuditPage"));
 const SettingsPage = React.lazy(() => import("@/pages/admin/SettingsPage"));
+
+// The staff tablet
+const TimeClockPage = React.lazy(() => import("@/pages/TimeClockPage"));
 
 function Suspended() {
   return (
@@ -101,6 +105,7 @@ const router = createBrowserRouter([
           { path: "*", element: <NotFoundPage /> },
         ],
       },
+      { path: "time-clock", element: <TimeClockPage /> },
       { path: "admin/login", element: <LoginPage /> },
       { path: "admin/setup", element: <SetupPage /> },
       {
@@ -138,6 +143,7 @@ const router = createBrowserRouter([
                   { path: "website", element: <WebsitePage /> },
                   { path: "website/:section", element: <WebsitePage /> },
                   { path: "staff", element: <StaffPage /> },
+                  { path: "hours", element: <StaffHoursPage /> },
                   { path: "audit", element: <AuditPage /> },
                   { path: "settings", element: <SettingsPage /> },
                 ],

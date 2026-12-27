@@ -45,6 +45,7 @@ export const qk = {
   reports: ["reports"] as const,
   notifications: ["notifications"] as const,
   audit: ["audit"] as const,
+  timeClock: ["time-clock"] as const,
 };
 
 /** Everything that changes when money or a reservation changes. */

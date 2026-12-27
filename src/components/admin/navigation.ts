@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CalendarHeart,
   ChartColumn,
+  ClipboardClock,
   FileText,
   Globe,
   History,
@@ -64,6 +65,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { to: "/admin/website", label: "Website", icon: Globe, adminOnly: true },
       { to: "/admin/staff", label: "Staff", icon: UserCog, adminOnly: true },
+      { to: "/admin/hours", label: "Staff hours", icon: ClipboardClock, adminOnly: true },
       { to: "/admin/audit", label: "Audit log", icon: History, adminOnly: true },
       { to: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true },
     ],

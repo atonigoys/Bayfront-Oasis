@@ -130,23 +130,32 @@ function CredentialsNote({ username, password }: { username: string; password: s
   );
 }
 
+/** What an account is for: a role, or the shared time clock tablet. */
+type AccountKind = UserRole | "time_clock";
+const kindOf = (member: Profile): AccountKind => (member.is_time_clock ? "time_clock" : member.role);
+const kindLabels: Record<AccountKind, string> = { ...roleLabels, time_clock: "Time clock tablet" };
+
 function RoleSelect({
   value,
   onChange,
   disabled,
   hint,
+  withTablet,
 }: {
-  value: UserRole;
-  onChange: (role: UserRole) => void;
+  value: AccountKind;
+  onChange: (role: AccountKind) => void;
   disabled?: boolean;
+  /** The tablet can only be chosen when an account is created. */
+  withTablet?: boolean;
   hint?: React.ReactNode;
 }) {
   return (
     <Field label="Role" hint={hint}>
       {(p) => (
-        <Select {...p} value={value} onChange={(e) => onChange(e.target.value as UserRole)} disabled={disabled}>
+        <Select {...p} value={value} onChange={(e) => onChange(e.target.value as AccountKind)} disabled={disabled}>
           <option value="staff">{roleLabels.staff}</option>
           <option value="admin">{roleLabels.admin}</option>
+          {withTablet ? <option value="time_clock">{kindLabels.time_clock}</option> : null}
         </Select>
       )}
     </Field>
@@ -160,7 +169,7 @@ function RoleSelect({
 interface NewStaffDraft {
   full_name: string;
   username: string;
-  role: UserRole;
+  role: AccountKind;
   password: string;
 }
 
@@ -215,7 +224,7 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
       <DialogContent size="md">
         {created ? (
           <>
-            <DialogHeader title="Account created" description={`${created.name} can now sign in to the dashboard.`} />
+            <DialogHeader title="Account created" description={`${created.name} can now sign in.`} />
             <DialogBody>
               <CredentialsNote username={created.username} password={created.password} />
             </DialogBody>
@@ -247,7 +256,12 @@ function AddStaffDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
                 hint={`${USERNAME_HINT} It cannot be changed later.`}
                 autoComplete="off"
               />
-              <RoleSelect value={draft.role} onChange={(role) => setDraft((d) => ({ ...d, role }))} />
+              <RoleSelect
+                withTablet
+                value={draft.role}
+                onChange={(role) => setDraft((d) => ({ ...d, role }))}
+                hint={draft.role === "time_clock" ? "For the shared tablet. It opens the time clock and nothing else." : undefined}
+              />
               <PasswordField
                 label="Starting password"
                 value={draft.password}
@@ -289,7 +303,7 @@ function EditStaffDialog({
 }) {
   const { refreshProfile } = useAuth();
   const [name, setName] = React.useState("");
-  const [role, setRole] = React.useState<UserRole>("staff");
+  const [role, setRole] = React.useState<AccountKind>("staff");
   const [nameError, setNameError] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
@@ -297,14 +311,15 @@ function EditStaffDialog({
   React.useEffect(() => {
     if (member) {
       setName(member.full_name);
-      setRole(member.role);
+      setRole(kindOf(member));
       setNameError(null);
       setError(null);
     }
   }, [member]);
 
-  const roleLocked = isSelf || isLastAdmin;
-  const changed = member ? name.trim() !== member.full_name || role !== member.role : false;
+  const isTablet = member?.is_time_clock === true;
+  const roleLocked = isSelf || isLastAdmin || isTablet;
+  const changed = member ? name.trim() !== member.full_name || role !== kindOf(member) : false;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -318,7 +333,7 @@ function EditStaffDialog({
     setSaving(true);
     setError(null);
     try {
-      await updateProfile(member.id, roleLocked ? { full_name: trimmed } : { full_name: trimmed, role });
+      await updateProfile(member.id, roleLocked ? { full_name: trimmed } : { full_name: trimmed, role: role as UserRole });
       if (isSelf) await refreshProfile();
       toast.success("Staff member updated.");
       onOpenChange(false);
@@ -339,13 +354,16 @@ function EditStaffDialog({
             <RoleSelect
               value={role}
               onChange={setRole}
+              withTablet={isTablet}
               disabled={roleLocked}
               hint={
                 isSelf
                   ? "You cannot change your own role. Another administrator can."
                   : isLastAdmin
                     ? "This is the only active administrator. Make someone else an administrator first."
-                    : undefined
+                    : isTablet
+                      ? "The tablet's account cannot be changed into a staff account."
+                      : undefined
               }
             />
             <FormError message={error} />
@@ -557,7 +575,7 @@ export default function StaffPage() {
                         ) : null}
                       </TD>
                       <TD className="break-all text-muted">{displayUsername(member.email)}</TD>
-                      <TD>{roleLabels[member.role]}</TD>
+                      <TD>{kindLabels[kindOf(member)]}</TD>
                       <TD>
                         {member.is_active ? (
                           <Badge tone="success" dot>
