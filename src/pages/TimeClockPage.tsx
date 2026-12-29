@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/ui/display";
 import { AuthShell } from "@/features/auth/AuthShell";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { ServerUnreachable } from "@/features/auth/guards";
 import { type BoardMember, checkPin, type ClockCheck, type ClockRecord, recordClock, refreshBoard, useClockBoard } from "@/features/time-clock/api";
 import { type ClockAction, type ClockStatus, formatMinutes, nextActions } from "@/features/time-clock/logic";
 import { BRAND } from "@/lib/constants";
@@ -48,6 +49,7 @@ export default function TimeClockPage() {
   }, []);
 
   if (status === "loading") return <LoadingBlock className="min-h-dvh" label="Opening the time clock" />;
+  if (status === "unreachable") return <ServerUnreachable />;
   if (status === "signed_out") return <Navigate to="/admin/login" replace />;
   if (status === "no_access" || !profile?.is_time_clock) {
     return (

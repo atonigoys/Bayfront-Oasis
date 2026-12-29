@@ -8,10 +8,11 @@ import type { Profile } from "@/types/domain";
 /**
  * loading       working out who is here
  * signed_out    nobody is signed in
+ * unreachable   the server could not be asked who is here; it is asked again automatically
  * no_access     signed in, but no active staff profile (deactivated or never granted)
  * ready         signed in as active staff or administrator
  */
-export type AuthStatus = "loading" | "signed_out" | "no_access" | "ready";
+export type AuthStatus = "loading" | "signed_out" | "unreachable" | "no_access" | "ready";
 
 interface AuthContextValue {
   status: AuthStatus;
@@ -23,7 +24,13 @@ interface AuthContextValue {
   /** Rejects with code "invalid_current_password" when `currentPassword` is wrong. */
   updatePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
+  /** Asks again who is here, after "unreachable". */
+  retry: () => Promise<void>;
 }
+
+/** Failed session checks before saying so. Until then the page shows that it is loading. */
+const QUICK_CHECKS = 3;
+const SLOW_CHECK_MS = 30_000;
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
 
@@ -36,26 +43,42 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [session, setSession] = React.useState<Session | null>(null);
-  const [sessionLoaded, setSessionLoaded] = React.useState(!isBackendConfigured);
+  const [sessionCheck, setSessionCheck] = React.useState<"pending" | "failed" | "done">(isBackendConfigured ? "pending" : "done");
+  const checkSession = React.useRef<() => Promise<void>>(async () => {});
 
   React.useEffect(() => {
     if (!isBackendConfigured) return;
-    let active = true;
+    let finished = false;
+    let failures = 0;
+    let timer: number | undefined;
 
-    db.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      setSessionLoaded(true);
-    });
+    function finish(next: Session | null) {
+      finished = true;
+      window.clearTimeout(timer);
+      setSession(next);
+      setSessionCheck("done");
+    }
+
+    // A check that fails says nothing about who is signed in, so it is repeated
+    // rather than sending the person to the sign-in page.
+    async function check() {
+      const { data, error } = await db.auth.getSession();
+      if (finished) return;
+      if (!error) return finish(data.session);
+      failures += 1;
+      if (failures >= QUICK_CHECKS) setSessionCheck("failed");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void check(), failures < QUICK_CHECKS ? failures * 1000 : SLOW_CHECK_MS);
+    }
+    checkSession.current = check;
+    void check();
 
     // Keep this callback synchronous: it only records the session.
-    const { data: listener } = db.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      setSessionLoaded(true);
-    });
+    const { data: listener } = db.auth.onAuthStateChange((_event, next) => finish(next));
 
     return () => {
-      active = false;
+      finished = true;
+      window.clearTimeout(timer);
       listener.subscription.unsubscribe();
     };
   }, []);
@@ -89,12 +112,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [profile]);
 
   let status: AuthStatus;
-  if (!sessionLoaded) status = "loading";
+  if (sessionCheck === "pending") status = "loading";
+  else if (sessionCheck === "failed") status = "unreachable";
   else if (!session) status = "signed_out";
   else if (profileQuery.isPending) status = "loading";
+  else if (profileQuery.isError && profileQuery.data === undefined) status = "unreachable";
   else if (!profile || !profile.is_active) status = "no_access";
   else status = "ready";
 
+  const refetchProfile = profileQuery.refetch;
   const value = React.useMemo<AuthContextValue>(
     () => ({
       status,
@@ -117,8 +143,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       async refreshProfile() {
         if (userId) await queryClient.invalidateQueries({ queryKey: qk.profile(userId) });
       },
+      async retry() {
+        if (userId) await refetchProfile();
+        else await checkSession.current();
+      },
     }),
-    [status, session, profile, queryClient, userId],
+    [status, session, profile, queryClient, userId, refetchProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

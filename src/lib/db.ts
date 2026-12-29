@@ -197,11 +197,18 @@ function authError(e: unknown, fallback: string): DbError {
 }
 
 const auth = {
+  /** An error means the check failed (offline, server trouble), not that nobody is signed in. */
   async getSession(): Promise<{ data: { session: Session | null }; error: DbError | null }> {
     if (!client) return { data: { session: null }, error: null };
-    const { data, error } = await client.auth.getSession();
-    if (error) return { data: { session: null }, error: authError(error, "Your session could not be checked.") };
-    return { data: { session: asSession(data.session) }, error: null };
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      return { data: { session: asSession(data.session) }, error: null };
+    } catch (e) {
+      // The server answered that this sign-in is no longer valid.
+      if ((e as { status?: number } | null)?.status === 401) return { data: { session: null }, error: null };
+      return { data: { session: null }, error: authError(e, "Your session could not be checked.") };
+    }
   },
 
   async getUser(): Promise<{ data: { user: DbUser | null }; error: DbError | null }> {
@@ -209,9 +216,16 @@ const auth = {
     return { data: { user: data.session?.user ?? null }, error: null };
   },
 
+  /** Reports sign-ins and sign-outs. For who is signed in at the start, use getSession. */
   onAuthStateChange(callback: AuthListener) {
     if (!client) return { data: { subscription: { unsubscribe: () => {} } } };
-    const { data } = client.auth.onAuthStateChange((event, session) => callback(event, asSession(session)));
+    const { data } = client.auth.onAuthStateChange((event, value) => {
+      const session = asSession(value);
+      // Neon Auth also sends INITIAL_SESSION with no session when its own check
+      // fails, so only a real sign-out may report that nobody is signed in.
+      if (event === "INITIAL_SESSION" || (!session && event !== "SIGNED_OUT")) return;
+      callback(event, session);
+    });
     sameTabListeners.add(callback);
     return {
       data: {
