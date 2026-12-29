@@ -271,6 +271,18 @@ const auth = {
     return { error: null };
   },
 
+  /** Signs this person out on every other browser and device. This one stays signed in. */
+  async signOutOtherDevices(): Promise<{ error: DbError | null }> {
+    if (!client) return { error: NOT_CONFIGURED };
+    const fallback = "The other devices could not be signed out. Please try again.";
+    try {
+      const { error } = await client.auth.getBetterAuthInstance().revokeOtherSessions();
+      return { error: error ? authError(error, fallback) : null };
+    } catch (e) {
+      return { error: authError(e, fallback) };
+    }
+  },
+
   /**
    * Changes the signed-in person's password. The current password is checked by
    * Neon Auth; other devices are signed out.

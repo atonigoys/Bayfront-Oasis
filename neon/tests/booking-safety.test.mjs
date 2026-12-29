@@ -1,17 +1,12 @@
 // The booking rules, tested on an in-memory Postgres built from the real migrations.
-import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { as, createDatabase, createStaff } from "../../archive/supabase/tests/database.mjs";
+import { as, createNeonDatabase } from "./neon-database.mjs";
 
-const migration = readFileSync(new URL("../migrations/20261226000900_booking_safety.sql", import.meta.url), "utf8");
 let db, staff, customer;
 const one = async (sql, params = []) => (await db.query(sql, params)).rows[0];
 
 beforeAll(async () => {
-  db = await createDatabase();
-  await db.exec(migration);
-  await db.exec(migration); // safe to run twice
-  staff = await createStaff(db, { email: "s@example.test", fullName: "Staff" });
+  ({ db, staff } = await createNeonDatabase());
   customer = (await one("insert into public.customers (full_name, phone) values ('Guest', '09170000000') returning id")).id;
 }, 120_000);
 beforeEach(() => db.exec("delete from public.bookings"));
@@ -144,6 +139,13 @@ describe("website requests", () => {
   });
   it("refuses a time that has passed today", async () => {
     await expect(request(1, { day: 0, time: "00:00", type: "dining" })).rejects.toThrow(/already passed/);
+  });
+  it("accepts only 10:00 AM to 9:00 PM, in half hours", async () => {
+    for (const time of ["03:00", "09:30", "21:30"]) await expect(request(1, { time, type: "dining" })).rejects.toThrow(/10:00 AM to 9:00 PM/);
+    for (const time of ["10:15", "18:00:01"]) await expect(request(1, { time, type: "dining" })).rejects.toThrow(/half hour/);
+    await request(1, { time: "10:00", type: "dining" });
+    await request(2, { time: "12:30", type: "dining" });
+    await request(3, { time: "21:00", type: "dining" });
   });
   it("refuses the same request twice", async () => {
     await request(1);

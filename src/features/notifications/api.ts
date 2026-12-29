@@ -23,7 +23,7 @@ export async function countUnreadNotifications(): Promise<number> {
   return count ?? 0;
 }
 
-/** Unread count for the bell. Checked every minute and whenever the window regains focus. */
+/** Unread count for the bell. Checked every minute while the page is in use, and when someone returns to it. */
 export function useUnreadNotificationCount() {
   return useQuery({
     queryKey: [...qk.notifications, "unread-count"],

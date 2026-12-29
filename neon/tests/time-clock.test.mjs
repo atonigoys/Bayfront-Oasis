@@ -170,6 +170,15 @@ describe("corrections and approval", () => {
     await expect(saveShift(null, maria, ago(20), ago(22))).rejects.toThrow(/after/);
     await expect(saveShift(null, maria, ago(1.5), ago(1), " ")).rejects.toThrow(/reason/);
   });
+  it("records each approval once, with who gave it", async () => {
+    const id = await saveShift(null, maria, ago(10), ago(2));
+    await call(admin, "public.approve_shifts($1)", [[id]]);
+    expect(await call(admin, "public.approve_shifts($1)", [[id]])).toBe(0);
+    const logs = (await db.query("select * from public.audit_logs where record_id = $1 and changed_fields = array['approved_at']", [id])).rows;
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ actor_id: admin, record_label: "Maria Santos", action: "update", old_data: { approved_at: null } });
+    expect(logs[0].new_data.approved_at).toBeTruthy();
+  });
   it("removes a shift only with a reason", async () => {
     await record(maria, "2580", "in");
     const { id } = await one("select id from public.staff_shifts");
@@ -192,6 +201,17 @@ describe("the staff list", () => {
     expect(board.staff.map((s) => s.name)).not.toContain("New Person");
     await db.exec("delete from public.staff_shifts");
     await db.query("delete from public.staff_members where id = $1", [added.id]);
+    await save(admin, [{ id: maria, name: "Maria Santos", job: "Server" }]);
+  });
+  it("records a change of job, and nothing when nothing changed", async () => {
+    await save(admin, [{ id: maria, name: "Maria Santos", job: "Server" }]);
+    const count = async () => (await one("select count(*)::int as n from public.audit_logs where record_id = $1", [maria])).n;
+    const before = await count();
+    await save(admin, [{ id: maria, name: "Maria Santos", job: "Server" }]);
+    expect(await count()).toBe(before);
+    await save(admin, [{ id: maria, name: "Maria Santos", job: "Head server" }]);
+    const log = await one("select * from public.audit_logs where record_id = $1 order by id desc limit 1", [maria]);
+    expect(log).toMatchObject({ changed_fields: ["job"], old_data: { job: "Server" }, new_data: { job: "Head server" } });
     await save(admin, [{ id: maria, name: "Maria Santos", job: "Server" }]);
   });
   it("refuses repeated names, and hiding someone who is clocked in", async () => {

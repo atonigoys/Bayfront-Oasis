@@ -72,6 +72,7 @@ const fieldLabels: Record<string, string> = {
   on_time_clock: "On the time clock",
   pin: "PIN",
   cut_off_start: "First cut-off day",
+  approved_at: "Approved on",
   is_active: "Can sign in",
   is_published: "Published",
   is_sample: "Sample record",

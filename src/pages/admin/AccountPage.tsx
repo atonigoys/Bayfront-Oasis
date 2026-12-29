@@ -1,14 +1,16 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, DescriptionItem, DescriptionList } from "@/components/ui/display";
-import { Field } from "@/components/ui/field";
+import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useAuth, useProfile } from "@/features/auth/AuthProvider";
 import { SaveBar, TextField, UnsavedChangesGuard, useDraft, useUnsavedFlag } from "@/features/cms/forms";
 import { passwordProblem, updateProfile } from "@/features/staff/api";
 import { roleLabels } from "@/lib/constants";
 import { formatDate, instantToISODate } from "@/lib/dates";
+import { db } from "@/lib/db";
 import { getErrorMessage } from "@/lib/errors";
 import { PASSWORD_HINT } from "@/lib/passwords";
 import { displayUsername } from "@/lib/usernames";
@@ -206,6 +208,35 @@ function PasswordForm() {
   );
 }
 
+function OtherDevices() {
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  async function signOutOthers() {
+    setBusy(true);
+    setError(null);
+    const result = await db.auth.signOutOtherDevices();
+    setBusy(false);
+    if (result.error) setError(getErrorMessage(result.error));
+    else toast.success("Your other devices were signed out.");
+  }
+
+  return (
+    <Card>
+      <CardHeader
+        title="Other devices"
+        description="Signs this account out everywhere else, such as a computer you no longer use. You stay signed in here. A page that is already open may take several minutes to notice."
+      />
+      <CardBody className="space-y-4">
+        <FormError message={error} />
+        <Button variant="outline" loading={busy} onClick={() => void signOutOthers()}>
+          Sign out other devices
+        </Button>
+      </CardBody>
+    </Card>
+  );
+}
+
 export default function AccountPage() {
   return (
     <UnsavedChangesGuard>
@@ -213,6 +244,7 @@ export default function AccountPage() {
       <div className="max-w-3xl space-y-6">
         <NameForm />
         <PasswordForm />
+        <OtherDevices />
       </div>
     </UnsavedChangesGuard>
   );

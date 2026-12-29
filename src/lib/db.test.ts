@@ -57,6 +57,14 @@ describe("checking who is signed in", () => {
     expect(await (await loadDb()).auth.getSession()).toEqual({ data: { session: null }, error: null });
   });
 
+  it("signs out other devices, and says so when it could not", async () => {
+    const db = await loadDb();
+    respond.mockImplementation(() => json({ status: true }));
+    expect(await db.auth.signOutOtherDevices()).toEqual({ error: null });
+    respond.mockImplementation(() => json({ message: "boom" }, 500));
+    expect((await db.auth.signOutOtherDevices()).error).not.toBeNull();
+  });
+
   it("still announces a real sign-out", async () => {
     respond.mockImplementation(() => json({ success: true }));
     const db = await loadDb();

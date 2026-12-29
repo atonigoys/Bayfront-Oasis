@@ -1,7 +1,11 @@
-import { QueryClient } from "@tanstack/react-query";
+import { focusManager, QueryClient } from "@tanstack/react-query";
+import { watchActivity } from "./activity";
+
+// Automatic refreshing pauses while nobody is using the page, and catches up when someone does.
+if (typeof window !== "undefined") focusManager.setEventListener(watchActivity);
 
 /**
- * Data is refetched when a window regains focus and whenever a mutation
+ * Data is refetched when someone returns to the page and whenever a mutation
  * invalidates it, so dashboards stay current without a manual refresh.
  */
 export const queryClient = new QueryClient({
