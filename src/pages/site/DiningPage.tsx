@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { actions } from "@/components/site/content";
 import {
   ContentNotice,
   PageHero,
@@ -12,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SampleBadge } from "@/components/ui/display";
 import { type MenuCategory, useMenu, useSiteContent } from "@/features/content/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { stockImages } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -56,8 +57,8 @@ function MenuItem({ product }: { product: Product }) {
 }
 
 export default function DiningPage() {
-  useDocumentTitle("Restaurant and bar");
   const { content } = useSiteContent();
+  usePageMeta({ title: "Restaurant and bar", description: content.dining_intro.body });
   const menu = useMenu({ publicOnly: true });
   const categories = (menu.data ?? []).filter((category) => category.products.length > 0);
 
@@ -74,7 +75,7 @@ export default function DiningPage() {
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild variant="gold" size="lg">
-            <Link to="/reserve?type=dining">Reserve a Table</Link>
+            <Link to={actions.table.to}>{actions.table.label}</Link>
           </Button>
           {categories.length > 0 ? (
             <Button asChild variant="outline-light" size="lg">
@@ -153,9 +154,7 @@ export default function DiningPage() {
 
       <ReserveBand
         heading="A table by the bay."
-        body="Send a table request with your date, time and number of guests. It stays pending until our team confirms it."
-        actionLabel="Reserve a Table"
-        to="/reserve?type=dining"
+        body="Tell us the date, the time and how many are coming."
         image={stockImages.dining}
       />
     </>

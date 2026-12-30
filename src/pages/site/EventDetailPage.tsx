@@ -1,20 +1,11 @@
 import { Check } from "lucide-react";
 import { Link, useParams } from "react-router";
-import { eventImage, guestRange, useSiteEventTypes } from "@/components/site/content";
-import {
-  paragraphs,
-  Photo,
-  QuietNote,
-  ReserveBand,
-  Reveal,
-  SectionError,
-  SectionLoading,
-  TextLink,
-} from "@/components/site/parts";
+import { actions, eventImage, guestRange, useSiteEventTypes } from "@/components/site/content";
+import { paragraphs, Photo, ReserveBand, Reveal, SectionError, SectionLoading, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { SampleBadge } from "@/components/ui/display";
 import { useEventPackages } from "@/features/content/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { priceBasisLabels } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import type { EventPackage, EventType } from "@/types/domain";
@@ -70,7 +61,7 @@ function PackageEntry({ item, event }: { item: EventPackage; event: EventType })
         )}
         <Button asChild className="mt-5">
           <Link to={inquiryLink(event, item.id)}>
-            Inquire About This Package<span className="sr-only">: {item.name}</span>
+            {actions.event.label}<span className="sr-only"> with the {item.name} package</span>
           </Link>
         </Button>
       </div>
@@ -83,7 +74,12 @@ export default function EventDetailPage() {
   const { eventTypes, isPending, isError, error, refetch } = useSiteEventTypes();
   const packages = useEventPackages({ activeOnly: true });
   const event = eventTypes.find((item) => item.slug === slug);
-  useDocumentTitle(event ? event.name : isPending ? "Events" : "Event not found");
+  usePageMeta({
+    title: event ? event.name : isPending ? "Events" : "Event not found",
+    description: event ? event.summary || event.description : null,
+    // An address for an event that does not exist should not be listed by search engines.
+    noindex: !isPending && !isError && !event,
+  });
 
   if (isPending) return <SectionLoading label="Loading event" className="min-h-[60vh]" />;
   if (isError) {
@@ -149,7 +145,7 @@ export default function EventDetailPage() {
             </dl>
           ) : null}
           <Button asChild size="lg" className={capacity ? "mt-7" : undefined}>
-            <Link to={inquiryLink(event)}>Send an Inquiry</Link>
+            <Link to={inquiryLink(event)}>{actions.event.label}</Link>
           </Button>
           <p className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-muted">
             An inquiry is a reservation request. It stays pending until our team confirms the date with you.
@@ -157,44 +153,32 @@ export default function EventDetailPage() {
         </aside>
       </section>
 
-      <section className="bg-sand" aria-labelledby="packages-heading">
-        <div className="container-site py-16 lg:py-24">
-          <Reveal>
-            <h2 id="packages-heading" className="display text-[clamp(1.9rem,3.8vw,3.1rem)] text-espresso">
-              Packages
-            </h2>
-          </Reveal>
-          {packages.isPending ? (
-            <SectionLoading label="Loading packages" className="mt-6" />
-          ) : packages.isError ? (
-            <SectionError
-              error={packages.error}
-              onRetry={() => void packages.refetch()}
-              title="The packages could not be loaded"
-              className="mt-8"
-            />
-          ) : eventPackages.length === 0 ? (
-            <QuietNote
-              className="mt-8"
-              title="Packages are arranged with our events team"
-              action={
-                <Button asChild size="lg">
-                  <Link to={inquiryLink(event)}>Send an Inquiry</Link>
-                </Button>
-              }
-            >
-              There are no listed packages for {event.name.toLowerCase()} yet. Send an inquiry with your date and number
-              of guests, and our team will reply with what is available.
-            </QuietNote>
-          ) : (
-            <ul className="mt-6 border-t border-line-strong">
-              {eventPackages.map((item) => (
-                <PackageEntry key={item.id} item={item} event={event} />
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+      {/* The section appears only once the event has packages to list. */}
+      {packages.isError || eventPackages.length > 0 ? (
+        <section className="bg-sand" aria-labelledby="packages-heading">
+          <div className="container-site py-16 lg:py-24">
+            <Reveal>
+              <h2 id="packages-heading" className="display text-[clamp(1.9rem,3.8vw,3.1rem)] text-espresso">
+                Packages
+              </h2>
+            </Reveal>
+            {packages.isError ? (
+              <SectionError
+                error={packages.error}
+                onRetry={() => void packages.refetch()}
+                title="The packages could not be loaded"
+                className="mt-8"
+              />
+            ) : (
+              <ul className="mt-6 border-t border-line-strong">
+                {eventPackages.map((item) => (
+                  <PackageEntry key={item.id} item={item} event={event} />
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       {others.length > 0 ? (
         <section className="container-site py-16 lg:py-24" aria-labelledby="other-events-heading">
@@ -218,8 +202,8 @@ export default function EventDetailPage() {
 
       <ReserveBand
         heading="Ready to start planning?"
-        body="Send an inquiry with your date and number of guests. It stays pending until our team confirms it."
-        actionLabel="Send an Inquiry"
+        body="Give us the date and the number of guests, and our events team will take it from there."
+        actionLabel={actions.event.label}
         to={inquiryLink(event)}
       />
     </>

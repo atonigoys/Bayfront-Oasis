@@ -1,16 +1,19 @@
 import { Link } from "react-router";
+import { useHasGallery, useHasMenu } from "@/components/site/content";
 import { accent, ContentNotice, PageHero, paragraphs, Photo, ReserveBand, Reveal, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/features/content/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { stockImages } from "@/lib/constants";
 
 const sectionHeading = "display text-[clamp(1.9rem,3.8vw,3.1rem)]";
 
 export default function AboutPage() {
-  useDocumentTitle("About");
   const { content } = useSiteContent();
   const about = content.about;
+  usePageMeta({ title: "About", description: about.introduction });
+  const hasMenu = useHasMenu();
+  const hasGallery = useHasGallery();
   const story = paragraphs(about.story);
   const philosophy = paragraphs(about.philosophy);
   const dining = paragraphs(about.dining);
@@ -69,9 +72,11 @@ export default function AboutPage() {
         <section className="container-site grid gap-10 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
           <Reveal className="lg:col-span-4">
             <h2 className={`${sectionHeading} text-espresso`}>What you will find here</h2>
-            <p className="mt-6">
-              <TextLink to="/gallery">See the gallery</TextLink>
-            </p>
+            {hasGallery ? (
+              <p className="mt-6">
+                <TextLink to="/gallery">See the gallery</TextLink>
+              </p>
+            ) : null}
           </Reveal>
           <Reveal className="lg:col-span-7 lg:col-start-6" delay={100}>
             <dl className="border-t border-line-strong">
@@ -104,14 +109,13 @@ export default function AboutPage() {
                   </p>
                 ))}
               </div>
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-                <Button asChild variant="gold" size="lg">
-                  <Link to="/dining">See Our Menu</Link>
-                </Button>
-                <Link to="/reserve?type=dining" className="link-quiet pb-0.5 text-[15px] font-medium text-ivory">
-                  Reserve a table
-                </Link>
-              </div>
+              {hasMenu ? (
+                <div className="mt-9">
+                  <Button asChild variant="gold" size="lg">
+                    <Link to="/dining">See Our Menu</Link>
+                  </Button>
+                </div>
+              ) : null}
             </Reveal>
           </div>
         </section>

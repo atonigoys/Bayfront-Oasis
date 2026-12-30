@@ -6,7 +6,7 @@ import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { BRAND, stockImages } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
-import { type ContactInfo, useContactInfo } from "./content";
+import { actions, type ContactInfo, useContactInfo } from "./content";
 
 /**
  * The mark in the navigation: a logo uploaded in Settings when there is one, otherwise the round
@@ -218,9 +218,9 @@ export function TextLink({
 /** The closing invitation on most pages: a photograph, one line and the way to reserve. */
 export function ReserveBand({
   heading = "Your table, or your celebration, by the bay.",
-  body = "Send a reservation request online. It stays pending until our team confirms it.",
-  actionLabel = "Reserve Your Experience",
-  to = "/reserve",
+  body = "Choose your date and tell us how many are coming. It takes a few short steps.",
+  actionLabel = actions.table.label,
+  to = actions.table.to,
   image = stockImages.bayBeach,
 }: {
   heading?: string;
@@ -241,8 +241,8 @@ export function ReserveBand({
             <Button asChild variant="gold" size="xl">
               <Link to={to}>{actionLabel}</Link>
             </Button>
-            <Link to="/reservation" className="link-quiet pb-0.5 text-[15px] font-medium text-ivory">
-              Check a reservation
+            <Link to={actions.status.to} className="link-quiet pb-0.5 text-[15px] font-medium text-ivory">
+              {actions.status.label}
             </Link>
           </div>
         </Reveal>
@@ -352,16 +352,20 @@ export function ContactDetails({
   info,
   tone = "light",
   showHours = true,
+  showMapLink = true,
   className,
 }: {
   info?: ContactInfo;
   tone?: "light" | "dark";
   showHours?: boolean;
+  /** Turn off where a "Get Directions" button already sits beside these details. */
+  showMapLink?: boolean;
   className?: string;
 }) {
   const fromSettings = useContactInfo();
-  const contact = info ?? fromSettings;
-  if (!contact.hasAny) return null;
+  const stored = info ?? fromSettings;
+  const contact = showMapLink ? stored : { ...stored, mapUrl: null };
+  if (!stored.hasAny) return null;
 
   const link = tone === "dark" ? darkLink : lightLink;
   const term = cn("text-[13px]", tone === "dark" ? "text-ivory/60" : "text-muted");

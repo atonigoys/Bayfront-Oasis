@@ -81,6 +81,17 @@ function IntroForm({ config }: { config: IntroConfig }) {
         rows={4}
         optional
       />
+      {config.key === "dining_intro" ? (
+        <TextAreaField
+          label="Home page text"
+          hint="Shown in the dining section of the home page. Leave empty to use the introduction above."
+          value={draft.home_body ?? ""}
+          onChange={(home_body) => form.patch({ home_body })}
+          maxLength={400}
+          rows={3}
+          optional
+        />
+      ) : null}
       <SaveBar
         dirty={form.dirty}
         saving={form.saving}

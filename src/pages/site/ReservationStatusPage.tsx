@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { emailPattern, fetchBookingStatus, phoneDigits } from "@/features/reservations-public/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { bookingStatusLabels } from "@/lib/constants";
 import { formatDate, formatDateTime, formatTime, relativeDay } from "@/lib/dates";
 import { isBackendConfigured } from "@/lib/env";
@@ -130,7 +130,10 @@ function StatusResult({ booking }: { booking: PublicBookingStatus }) {
 }
 
 export default function ReservationStatusPage() {
-  useDocumentTitle("Check a reservation");
+  usePageMeta({
+    title: "Check a reservation",
+    description: "Use your reference with your email or phone number to see where your reservation request stands.",
+  });
   const [params] = useSearchParams();
   const contactInfo = useContactInfo();
   const prefilled = (params.get("ref") ?? "").trim().toUpperCase().slice(0, 40);
@@ -226,7 +229,7 @@ export default function ReservationStatusPage() {
         </form>
 
         <p className="mt-10 text-[15px] text-muted">
-          No reservation yet? <TextLink to="/reserve">Make a reservation</TextLink>
+          No reservation yet? <TextLink to="/reserve?type=dining">Reserve a Table</TextLink>
         </p>
       </div>
 

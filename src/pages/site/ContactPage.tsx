@@ -1,15 +1,15 @@
 import { Link } from "react-router";
-import { useContactInfo } from "@/components/site/content";
+import { actions, useContactInfo } from "@/components/site/content";
 import { accent, ContactDetails, ContentNotice, Photo, Reveal, SectionError, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { BRAND, stockImages } from "@/lib/constants";
 import { mapLinks } from "@/lib/maps";
 
 export default function ContactPage() {
-  useDocumentTitle("Contact");
   const { content } = useSiteContent();
+  usePageMeta({ title: "Contact", description: content.contact_intro.body });
   const settingsQuery = useBusinessSettings();
   const contact = useContactInfo();
   const { settings } = settingsQuery;
@@ -45,11 +45,6 @@ export default function ContactPage() {
                   <a href={contact.phoneHref}>Call {contact.phone}</a>
                 </Button>
               ) : null}
-              {!directionsUrl && !contact.phoneHref && settings.reservations_enabled ? (
-                <Button asChild size="lg">
-                  <Link to="/reserve">Reserve Your Experience</Link>
-                </Button>
-              ) : null}
             </div>
           </div>
         </header>
@@ -68,7 +63,7 @@ export default function ContactPage() {
                 title="Our contact details could not be loaded"
               />
             ) : contact.hasAny ? (
-              <ContactDetails info={contact} className="mt-7 [&_dd]:text-lg" />
+              <ContactDetails info={contact} showMapLink={!directionsUrl} className="mt-7 [&_dd]:text-lg" />
             ) : settingsQuery.isPending ? (
               <p className="mt-6 text-[15px] text-muted">Loading contact details…</p>
             ) : (
@@ -103,8 +98,8 @@ export default function ContactPage() {
             </h2>
             {settings.reservations_enabled ? (
               <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">
-                Send your request online for a table or an event. You get a reference number straight away, and the
-                request stays pending until our team confirms it.
+                Send your request online for a table or an event. You get a reference number straight away, and can
+                use it to follow your request.
               </p>
             ) : (
               <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">
@@ -117,14 +112,14 @@ export default function ContactPage() {
             {settings.reservations_enabled ? (
               <>
                 <Button asChild size="lg">
-                  <Link to="/reserve?type=dining">Reserve a Table</Link>
+                  <Link to={actions.table.to}>{actions.table.label}</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <Link to="/reserve?type=event">Plan an Event</Link>
+                  <Link to={actions.event.to}>{actions.event.label}</Link>
                 </Button>
               </>
             ) : null}
-            <TextLink to="/reservation">Check a reservation</TextLink>
+            <TextLink to={actions.status.to}>{actions.status.label}</TextLink>
           </Reveal>
         </div>
       </section>

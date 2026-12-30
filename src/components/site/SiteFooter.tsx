@@ -2,9 +2,9 @@ import { Link } from "react-router";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { BRAND, isStockImage } from "@/lib/constants";
 import { todayInManila } from "@/lib/dates";
-import { useContactInfo } from "./content";
+import { actions, useContactInfo } from "./content";
 import { ContactDetails, FullLogo } from "./parts";
-import { siteNavigation } from "./SiteHeader";
+import { useSiteNavigation } from "./SiteHeader";
 
 const footerLink = "link-quiet pb-0.5 text-ivory/85 hover:text-ivory";
 const footerHeading = "font-serif text-lg text-gold-soft";
@@ -13,6 +13,7 @@ export function SiteFooter() {
   const { settings } = useBusinessSettings();
   const { content } = useSiteContent();
   const contact = useContactInfo();
+  const navigation = useSiteNavigation();
   const year = todayInManila().slice(0, 4);
   const legalName = settings.legal_name?.trim() || BRAND.legalName;
   const usingPlaceholderPhotos = isStockImage(content.home_hero.image_url);
@@ -25,12 +26,13 @@ export function SiteFooter() {
           <Link to="/" className="inline-flex" aria-label={`${BRAND.name}, home`}>
             <FullLogo plate imageClassName="h-32" />
           </Link>
-          <p className="mt-5 max-w-[26ch] font-serif text-[1.35rem] leading-snug text-ivory">{BRAND.tagline}</p>        </div>
+          <p className="mt-5 max-w-[26ch] font-serif text-[1.35rem] leading-snug text-ivory">{BRAND.tagline}</p>
+        </div>
 
         <nav aria-label="Footer">
           <h2 className={footerHeading}>Explore</h2>
           <ul className="mt-5 space-y-2.5 text-[15px]">
-            {siteNavigation.map((item) => (
+            {navigation.map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className={footerLink}>
                   {item.label}
@@ -43,21 +45,13 @@ export function SiteFooter() {
         <nav aria-label="Reservations">
           <h2 className={footerHeading}>Reservations</h2>
           <ul className="mt-5 space-y-2.5 text-[15px]">
-            <li>
-              <Link to="/reserve?type=dining" className={footerLink}>
-                Reserve a table
-              </Link>
-            </li>
-            <li>
-              <Link to="/reserve?type=event" className={footerLink}>
-                Plan an event
-              </Link>
-            </li>
-            <li>
-              <Link to="/reservation" className={footerLink}>
-                Check a reservation
-              </Link>
-            </li>
+            {[actions.table, actions.event, actions.status].map((action) => (
+              <li key={action.to}>
+                <Link to={action.to} className={footerLink}>
+                  {action.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
 

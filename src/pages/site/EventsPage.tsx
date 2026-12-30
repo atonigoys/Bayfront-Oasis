@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { eventImage, guestRange, useSiteEventTypes } from "@/components/site/content";
+import { actions, eventImage, guestRange, useSiteEventTypes } from "@/components/site/content";
 import {
   ContentNotice,
   PageHero,
@@ -12,13 +12,13 @@ import {
 } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { useEventPackages, useSiteContent } from "@/features/content/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { stockImages } from "@/lib/constants";
 import { cn, plural } from "@/lib/utils";
 
 export default function EventsPage() {
-  useDocumentTitle("Events and celebrations");
   const { content } = useSiteContent();
+  usePageMeta({ title: "Events and celebrations", description: content.events_intro.body });
   const { eventTypes, isPending, isError, error, refetch } = useSiteEventTypes();
   const packages = useEventPackages({ activeOnly: true });
 
@@ -36,7 +36,7 @@ export default function EventsPage() {
       >
         <div className="mt-8">
           <Button asChild variant="gold" size="lg">
-            <Link to="/reserve?type=event">Plan Your Celebration With Us</Link>
+            <Link to={actions.event.to}>{actions.event.label}</Link>
           </Button>
         </div>
       </PageHero>
@@ -48,14 +48,7 @@ export default function EventsPage() {
         ) : isError ? (
           <SectionError error={error} onRetry={refetch} title="The events could not be loaded" />
         ) : eventTypes.length === 0 ? (
-          <QuietNote
-            title="Our events pages are being prepared"
-            action={
-              <Button asChild size="lg">
-                <Link to="/reserve?type=event">Send an Event Inquiry</Link>
-              </Button>
-            }
-          >
+          <QuietNote title="Our events pages are being prepared">
             Details of the celebrations we host will be listed here. In the meantime, tell us what you are planning and
             our team will take it from there.
           </QuietNote>
@@ -105,15 +98,12 @@ export default function EventsPage() {
                             {[capacity, count > 0 ? plural(count, "package") : null].filter(Boolean).join(" · ")}
                           </p>
                         ) : null}
-                        <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+                        <p className="mt-7">
                           <TextLink to={`/events/${event.slug}`}>
                             {count > 0 ? "See details and packages" : "See details"}
                             <span className="sr-only"> for {event.name}</span>
                           </TextLink>
-                          <TextLink to={`/reserve?type=event&event=${encodeURIComponent(event.slug)}`} className="text-charcoal">
-                            Send an inquiry<span className="sr-only"> about {event.name}</span>
-                          </TextLink>
-                        </div>
+                        </p>
                       </div>
                     </article>
                   </Reveal>
@@ -126,9 +116,9 @@ export default function EventsPage() {
 
       <ReserveBand
         heading="Tell us what you are planning."
-        body="Send an event inquiry with your date and number of guests. It stays pending until our team confirms it."
-        actionLabel="Plan Your Celebration With Us"
-        to="/reserve?type=event"
+        body="Give us the date and the number of guests, and our events team will take it from there."
+        actionLabel={actions.event.label}
+        to={actions.event.to}
       />
     </>
   );

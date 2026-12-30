@@ -31,7 +31,7 @@ import {
   UNSURE_EVENT,
   validateStep,
 } from "@/features/reservations-public/wizard";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { priceBasisLabels, RESERVATION_HOURS } from "@/lib/constants";
 import { addDays, formatDate, formatTime, nowTimeInManila, todayInManila } from "@/lib/dates";
 import { isBackendConfigured } from "@/lib/env";
@@ -227,7 +227,7 @@ function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnothe
 
         <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
           <Button asChild size="lg">
-            <Link to={`/reservation?ref=${encodeURIComponent(reference)}`}>Check the status</Link>
+            <Link to={`/reservation?ref=${encodeURIComponent(reference)}`}>Check a Reservation</Link>
           </Button>
           <Button variant="outline" size="lg" onClick={onAnother}>
             Make another request
@@ -240,7 +240,11 @@ function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnothe
 }
 
 export default function ReservePage() {
-  useDocumentTitle("Reserve");
+  usePageMeta({
+    title: "Reserve",
+    description:
+      "Send a reservation request for a table or an event at Bayfront Oasis. It stays pending until our team confirms it.",
+  });
   const [params] = useSearchParams();
   const settingsQuery = useBusinessSettings();
   const { settings } = settingsQuery;
@@ -385,7 +389,7 @@ export default function ReservePage() {
           </p>
           {contact.hasAny ? <ContactDetails info={contact} className="mt-10" /> : null}
           <p className="mt-10">
-            <TextLink to="/reservation">Check a reservation you have already made</TextLink>
+            <TextLink to="/reservation">Check a Reservation</TextLink>
           </p>
         </div>
       </div>
@@ -816,7 +820,7 @@ export default function ReservePage() {
             Use your reference to see whether it has been confirmed.
           </p>
           <p className="mt-3">
-            <TextLink to="/reservation">Check a reservation</TextLink>
+            <TextLink to="/reservation">Check a Reservation</TextLink>
           </p>
           {contact.phone || contact.email ? (
             <>

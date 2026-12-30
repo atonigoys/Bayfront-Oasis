@@ -1,7 +1,7 @@
-import { useEventTypes } from "@/features/content/api";
-import { useBusinessSettings } from "@/features/content/api";
+import { useBusinessSettings, useEventTypes, useGallery, useMenu } from "@/features/content/api";
 import { eventStockImages, stockImages } from "@/lib/constants";
 import { isBackendConfigured } from "@/lib/env";
+import { dialNumber } from "@/lib/phone";
 import type { EventType, OpeningHours } from "@/types/domain";
 
 /**
@@ -76,6 +76,28 @@ export function useSiteEventTypes() {
   };
 }
 
+/**
+ * The three places a visitor can be sent to act, with the one label each carries
+ * everywhere on the website.
+ */
+export const actions = {
+  table: { label: "Reserve a Table", to: "/reserve?type=dining" },
+  event: { label: "Plan an Event", to: "/reserve?type=event" },
+  status: { label: "Check a Reservation", to: "/reservation" },
+} as const;
+
+/** True once at least one menu item is published. Links to the menu wait for this. */
+export function useHasMenu(): boolean {
+  const menu = useMenu({ publicOnly: true });
+  return (menu.data ?? []).some((category) => category.products.length > 0);
+}
+
+/** True once at least one gallery photograph is published. Links to the gallery wait for this. */
+export function useHasGallery(): boolean {
+  const gallery = useGallery({ publishedOnly: true });
+  return (gallery.data ?? []).length > 0;
+}
+
 /** The photograph for a celebration: its own, or the bundled placeholder for that kind of event. */
 export function eventImage(event: Pick<EventType, "image_url" | "slug">): string {
   return event.image_url || eventStockImages[event.slug] || stockImages.events;
@@ -117,14 +139,14 @@ function safeUrl(value: string | null | undefined): string | null {
 export function useContactInfo(): ContactInfo {
   const { settings } = useBusinessSettings();
   const phone = clean(settings.phone);
-  const dialable = phone ? phone.replace(/[^\d+]/g, "") : "";
+  const dialable = dialNumber(phone);
   const hours = (settings.opening_hours ?? []).filter(
     (row) => row && typeof row.label === "string" && typeof row.hours === "string" && row.label.trim() && row.hours.trim(),
   );
   const info = {
     address: clean(settings.address),
     phone,
-    phoneHref: dialable.length >= 7 ? `tel:${dialable}` : null,
+    phoneHref: dialable ? `tel:${dialable}` : null,
     email: clean(settings.email),
     hours,
     mapUrl: safeUrl(settings.map_url),

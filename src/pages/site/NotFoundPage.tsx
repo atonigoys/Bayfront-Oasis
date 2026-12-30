@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 /**
  * Shown for any address that does not match a page. It is used both on the
@@ -36,7 +36,7 @@ export function NotFound({
               <Link to="/">Go to the home page</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/reserve">Make a reservation</Link>
+              <Link to="/reserve?type=dining">Reserve a Table</Link>
             </Button>
           </>
         )}
@@ -46,6 +46,7 @@ export function NotFound({
 }
 
 export default function NotFoundPage() {
-  useDocumentTitle("Page not found");
+  // An address that leads nowhere should not be listed by search engines.
+  usePageMeta({ title: "Page not found", noindex: true });
   return <NotFound />;
 }

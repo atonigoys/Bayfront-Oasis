@@ -49,6 +49,8 @@ export interface SectionIntroContent {
   image_url?: string | null;
   /** Events only: the heading of the events section on the home page, so it does not repeat the page's own. */
   home_heading?: string;
+  /** Dining only: the short text of the dining section on the home page. Empty means the introduction above is used. */
+  home_body?: string;
 }
 
 export interface SiteContentMap {
@@ -69,7 +71,7 @@ export const defaultSiteContent: SiteContentMap = {
     tagline: "Every Moment Deserves a *Beautiful Setting.*",
     description: "Where exceptional dining meets unforgettable celebrations by the bay.",
     primary_label: "Discover Bayfront Oasis",
-    secondary_label: "Reserve Your Experience",
+    secondary_label: "Reserve a Table",
     image_url: null,
   },
   home_intro: {
@@ -143,13 +145,24 @@ export const defaultBusinessSettings: BusinessSettings = {
   updated_at: new Date(0).toISOString(),
 };
 
+/**
+ * Earlier built-in wording for a field. Stored text that still matches one of these was
+ * never rewritten by the business, so it follows the current default; anything else the
+ * business typed is kept exactly. This changes what is shown, never what is stored.
+ */
+const retiredDefaults: Partial<Record<SiteContentKey, Record<string, string[]>>> = {
+  home_hero: { secondary_label: ["Reserve Your Experience"] },
+};
+
 /** Fills gaps in stored content with the defaults, so a partly edited section never renders blank. */
 export function mergeContent<K extends SiteContentKey>(key: K, stored: unknown): SiteContentMap[K] {
   const base = defaultSiteContent[key];
   if (!stored || typeof stored !== "object") return base;
   const merged: Record<string, unknown> = { ...base };
   for (const [field, value] of Object.entries(stored as Record<string, unknown>)) {
-    if (value !== undefined) merged[field] = value;
+    if (value === undefined) continue;
+    if (typeof value === "string" && retiredDefaults[key]?.[field]?.includes(value)) continue;
+    merged[field] = value;
   }
   return merged as unknown as SiteContentMap[K];
 }

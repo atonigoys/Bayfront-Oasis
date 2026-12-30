@@ -7,7 +7,7 @@ import { Sheet, SheetContent } from "@/components/ui/dialog";
 import { useBusinessSettings } from "@/features/content/api";
 import { BRAND } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { useContactInfo } from "./content";
+import { actions, useContactInfo, useHasGallery } from "./content";
 import { Wordmark } from "./parts";
 
 export const siteNavigation = [
@@ -19,6 +19,12 @@ export const siteNavigation = [
   { to: "/contact", label: "Contact", end: false },
 ] as const;
 
+/** The navigation as visitors see it: the Gallery link appears once there is a photograph to show. */
+export function useSiteNavigation() {
+  const hasGallery = useHasGallery();
+  return siteNavigation.filter((item) => item.to !== "/gallery" || hasGallery);
+}
+
 /**
  * The site navigation. Over the home hero it is transparent with light text;
  * once the page scrolls, and on every other page, it sits on ivory.
@@ -28,8 +34,11 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
   const location = useLocation();
   const contact = useContactInfo();
   const { settings } = useBusinessSettings();
+  const navigation = useSiteNavigation();
   // The home hero carries the large logo itself, so the small one waits there until the page scrolls.
   const hideLogo = transparent && home;
+  // Someone already on the reservation form does not need a button that leads to it.
+  const onReservePage = location.pathname.replace(/\/+$/, "") === "/reserve";
 
   // Close the mobile menu whenever the page changes.
   React.useEffect(() => {
@@ -71,7 +80,7 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
 
         <nav aria-label="Main" className="hidden lg:block lg:[grid-column:2]">
           <ul className="flex items-center gap-7 xl:gap-9">
-            {siteNavigation.map((item) => (
+            {navigation.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
@@ -87,9 +96,11 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
           </ul>
         </nav>
 
-        <Button asChild variant="gold" className="px-5 shadow-[0_1px_0_rgb(40_21_9/0.12)] lg:[grid-column:3] lg:justify-self-end">
-          <Link to="/reserve">Reserve</Link>
-        </Button>
+        {onReservePage ? null : (
+          <Button asChild variant="gold" className="px-5 shadow-[0_1px_0_rgb(40_21_9/0.12)] lg:[grid-column:3] lg:justify-self-end">
+            <Link to="/reserve">Reserve</Link>
+          </Button>
+        )}
 
         <button
           type="button"
@@ -114,7 +125,7 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
           </div>
           <nav aria-label="Main" className="scrollbar-quiet flex-1 overflow-y-auto px-6 pb-6 pt-4">
             <ul>
-              {siteNavigation.map((item) => (
+              {navigation.map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
@@ -133,10 +144,13 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
             </ul>
             <div className="mt-8 space-y-3">
               <Button asChild size="lg" className="w-full">
-                <Link to="/reserve">Reserve Your Experience</Link>
+                <Link to={actions.table.to}>{actions.table.label}</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="w-full">
-                <Link to="/reservation">Check a Reservation</Link>
+                <Link to={actions.event.to}>{actions.event.label}</Link>
+              </Button>
+              <Button asChild variant="ghost" size="lg" className="w-full">
+                <Link to={actions.status.to}>{actions.status.label}</Link>
               </Button>
             </div>
             {contact.phone || contact.email ? (

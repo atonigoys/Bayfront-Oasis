@@ -1,7 +1,7 @@
 // The brand copy migration, tested on an in-memory Postgres built from the real migrations.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { defaultSiteContent } from "../../src/features/content/defaults.ts";
+import { defaultSiteContent, mergeContent } from "../../src/features/content/defaults.ts";
 import { createNeonDatabase } from "./neon-database.mjs";
 
 const migration = readFileSync(new URL("../migrations/20261230001300_brand_copy.sql", import.meta.url), "utf8");
@@ -19,11 +19,12 @@ beforeAll(async () => {
 describe("brand copy", () => {
   it("gives untouched sections the same wording as the website's built-in text", async () => {
     for (const key of ["home_hero", "home_intro", "about", "events_intro", "dining_intro", "contact_intro"]) {
-      const stored = await content(key);
+      // As the website shows it: fields that are not stored, and button labels the website has
+      // since renamed, are filled in from the built-in text.
+      const shown = mergeContent(key, await content(key));
       for (const [field, value] of Object.entries(defaultSiteContent[key])) {
         if (field === "title") continue; // the name is spelled out in the seed, not taken from the brand constant
-        if (field === "home_heading") continue; // not stored: the website's built-in text fills it in
-        expect(stored[field] ?? null, `${key}.${field}`).toEqual(value ?? null);
+        expect(shown[field] ?? null, `${key}.${field}`).toEqual(value ?? null);
       }
     }
   });

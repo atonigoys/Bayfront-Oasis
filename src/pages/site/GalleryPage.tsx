@@ -1,19 +1,9 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
-import { Link } from "react-router";
-import {
-  ContentNotice,
-  PageHero,
-  QuietNote,
-  ReserveBand,
-  SectionError,
-  SectionLoading,
-  TextLink,
-} from "@/components/site/parts";
-import { Button } from "@/components/ui/button";
+import { ContentNotice, PageHero, QuietNote, ReserveBand, SectionError, SectionLoading } from "@/components/site/parts";
 import { useGallery, useSiteContent } from "@/features/content/api";
-import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { galleryCategories, galleryCategoryLabels, stockImages } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { GalleryCategory, GalleryImage } from "@/types/domain";
@@ -159,8 +149,8 @@ function Lightbox({
 }
 
 export default function GalleryPage() {
-  useDocumentTitle("Gallery");
   const { content } = useSiteContent();
+  usePageMeta({ title: "Gallery", description: content.gallery_intro.body });
   const gallery = useGallery({ publishedOnly: true });
   const [filter, setFilter] = React.useState<Filter>("all");
   const [viewing, setViewing] = React.useState<number | null>(null);
@@ -197,17 +187,7 @@ export default function GalleryPage() {
         ) : gallery.isError ? (
           <SectionError error={gallery.error} onRetry={() => void gallery.refetch()} title="The gallery could not be loaded" />
         ) : images.length === 0 ? (
-          <QuietNote
-            title="Our gallery is being prepared"
-            action={
-              <>
-                <Button asChild size="lg">
-                  <Link to="/reserve">Reserve Your Experience</Link>
-                </Button>
-                <TextLink to="/events">Events and celebrations</TextLink>
-              </>
-            }
-          >
+          <QuietNote title="Our gallery is being prepared">
             Photographs of the waterfront, the restaurant and the celebrations held here will be shown on this page.
           </QuietNote>
         ) : (
