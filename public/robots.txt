@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /time-clock
+Disallow: /reservation
+
+Sitemap: https://bayfront-oasis.vercel.app/sitemap.xml

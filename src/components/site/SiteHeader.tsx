@@ -4,6 +4,8 @@ import * as React from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/dialog";
+import { useBusinessSettings } from "@/features/content/api";
+import { BRAND } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useContactInfo } from "./content";
 import { Wordmark } from "./parts";
@@ -21,10 +23,13 @@ export const siteNavigation = [
  * The site navigation. Over the home hero it is transparent with light text;
  * once the page scrolls, and on every other page, it sits on ivory.
  */
-export function SiteHeader({ transparent }: { transparent: boolean }) {
+export function SiteHeader({ transparent, home = false }: { transparent: boolean; home?: boolean }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const location = useLocation();
   const contact = useContactInfo();
+  const { settings } = useBusinessSettings();
+  // The home hero carries the large logo itself, so the small one waits there until the page scrolls.
+  const hideLogo = transparent && home;
 
   // Close the mobile menu whenever the page changes.
   React.useEffect(() => {
@@ -40,19 +45,39 @@ export function SiteHeader({ transparent }: { transparent: boolean }) {
           : "border-line bg-ivory/95 text-espresso backdrop-blur-sm",
       )}
     >
-      <div className="container-site flex h-full items-center justify-end gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div className="container-site flex h-full items-center gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        {/* Over the home hero the large logo is already on the photograph, so the small one waits until the page scrolls. */}
+        <Link
+          to="/"
+          aria-label={`${BRAND.name}, home`}
+          aria-hidden={hideLogo || undefined}
+          tabIndex={hideLogo ? -1 : undefined}
+          className={cn(
+            "mr-auto flex items-center gap-3 transition-opacity duration-300 lg:mr-0 lg:justify-self-start",
+            hideLogo && "pointer-events-none opacity-0",
+          )}
+        >
+          <Wordmark />
+          {settings.logo_url ? null : (
+            <img
+              src={transparent ? BRAND.wordmarkLight : BRAND.wordmark}
+              alt=""
+              width={1400}
+              height={272}
+              className="hidden h-7 w-auto sm:block xl:h-8"
+            />
+          )}
+        </Link>
+
         <nav aria-label="Main" className="hidden lg:block lg:[grid-column:2]">
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-7 xl:gap-9">
             {siteNavigation.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    cn(
-                      "link-quiet pb-1 text-base transition-opacity",
-                      isActive ? "[background-size:100%_1px]" : "opacity-85 hover:opacity-100",
-                    )
+                    cn("link-nav pb-1.5 text-base", isActive ? "" : "opacity-85 hover:opacity-100")
                   }
                 >
                   {item.label}
@@ -62,7 +87,7 @@ export function SiteHeader({ transparent }: { transparent: boolean }) {
           </ul>
         </nav>
 
-        <Button asChild variant={transparent ? "outline-light" : "primary"} className="lg:[grid-column:3] lg:justify-self-end">
+        <Button asChild variant="gold" className="px-5 shadow-[0_1px_0_rgb(40_21_9/0.12)] lg:[grid-column:3] lg:justify-self-end">
           <Link to="/reserve">Reserve</Link>
         </Button>
 
@@ -108,10 +133,10 @@ export function SiteHeader({ transparent }: { transparent: boolean }) {
             </ul>
             <div className="mt-8 space-y-3">
               <Button asChild size="lg" className="w-full">
-                <Link to="/reserve">Reserve your experience</Link>
+                <Link to="/reserve">Reserve Your Experience</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="w-full">
-                <Link to="/reservation">Check a reservation</Link>
+                <Link to="/reservation">Check a Reservation</Link>
               </Button>
             </div>
             {contact.phone || contact.email ? (

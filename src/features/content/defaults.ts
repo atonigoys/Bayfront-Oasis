@@ -3,8 +3,9 @@ import type { BusinessSettings } from "@/types/domain";
 
 /**
  * Editable website copy, stored in the `site_content` table by key.
- * The defaults below match the starting content seeded in the database and are
- * what the site shows if the backend cannot be reached.
+ * The defaults below are what the site shows if the backend cannot be reached, and
+ * they fill any field a stored section leaves out. Text saved in the dashboard
+ * (Website) always takes their place.
  */
 
 export interface HomeHeroContent {
@@ -46,6 +47,8 @@ export interface SectionIntroContent {
   heading: string;
   body: string;
   image_url?: string | null;
+  /** Events only: the heading of the events section on the home page, so it does not repeat the page's own. */
+  home_heading?: string;
 }
 
 export interface SiteContentMap {
@@ -63,57 +66,57 @@ export type SiteContentKey = keyof SiteContentMap;
 export const defaultSiteContent: SiteContentMap = {
   home_hero: {
     title: BRAND.name,
-    tagline: BRAND.tagline,
-    description:
-      "Experience exceptional dining, meaningful celebrations, and unforgettable gatherings at Bayfront-Oasis Events Place & Resto Bar.",
-    primary_label: "Explore Our Venue",
+    tagline: "Every Moment Deserves a *Beautiful Setting.*",
+    description: "Where exceptional dining meets unforgettable celebrations by the bay.",
+    primary_label: "Discover Bayfront Oasis",
     secondary_label: "Reserve Your Experience",
     image_url: null,
   },
   home_intro: {
-    heading: "A place by the bay for the table you share and the days you celebrate.",
-    body: "Bayfront Oasis is an events place and resto bar on the waterfront. Come for a meal and stay for the sunset, or let us host the occasion you have been planning.",
+    heading: "Right on the water, *made for gathering.*",
+    body: "Bayfront Oasis is an events place and resto bar on the bay in Cataingan. Come for a long lunch or a drink at sunset, or bring everyone together for the day you have been planning.",
     image_url: null,
   },
   about: {
-    heading: "A welcoming place on the waterfront",
+    heading: "More Than a Destination. *A Place to Belong.*",
     introduction:
-      "Bayfront-Oasis Events Place & Resto Bar is a waterfront destination for dining and special occasions. It is one address for an unhurried meal, a drink as the light changes over the bay, and the celebrations that families and companies plan months ahead.",
+      "Bayfront Oasis sits right on the water in Cataingan, Masbate. A quiet lunch, a drink as the light changes over the bay, the celebration a family has planned for months: each one gets the same warm welcome.",
     story_heading: "Our story",
     story: "",
-    philosophy_heading: "How we host",
+    philosophy_heading: "The way we welcome you",
     philosophy:
-      "We believe hospitality is attention. Guests should feel expected when they arrive and unhurried while they stay, whether they have booked a table for two or the whole venue.",
-    dining_heading: "The dining experience",
+      "To us, hospitality is attention. You should feel expected when you arrive and unhurried while you stay, whether you booked a table for two or the whole venue.",
+    dining_heading: "At the table",
     dining:
-      "The resto bar serves food and drinks through the day and into the evening. Reserve a table ahead for sunset, or speak to us about set menus for a group.",
+      "The resto bar serves food and drinks through the day and into the evening. Book ahead for a table at sunset, or talk to us about a set menu for your group.",
     highlights: [
-      { title: "On the waterfront", body: "A setting beside the bay for meals and celebrations alike." },
+      { title: "On the waterfront", body: "The bay is the backdrop to every meal and every celebration." },
       {
         title: "Events place",
-        body: "Space for weddings, birthdays, anniversaries, corporate gatherings and private events.",
+        body: "Room for weddings, birthdays, anniversaries, company gatherings and private occasions.",
       },
-      { title: "Resto bar", body: "Food and drinks for an easy lunch, dinner, or an evening out." },
+      { title: "Resto bar", body: "Food and drinks for an easy lunch, a long dinner or an evening out." },
     ],
     image_url: null,
     secondary_image_url: null,
   },
   events_intro: {
-    heading: "Events and celebrations",
-    body: "Choose the kind of occasion you are planning to see how we can host it. Packages and pricing are arranged with our team, so send an inquiry and we will reply with what is available for your date.",
+    heading: "Celebrate Life's *Beautiful Moments.*",
+    home_heading: "Celebrate Life's *Milestones.*",
+    body: "From intimate gatherings to grand celebrations, make every occasion extraordinary at Bayfront Oasis. Choose your occasion below, then send an inquiry and our team will tell you what is available on your date.",
   },
   dining_intro: {
-    heading: "Restaurant and bar",
-    body: "Our menu, by category. Availability is updated by our team through the day.",
+    heading: "Savor the Moment. *Stay for the View.*",
+    body: "Good food, a cold drink and the bay beside your table. Come with family, with friends, or with the one person you most want to share it with.",
     image_url: null,
   },
   gallery_intro: {
-    heading: "Gallery",
-    body: "The bay, the rooms, the table and the celebrations held here.",
+    heading: "A Glimpse of the *Bayfront Experience.*",
+    body: "Every corner has a story. Every moment becomes a memory.",
   },
   contact_intro: {
-    heading: "Visit or get in touch",
-    body: "For reservations, event inquiries and anything else, reach us through the details below or send a reservation request online.",
+    heading: "We'd Love to *Welcome You.*",
+    body: "Have a question, a date in mind, or a celebration to plan? Call us, find us on the map, or send a reservation request. We are happy to help.",
   },
 };
 

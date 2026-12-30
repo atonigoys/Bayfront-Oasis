@@ -174,6 +174,7 @@ export function AboutSection() {
             <div className="space-y-4">
               <TextField
                 label="Page heading"
+                hint="Put *asterisks* around words to show them in gold."
                 value={draft.heading}
                 onChange={(heading) => form.patch({ heading })}
                 error={errors.heading}

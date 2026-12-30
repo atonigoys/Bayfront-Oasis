@@ -70,7 +70,7 @@ function PackageEntry({ item, event }: { item: EventPackage; event: EventType })
         )}
         <Button asChild className="mt-5">
           <Link to={inquiryLink(event, item.id)}>
-            Inquire about this package<span className="sr-only">: {item.name}</span>
+            Inquire About This Package<span className="sr-only">: {item.name}</span>
           </Link>
         </Button>
       </div>
@@ -149,7 +149,7 @@ export default function EventDetailPage() {
             </dl>
           ) : null}
           <Button asChild size="lg" className={capacity ? "mt-7" : undefined}>
-            <Link to={inquiryLink(event)}>Send an inquiry</Link>
+            <Link to={inquiryLink(event)}>Send an Inquiry</Link>
           </Button>
           <p className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-muted">
             An inquiry is a reservation request. It stays pending until our team confirms the date with you.
@@ -179,7 +179,7 @@ export default function EventDetailPage() {
               title="Packages are arranged with our events team"
               action={
                 <Button asChild size="lg">
-                  <Link to={inquiryLink(event)}>Send an inquiry</Link>
+                  <Link to={inquiryLink(event)}>Send an Inquiry</Link>
                 </Button>
               }
             >
@@ -219,7 +219,7 @@ export default function EventDetailPage() {
       <ReserveBand
         heading="Ready to start planning?"
         body="Send an inquiry with your date and number of guests. It stays pending until our team confirms it."
-        actionLabel="Send an inquiry"
+        actionLabel="Send an Inquiry"
         to={inquiryLink(event)}
       />
     </>

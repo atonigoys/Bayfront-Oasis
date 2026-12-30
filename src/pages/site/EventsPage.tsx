@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { eventImage, guestRange, useSiteEventTypes } from "@/components/site/content";
 import {
   ContentNotice,
-  PageIntro,
+  PageHero,
   QuietNote,
   ReserveBand,
   Reveal,
@@ -29,10 +29,20 @@ export default function EventsPage() {
 
   return (
     <>
+      <PageHero
+        heading={content.events_intro.heading}
+        body={content.events_intro.body}
+        image={content.events_intro.image_url || (isPending ? null : stockImages.events)}
+      >
+        <div className="mt-8">
+          <Button asChild variant="gold" size="lg">
+            <Link to="/reserve?type=event">Plan Your Celebration With Us</Link>
+          </Button>
+        </div>
+      </PageHero>
       <ContentNotice />
-      <PageIntro heading={content.events_intro.heading} body={content.events_intro.body} />
 
-      <div className="container-site pb-20 lg:pb-28">
+      <div className="container-site py-16 lg:py-28">
         {isPending ? (
           <SectionLoading label="Loading events" />
         ) : isError ? (
@@ -42,7 +52,7 @@ export default function EventsPage() {
             title="Our events pages are being prepared"
             action={
               <Button asChild size="lg">
-                <Link to="/reserve?type=event">Send an event inquiry</Link>
+                <Link to="/reserve?type=event">Send an Event Inquiry</Link>
               </Button>
             }
           >
@@ -83,7 +93,12 @@ export default function EventsPage() {
                           </Link>
                         </h2>
                         {event.summary ? (
-                          <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-muted">{event.summary}</p>
+                          <p className="mt-4 max-w-[40ch] font-serif text-[1.35rem] leading-snug text-walnut-soft">{event.summary}</p>
+                        ) : null}
+                        {event.description ? (
+                          <p className="mt-4 line-clamp-4 max-w-[50ch] text-base leading-relaxed text-muted">
+                            {event.description}
+                          </p>
                         ) : null}
                         {capacity || count > 0 ? (
                           <p className="mt-4 text-[15px] text-charcoal">
@@ -112,9 +127,8 @@ export default function EventsPage() {
       <ReserveBand
         heading="Tell us what you are planning."
         body="Send an event inquiry with your date and number of guests. It stays pending until our team confirms it."
-        actionLabel="Send an event inquiry"
+        actionLabel="Plan Your Celebration With Us"
         to="/reserve?type=event"
-        image={stockImages.events}
       />
     </>
   );

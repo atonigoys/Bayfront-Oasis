@@ -4,7 +4,7 @@ import * as React from "react";
 import { Link } from "react-router";
 import {
   ContentNotice,
-  PageIntro,
+  PageHero,
   QuietNote,
   ReserveBand,
   SectionError,
@@ -24,7 +24,30 @@ function describe(image: GalleryImage): string {
   return image.caption?.trim() || `${galleryCategoryLabels[image.category] ?? "Gallery"} photograph`;
 }
 
-/** Full-screen viewer. Left and right arrows move between photographs; Escape closes. */
+type FrameShape = "feature" | "tall" | "wide" | "single";
+
+const frameClass: Record<FrameShape, string> = {
+  feature: "col-span-2 row-span-2",
+  tall: "row-span-2",
+  wide: "col-span-2",
+  single: "",
+};
+
+/** The repeating arrangement: one large photograph, then a mix of tall, wide and small ones. */
+const framePattern: FrameShape[] = ["feature", "single", "tall", "single", "single", "wide", "single"];
+
+/** A frame for each photograph. Where its proportions are known, an upright one is never forced into a wide frame, or the reverse. */
+function frameFor(image: GalleryImage, index: number): FrameShape {
+  const shape = framePattern[index % framePattern.length];
+  if (!image.width || !image.height) return shape;
+  const upright = image.height > image.width * 1.15;
+  const landscape = image.width > image.height * 1.15;
+  if (shape === "wide" && upright) return "tall";
+  if (shape === "tall" && landscape) return "single";
+  return shape;
+}
+
+/** Full-screen viewer. Arrow keys or a swipe move between photographs; Escape closes. */
 function Lightbox({
   images,
   index,
@@ -39,6 +62,7 @@ function Lightbox({
   const open = index !== null && index < images.length;
   const current = open ? images[index] : null;
   const count = images.length;
+  const touchStart = React.useRef<number | null>(null);
 
   function step(delta: number) {
     if (index === null || count < 2) return;
@@ -74,7 +98,19 @@ function Lightbox({
             </DialogPrimitive.Close>
           </div>
 
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-16">
+          <div
+            className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center px-4 sm:px-16"
+            onTouchStart={(event) => {
+              touchStart.current = event.touches.length === 1 ? event.touches[0].clientX : null;
+            }}
+            onTouchEnd={(event) => {
+              const from = touchStart.current;
+              touchStart.current = null;
+              if (from === null) return;
+              const moved = event.changedTouches[0].clientX - from;
+              if (Math.abs(moved) > 48) step(moved < 0 ? 1 : -1);
+            }}
+          >
             {current ? (
               <img
                 key={current.id}
@@ -145,10 +181,17 @@ export default function GalleryPage() {
 
   return (
     <>
+      <PageHero
+        heading={content.gallery_intro.heading}
+        body={content.gallery_intro.body}
+        image={
+          content.gallery_intro.image_url ||
+          (gallery.isPending ? null : (images.find((image) => image.category === "waterfront") ?? images[0])?.image_url || stockImages.bayMorning)
+        }
+      />
       <ContentNotice />
-      <PageIntro heading={content.gallery_intro.heading} body={content.gallery_intro.body} />
 
-      <section className="container-site pb-20 lg:pb-28" aria-label="Photographs">
+      <section className="container-site py-14 lg:py-20" aria-label="Photographs">
         {gallery.isPending ? (
           <SectionLoading label="Loading the gallery" />
         ) : gallery.isError ? (
@@ -159,7 +202,7 @@ export default function GalleryPage() {
             action={
               <>
                 <Button asChild size="lg">
-                  <Link to="/reserve">Make a reservation</Link>
+                  <Link to="/reserve">Reserve Your Experience</Link>
                 </Button>
                 <TextLink to="/events">Events and celebrations</TextLink>
               </>
@@ -195,25 +238,36 @@ export default function GalleryPage() {
               </div>
             ) : null}
 
-            <ul className={cn("columns-1 gap-4 sm:columns-2 lg:columns-3", available.length > 1 && "mt-8")}>
+            <ul
+              className={cn(
+                "grid grid-flow-dense auto-rows-[10.5rem] grid-cols-2 gap-2.5 sm:auto-rows-[14rem] sm:gap-3 lg:auto-rows-[15.5rem] lg:grid-cols-4 lg:gap-4",
+                available.length > 1 && "mt-8",
+              )}
+            >
               {shown.map((image, index) => (
-                <li key={image.id} className="mb-4 break-inside-avoid">
+                <li key={image.id} className={frameClass[frameFor(image, index)]}>
                   <button
                     type="button"
                     onClick={() => setViewing(index)}
-                    className="group block w-full overflow-hidden bg-beige text-left"
+                    className="group relative block size-full overflow-hidden bg-beige text-left"
                     aria-label={`View larger: ${describe(image)}`}
                   >
                     <img
                       src={image.image_url}
                       alt=""
-                      width={image.width ?? undefined}
-                      height={image.height ?? undefined}
-                      loading={index < 3 ? "eager" : "lazy"}
+                      loading={index < 4 ? "eager" : "lazy"}
                       decoding="async"
-                      style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
-                      className="h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                      className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
                     />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 flex-col bg-gradient-to-t from-espresso-deep/85 via-espresso-deep/40 to-transparent px-4 pb-3.5 pt-12 text-ivory opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                    >
+                      {image.caption?.trim() ? (
+                        <span className="font-serif text-lg leading-snug">{image.caption.trim()}</span>
+                      ) : null}
+                      <span className="text-[13px] text-ivory/80">{galleryCategoryLabels[image.category] ?? ""}</span>
+                    </span>
                   </button>
                 </li>
               ))}

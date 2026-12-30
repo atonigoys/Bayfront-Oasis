@@ -41,7 +41,8 @@ Both values are public addresses, not secrets.
    Then run `neon/migrations/20261226000900_booking_safety.sql` (one event at a time, whole-venue events,
    website request limits), and `neon/migrations/20261228001000_time_clock.sql` (staff time clock)
    and `neon/migrations/20261228001100_simple_pins.sql` (allows simple PINs), then
-   `neon/migrations/20261230001200_backend_audit.sql` (reservation hours, more in the audit log).
+   `neon/migrations/20261230001200_backend_audit.sql` (reservation hours, more in the audit log), then
+   `neon/migrations/20261230001300_brand_copy.sql` (new website headlines; only replaces wording nobody has edited).
 7. **Refresh the Data API schema cache** after any schema change (Console → Data API → Refresh).
 8. **Create the buckets**: `media` (public read) and `receipts` (private).
 9. **Deploy the function**: `npm run function:build`, then deploy `functions/dist/bayfront.zip` as the

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ContentNotice, PageIntro, paragraphs, Photo, ReserveBand, Reveal, TextLink } from "@/components/site/parts";
+import { accent, ContentNotice, PageHero, paragraphs, Photo, ReserveBand, Reveal, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/features/content/api";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -20,22 +20,13 @@ export default function AboutPage() {
 
   return (
     <>
+      <PageHero heading={about.heading} body={about.introduction} image={about.image_url || stockImages.about} />
       <ContentNotice />
-      <PageIntro heading={about.heading} body={about.introduction} />
-
-      <div className="container-site">
-        <Photo
-          src={about.image_url || stockImages.about}
-          alt=""
-          ratio="aspect-[3/2] lg:aspect-[21/9]"
-          priority
-        />
-      </div>
 
       {story.length > 0 ? (
         <section className="container-site grid gap-8 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
           <Reveal className="lg:col-span-4">
-            <h2 className={`${sectionHeading} text-espresso`}>{about.story_heading}</h2>
+            <h2 className={`${sectionHeading} text-espresso`}>{accent(about.story_heading)}</h2>
           </Reveal>
           <Reveal className="space-y-5 lg:col-span-7 lg:col-start-6" delay={100}>
             {story.map((paragraph, index) => (
@@ -61,7 +52,7 @@ export default function AboutPage() {
               <Photo src={about.secondary_image_url || stockImages.aboutSecondary} alt="" ratio="aspect-[4/5]" />
             </Reveal>
             <Reveal className="lg:col-span-6 lg:col-start-7" delay={100}>
-              <h2 className={`${sectionHeading} text-espresso`}>{about.philosophy_heading}</h2>
+              <h2 className={`${sectionHeading} text-espresso`}>{accent(about.philosophy_heading)}</h2>
               <div className="mt-6 space-y-5">
                 {philosophy.map((paragraph, index) => (
                   <p key={index} className="max-w-[54ch] text-lg leading-relaxed text-muted">
@@ -77,7 +68,7 @@ export default function AboutPage() {
       {highlights.length > 0 ? (
         <section className="container-site grid gap-10 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
           <Reveal className="lg:col-span-4">
-            <h2 className={`${sectionHeading} text-espresso`}>Venue highlights</h2>
+            <h2 className={`${sectionHeading} text-espresso`}>What you will find here</h2>
             <p className="mt-6">
               <TextLink to="/gallery">See the gallery</TextLink>
             </p>
@@ -105,7 +96,7 @@ export default function AboutPage() {
               <Photo src={content.dining_intro.image_url || stockImages.bar} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
             </Reveal>
             <Reveal className="lg:col-span-5 lg:order-1" delay={100}>
-              <h2 className={`${sectionHeading} text-ivory`}>{about.dining_heading}</h2>
+              <h2 className={`${sectionHeading} text-ivory`}>{accent(about.dining_heading, "dark")}</h2>
               <div className="mt-6 space-y-5">
                 {dining.map((paragraph, index) => (
                   <p key={index} className="max-w-[50ch] text-lg leading-relaxed text-ivory/80">
@@ -115,7 +106,7 @@ export default function AboutPage() {
               </div>
               <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
                 <Button asChild variant="gold" size="lg">
-                  <Link to="/dining">See the menu</Link>
+                  <Link to="/dining">See Our Menu</Link>
                 </Button>
                 <Link to="/reserve?type=dining" className="link-quiet pb-0.5 text-[15px] font-medium text-ivory">
                   Reserve a table

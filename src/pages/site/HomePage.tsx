@@ -2,6 +2,7 @@ import * as React from "react";
 import { Link } from "react-router";
 import { eventImage, useContactInfo, useSiteEventTypes } from "@/components/site/content";
 import {
+  accent,
   ContactDetails,
   Photo,
   ReserveBand,
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useGallery, useMenu, useSiteContent, useTestimonials } from "@/features/content/api";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { BRAND, stockImages } from "@/lib/constants";
+import { mapLinks } from "@/lib/maps";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { EventType } from "@/types/domain";
@@ -21,8 +23,13 @@ import type { EventType } from "@/types/domain";
 const sectionHeading = "display text-[clamp(2rem,4.4vw,3.6rem)]";
 
 /** Darkens the photograph at the top (behind the navigation) and at the foot (behind the name). */
-const heroScrim =
-  "linear-gradient(180deg, rgb(28 14 5 / 0.66) 0%, rgb(28 14 5 / 0.2) 24%, rgb(28 14 5 / 0.28) 46%, rgb(28 14 5 / 0.78) 78%, rgb(28 14 5 / 0.92) 100%)";
+const heroScrim = [
+  // An even warm tint over the whole photograph, so the lettering never sits on a bright patch.
+  "linear-gradient(rgb(28 14 5 / 0.22), rgb(28 14 5 / 0.22))",
+  // Deeper on the side the headline is set on.
+  "linear-gradient(90deg, rgb(28 14 5 / 0.5) 0%, rgb(28 14 5 / 0.18) 55%, rgb(28 14 5 / 0) 100%)",
+  "linear-gradient(180deg, rgb(28 14 5 / 0.66) 0%, rgb(28 14 5 / 0.2) 22%, rgb(28 14 5 / 0.34) 44%, rgb(28 14 5 / 0.8) 76%, rgb(28 14 5 / 0.94) 100%)",
+].join(", ");
 
 function Hero() {
   const { content } = useSiteContent();
@@ -38,7 +45,7 @@ function Hero() {
       />
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: heroScrim }} aria-hidden />
       <div className="container-site pb-10 pt-[calc(var(--header-h)+5rem)] sm:pb-14 lg:pb-16">
-        <h1 className="flex max-w-[68rem] animate-reveal items-center gap-[3%]">
+        <h1 className="flex max-w-[20rem] animate-reveal items-center gap-[3%] sm:max-w-[26rem] lg:max-w-[32rem]">
           <img src={BRAND.emblem} alt="" width={160} height={160} className="aspect-square w-[16%] shrink-0" />
           <img
             src={BRAND.wordmarkLight}
@@ -54,14 +61,17 @@ function Hero() {
           style={{ animationDelay: "140ms" }}
         >
           <div>
-            <p className="max-w-[30ch] font-serif text-[clamp(1.4rem,2.3vw,2rem)] leading-snug">{hero.tagline}</p>
-            <p className="mt-3 max-w-[54ch] text-base leading-relaxed text-ivory/85 sm:text-lg">{hero.description}</p>
+            <p className="display max-w-[19ch] text-[clamp(2.4rem,5.4vw,4.75rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)]">
+              {accent(hero.tagline, "dark")}
+            </p>
+            <p className="mt-5 max-w-[44ch] text-lg leading-relaxed text-ivory/90 lg:text-xl">{hero.description}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:pb-1">
-            <Button asChild variant="gold" size="xl">
+            {/* Gold always means "reserve", here and in the navigation. */}
+            <Button asChild variant="outline-light" size="xl">
               <Link to="/about">{hero.primary_label}</Link>
             </Button>
-            <Button asChild variant="outline-light" size="xl">
+            <Button asChild variant="gold" size="xl">
               <Link to="/reserve">{hero.secondary_label}</Link>
             </Button>
           </div>
@@ -77,10 +87,10 @@ function Introduction() {
   return (
     <section className="container-site grid items-center gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-32">
       <Reveal className="lg:col-span-7">
-        <h2 className={cn(sectionHeading, "max-w-[20ch] text-espresso")}>{intro.heading}</h2>
+        <h2 className={cn(sectionHeading, "max-w-[20ch] text-espresso")}>{accent(intro.heading)}</h2>
         <p className="mt-7 max-w-[54ch] text-lg leading-relaxed text-muted">{intro.body}</p>
         <p className="mt-8">
-          <TextLink to="/about">About Bayfront Oasis</TextLink>
+          <TextLink to="/about">Read more about us</TextLink>
         </p>
       </Reveal>
       <Reveal className="lg:col-span-5" delay={120}>
@@ -157,7 +167,7 @@ function Celebrations() {
     <section className="bg-sand">
       <div className="container-site py-20 lg:py-28">
         <Reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h2 className={cn(sectionHeading, "text-espresso")}>{content.events_intro.heading}</h2>
+          <h2 className={cn(sectionHeading, "max-w-[18ch] text-espresso")}>{accent(content.events_intro.home_heading || content.events_intro.heading)}</h2>
           <TextLink to="/events" className="mb-2">
             All events and celebrations
           </TextLink>
@@ -167,7 +177,17 @@ function Celebrations() {
         ) : isError ? (
           <SectionError error={error} onRetry={refetch} title="The celebrations could not be loaded" className="mt-10" />
         ) : (
-          <CelebrationsList events={eventTypes} />
+          <>
+            <CelebrationsList events={eventTypes} />
+            <Reveal className="mt-12 flex flex-col gap-x-10 gap-y-5 border-t border-line-strong pt-10 sm:flex-row sm:items-center sm:justify-between lg:mt-16">
+              <p className="max-w-[44ch] font-serif text-[clamp(1.35rem,2.2vw,1.75rem)] leading-snug text-espresso">
+                Tell us the date and the number of guests. Our team takes it from there.
+              </p>
+              <Button asChild size="xl" className="shrink-0">
+                <Link to="/reserve?type=event">Plan Your Celebration With Us</Link>
+              </Button>
+            </Reveal>
+          </>
         )}
       </div>
     </section>
@@ -198,7 +218,7 @@ function Dining() {
           )}
         </Reveal>
         <Reveal className="lg:col-span-5 lg:col-start-8" delay={120}>
-          <h2 className={cn(sectionHeading, "text-ivory")}>{content.dining_intro.heading}</h2>
+          <h2 className={cn(sectionHeading, "text-ivory")}>{accent(content.dining_intro.heading, "dark")}</h2>
           <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-ivory/80">{content.about.dining}</p>
           {featured.length > 0 ? (
             <ul className="mt-8 max-w-md border-t border-ivory/20">
@@ -212,7 +232,7 @@ function Dining() {
           ) : null}
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Button asChild variant="gold" size="lg">
-              <Link to="/dining">See the menu</Link>
+              <Link to="/dining">See Our Menu</Link>
             </Button>
             <Link to="/reserve?type=dining" className="link-quiet pb-0.5 text-[15px] font-medium text-ivory">
               Reserve a table
@@ -254,7 +274,7 @@ function Photographs() {
     <section className="container-site py-20 lg:py-28">
       <Reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
-          <h2 className={cn(sectionHeading, "text-espresso")}>{fromGallery ? content.gallery_intro.heading : "By the water"}</h2>
+          <h2 className={cn(sectionHeading, "text-espresso")}>{fromGallery ? accent(content.gallery_intro.heading) : "By the water"}</h2>
           {fromGallery && content.gallery_intro.body ? (
             <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">{content.gallery_intro.body}</p>
           ) : null}
@@ -334,12 +354,6 @@ function HowReservingWorks() {
     <section className="container-site grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
       <Reveal className="lg:col-span-5">
         <h2 className={cn(sectionHeading, "text-espresso")}>How reserving works</h2>
-        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-          <Button asChild size="lg">
-            <Link to="/reserve">Start a reservation</Link>
-          </Button>
-          <TextLink to="/reservation">Check a reservation</TextLink>
-        </div>
       </Reveal>
       <Reveal className="lg:col-span-6 lg:col-start-7" delay={120}>
         <ol className="space-y-9">
@@ -363,11 +377,12 @@ function HowReservingWorks() {
 function Visit() {
   const { content } = useSiteContent();
   const contact = useContactInfo();
+  const map = mapLinks(contact.mapUrl, BRAND.name);
   return (
     <section className="bg-sand">
       <div className="container-site grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
         <Reveal className="lg:col-span-6">
-          <h2 className={cn(sectionHeading, "text-espresso")}>{content.contact_intro.heading}</h2>
+          <h2 className={cn(sectionHeading, "text-espresso")}>{accent(content.contact_intro.heading)}</h2>
           {contact.hasAny ? (
             <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-muted">{content.contact_intro.body}</p>
           ) : (
@@ -376,13 +391,31 @@ function Visit() {
               online and include a number or email we can reach you on.
             </p>
           )}
-          <p className="mt-8">
-            <TextLink to="/contact">Contact and directions</TextLink>
-          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            {map ? (
+              <Button asChild size="lg">
+                <a href={map.directionsUrl} target="_blank" rel="noopener noreferrer">
+                  Get Directions
+                </a>
+              </Button>
+            ) : null}
+            <TextLink to="/contact">See all contact details</TextLink>
+          </div>
         </Reveal>
         {contact.hasAny ? (
           <Reveal className="lg:col-span-5 lg:col-start-8" delay={120}>
             <ContactDetails info={contact} />
+          </Reveal>
+        ) : null}
+        {map ? (
+          <Reveal className="lg:col-span-12">
+            <iframe
+              src={map.embedUrl}
+              title={`Map showing ${BRAND.name}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="block h-[20rem] w-full border border-line-strong bg-beige sm:h-[24rem]"
+            />
           </Reveal>
         ) : null}
       </div>
@@ -400,8 +433,8 @@ export default function HomePage() {
       <Dining />
       <Photographs />
       <GuestWords />
-      <HowReservingWorks />
       <Visit />
+      <HowReservingWorks />
       <ReserveBand />
     </>
   );

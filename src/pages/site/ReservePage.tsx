@@ -406,9 +406,15 @@ export default function ReservePage() {
   return (
     <div className="container-site grid gap-12 pb-24 pt-12 lg:grid-cols-12 lg:gap-16 lg:pt-20">
       <div className="lg:col-span-7">
-        <h1 className="display text-[clamp(2.4rem,5.6vw,4.25rem)] text-espresso">Reserve your experience</h1>
+        <h1 className="display max-w-[16ch] text-[clamp(2.4rem,5.6vw,4.25rem)] text-espresso">
+          Your Next Unforgettable Moment <em className="not-italic text-gold-deep">Starts Here.</em>
+        </h1>
         <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">
-          Request a table or tell us about an event. Your request stays pending until our team confirms it.
+          Book a table by the bay, or tell us about the celebration you are planning. It takes a few short steps.
+        </p>
+        <p className="mt-5 max-w-[56ch] border-l-2 border-gold bg-gold-wash px-4 py-3 text-[15px] leading-relaxed text-charcoal">
+          Every request is <strong className="font-semibold">pending</strong> until the Bayfront Oasis team confirms it.
+          You get a reference number as soon as you send it.
         </p>
 
         {!isBackendConfigured ? (

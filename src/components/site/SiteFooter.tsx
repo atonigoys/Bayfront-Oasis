@@ -7,6 +7,7 @@ import { ContactDetails, FullLogo } from "./parts";
 import { siteNavigation } from "./SiteHeader";
 
 const footerLink = "link-quiet pb-0.5 text-ivory/85 hover:text-ivory";
+const footerHeading = "font-serif text-lg text-gold-soft";
 
 export function SiteFooter() {
   const { settings } = useBusinessSettings();
@@ -18,16 +19,17 @@ export function SiteFooter() {
 
   return (
     <footer className="no-print bg-espresso text-ivory">
-      <div className="container-site grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1.2fr] lg:py-20">
-        <div>
+      <div className="h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" aria-hidden />
+      <div className="container-site grid gap-x-12 gap-y-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_0.9fr_1.3fr] lg:py-20">
+        <div className="sm:col-span-2 lg:col-span-1">
           <Link to="/" className="inline-flex" aria-label={`${BRAND.name}, home`}>
             <FullLogo plate imageClassName="h-32" />
           </Link>
-          <p className="mt-4 max-w-[28ch] font-serif text-xl leading-snug text-ivory/80">{content.home_hero.tagline}</p>
-        </div>
+          <p className="mt-5 max-w-[26ch] font-serif text-[1.35rem] leading-snug text-ivory">{BRAND.tagline}</p>        </div>
 
         <nav aria-label="Footer">
-          <ul className="space-y-2.5 text-[15px]">
+          <h2 className={footerHeading}>Explore</h2>
+          <ul className="mt-5 space-y-2.5 text-[15px]">
             {siteNavigation.map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className={footerLink}>
@@ -35,9 +37,20 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
-            <li className="pt-3">
-              <Link to="/reserve" className={footerLink}>
-                Reserve
+          </ul>
+        </nav>
+
+        <nav aria-label="Reservations">
+          <h2 className={footerHeading}>Reservations</h2>
+          <ul className="mt-5 space-y-2.5 text-[15px]">
+            <li>
+              <Link to="/reserve?type=dining" className={footerLink}>
+                Reserve a table
+              </Link>
+            </li>
+            <li>
+              <Link to="/reserve?type=event" className={footerLink}>
+                Plan an event
               </Link>
             </li>
             <li>
@@ -49,10 +62,11 @@ export function SiteFooter() {
         </nav>
 
         <div>
+          <h2 className={footerHeading}>Visit us</h2>
           {contact.hasAny ? (
-            <ContactDetails info={contact} tone="dark" />
+            <ContactDetails info={contact} tone="dark" className="mt-5" />
           ) : (
-            <p className="max-w-[34ch] text-[15px] leading-relaxed text-ivory/75">
+            <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-ivory/75">
               Contact details will be listed here. Until then, send a{" "}
               <Link to="/reserve" className="text-ivory underline underline-offset-4 hover:no-underline">
                 reservation request

@@ -8,8 +8,10 @@ import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 /** Pages that open with a dark, full-bleed photograph the navigation sits on top of. */
+const heroPages = new Set(["/", "/about", "/events", "/dining", "/gallery"]);
+
 function opensWithHero(pathname: string): boolean {
-  return pathname === "/";
+  return heroPages.has(pathname.replace(/\/+$/, "") || "/");
 }
 
 /** A reminder for signed-in staff that visitors do not see sample items. */
@@ -79,12 +81,15 @@ export function SiteLayout() {
         <PreviewRibbon />
         <AnnouncementBar />
       </div>
-      <SiteHeader transparent={overHero && !scrolled} />
+      <SiteHeader transparent={overHero && !scrolled} home={pathname === "/"} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <React.Suspense
           fallback={
             overHero ? (
-              <div className="-mt-[var(--header-h)] min-h-svh bg-espresso" aria-busy="true" />
+              <div
+                className={pathname === "/" ? "-mt-[var(--header-h)] min-h-svh bg-espresso" : "-mt-[var(--header-h)] min-h-[76svh] bg-espresso"}
+                aria-busy="true"
+              />
             ) : (
               <SectionLoading className="min-h-[60vh]" />
             )

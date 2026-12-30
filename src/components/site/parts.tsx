@@ -130,6 +130,74 @@ export function PageIntro({
   );
 }
 
+/**
+ * A heading with its chosen words in gold. Words wrapped in asterisks in the saved text
+ * (for example: Savor the Moment. *Stay for the View.*) are the emphasis. On light
+ * surfaces the deeper gold is used so the words stay readable.
+ */
+export function accent(text: string | null | undefined, tone: "light" | "dark" = "light"): React.ReactNode {
+  const parts = (text ?? "").split(/\*([^*]+)\*/g);
+  if (parts.length === 1) return parts[0];
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <em key={index} className={cn("inline-block not-italic", tone === "dark" ? "text-gold" : "text-gold-deep")}>
+        {part}
+      </em>
+    ) : (
+      part
+    ),
+  );
+}
+
+/** Darkens a page photograph behind the navigation and behind the heading at its foot. */
+const pageHeroScrim = [
+  // An even tint first, so the lettering reads on any photograph, however bright or busy.
+  "linear-gradient(rgb(28 14 5 / 0.46), rgb(28 14 5 / 0.46))",
+  // Deeper on the side the heading is set on; the far side keeps more of the picture.
+  "linear-gradient(90deg, rgb(28 14 5 / 0.62) 0%, rgb(28 14 5 / 0.34) 50%, rgb(28 14 5 / 0) 100%)",
+  "linear-gradient(180deg, rgb(28 14 5 / 0.5) 0%, rgb(28 14 5 / 0.1) 24%, rgb(28 14 5 / 0.2) 50%, rgb(28 14 5 / 0.8) 100%)",
+].join(", ");
+
+/**
+ * The opening of a main page: one photograph edge to edge with the heading set on it.
+ * The navigation sits on top of it (see `opensWithHero` in SiteLayout), so a page that
+ * uses this must be listed there.
+ */
+export function PageHero({
+  heading,
+  body,
+  image,
+  children,
+}: {
+  heading: string;
+  body?: string | null;
+  /** Leave empty while the photograph is not known yet; the dark ground holds its place. */
+  image?: string | null;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="relative isolate -mt-[var(--header-h)] flex min-h-[30rem] flex-col justify-end overflow-hidden bg-espresso text-ivory sm:min-h-[68svh] lg:min-h-[76svh]">
+      {image ? (
+        <img
+          src={image}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-20 size-full animate-fade-in object-cover"
+        />
+      ) : null}
+      <div className="absolute inset-0 -z-10" style={{ backgroundImage: pageHeroScrim }} aria-hidden />
+      <div className="container-site animate-reveal pb-10 pt-[calc(var(--header-h)+4rem)] sm:pb-14 lg:pb-20">
+        <h1 className="display max-w-[17ch] text-[clamp(2.6rem,6.4vw,5.5rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)]">
+          {accent(heading, "dark")}
+        </h1>
+        {body ? <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ivory/90 lg:mt-7 lg:text-xl">{body}</p> : null}
+        {children}
+      </div>
+    </header>
+  );
+}
+
 /** Text-styled link with an underline that draws in on hover. For use on light surfaces. */
 export function TextLink({
   to,

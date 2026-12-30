@@ -85,7 +85,8 @@ function HeroForm() {
               maxLength={60}
             />
             <TextField
-              label="Tagline"
+              label="Headline"
+              hint="The large line on the photograph. Put *asterisks* around words to show them in gold."
               value={draft.tagline}
               onChange={(tagline) => form.patch({ tagline })}
               error={errors.tagline}
@@ -186,6 +187,7 @@ function IntroForm() {
           <div className="space-y-4">
             <TextAreaField
               label="Heading"
+              hint="Put *asterisks* around words to show them in gold."
               value={draft.heading}
               onChange={(heading) => form.patch({ heading })}
               error={errors.heading}

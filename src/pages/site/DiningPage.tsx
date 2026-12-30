@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import {
   ContentNotice,
-  PageIntro,
+  PageHero,
   Photo,
   QuietNote,
   ReserveBand,
@@ -67,25 +67,29 @@ export default function DiningPage() {
 
   return (
     <>
-      <ContentNotice />
-      <PageIntro heading={content.dining_intro.heading} body={content.dining_intro.body}>
-        <div className="mt-8">
-          <Button asChild size="lg">
-            <Link to="/reserve?type=dining">Reserve a table</Link>
+      <PageHero
+        heading={content.dining_intro.heading}
+        body={content.dining_intro.body}
+        image={content.dining_intro.image_url || stockImages.diningSpread}
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild variant="gold" size="lg">
+            <Link to="/reserve?type=dining">Reserve a Table</Link>
           </Button>
+          {categories.length > 0 ? (
+            <Button asChild variant="outline-light" size="lg">
+              <a href="#menu">See Our Menu</a>
+            </Button>
+          ) : null}
         </div>
-      </PageIntro>
+      </PageHero>
+      <ContentNotice />
 
-      <div className="container-site">
-        <Photo
-          src={content.dining_intro.image_url || stockImages.diningSpread}
-          alt=""
-          ratio="aspect-[3/2] lg:aspect-[21/9]"
-          priority
-        />
-      </div>
-
-      <section className="container-site py-16 lg:py-24" aria-labelledby="menu-heading">
+      <section
+        id="menu"
+        className="container-site scroll-mt-[var(--header-h)] py-16 lg:py-24"
+        aria-labelledby="menu-heading"
+      >
         <h2 id="menu-heading" className="sr-only">
           Menu
         </h2>
@@ -94,14 +98,7 @@ export default function DiningPage() {
         ) : menu.isError ? (
           <SectionError error={menu.error} onRetry={() => void menu.refetch()} title="The menu could not be loaded" />
         ) : categories.length === 0 ? (
-          <QuietNote
-            title="Our menu is being prepared"
-            action={
-              <Button asChild size="lg">
-                <Link to="/reserve?type=dining">Reserve a table</Link>
-              </Button>
-            }
-          >
+          <QuietNote title="Our menu is being prepared">
             Dishes and drinks will be listed here with their prices. You can still reserve a table now, and ask our team
             about the menu when they confirm.
           </QuietNote>
@@ -157,7 +154,7 @@ export default function DiningPage() {
       <ReserveBand
         heading="A table by the bay."
         body="Send a table request with your date, time and number of guests. It stays pending until our team confirms it."
-        actionLabel="Reserve a table"
+        actionLabel="Reserve a Table"
         to="/reserve?type=dining"
         image={stockImages.dining}
       />

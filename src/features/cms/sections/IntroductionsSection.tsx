@@ -66,6 +66,7 @@ function IntroForm({ config }: { config: IntroConfig }) {
     <div className="space-y-4">
       <TextField
         label="Heading"
+        hint="Put *asterisks* around words to show them in gold."
         value={draft.heading}
         onChange={(heading) => form.patch({ heading })}
         error={errors.heading}
