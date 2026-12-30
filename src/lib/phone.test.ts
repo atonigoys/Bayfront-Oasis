@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { dialNumber } from "./phone";
+import { dialNumber, displayNumber } from "./phone";
+
+describe("displayNumber", () => {
+  it("shows a Philippine mobile number the same way however it was typed", () => {
+    expect(displayNumber("+975 6 271 600")).toBe("+63 975 627 1600");
+    expect(displayNumber("0975 627 1600")).toBe("+63 975 627 1600");
+    expect(displayNumber("+63 9756271600")).toBe("+63 975 627 1600");
+    expect(displayNumber("639756271600")).toBe("+63 975 627 1600");
+  });
+  it("shows any other number exactly as typed", () => {
+    expect(displayNumber("(056) 333 1234")).toBe("(056) 333 1234");
+    expect(displayNumber("+1 (415) 555-0100")).toBe("+1 (415) 555-0100");
+    expect(displayNumber("  ")).toBeNull();
+  });
+});
 
 describe("dialNumber", () => {
   it("turns a local Philippine mobile number into its international form", () => {

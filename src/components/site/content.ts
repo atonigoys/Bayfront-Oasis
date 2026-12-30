@@ -1,7 +1,7 @@
 import { useBusinessSettings, useEventTypes, useGallery, useMenu } from "@/features/content/api";
 import { eventStockImages, stockImages } from "@/lib/constants";
 import { isBackendConfigured } from "@/lib/env";
-import { dialNumber } from "@/lib/phone";
+import { dialNumber, displayNumber } from "@/lib/phone";
 import type { EventType, OpeningHours } from "@/types/domain";
 
 /**
@@ -138,8 +138,8 @@ function safeUrl(value: string | null | undefined): string | null {
 /** The venue's contact details, with anything not yet entered left out. */
 export function useContactInfo(): ContactInfo {
   const { settings } = useBusinessSettings();
-  const phone = clean(settings.phone);
-  const dialable = dialNumber(phone);
+  const dialable = dialNumber(settings.phone);
+  const phone = displayNumber(settings.phone);
   const hours = (settings.opening_hours ?? []).filter(
     (row) => row && typeof row.label === "string" && typeof row.hours === "string" && row.label.trim() && row.hours.trim(),
   );
