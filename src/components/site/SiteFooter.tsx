@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { BRAND, isStockImage } from "@/lib/constants";
 import { todayInManila } from "@/lib/dates";
-import { actions, useContactInfo } from "./content";
+import { actions, policies, useContactInfo } from "./content";
 import { ContactDetails, FullLogo } from "./parts";
 import { useSiteNavigation } from "./SiteHeader";
 
@@ -13,7 +13,8 @@ export function SiteFooter() {
   const { settings } = useBusinessSettings();
   const { content } = useSiteContent();
   const contact = useContactInfo();
-  const navigation = useSiteNavigation();
+  // The policies have their own links at the foot of the page.
+  const navigation = useSiteNavigation().filter((item) => item.label !== "Policies");
   const year = todayInManila().slice(0, 4);
   const legalName = settings.legal_name?.trim() || BRAND.legalName;
   const usingPlaceholderPhotos = isStockImage(content.home_hero.image_url);
@@ -76,6 +77,17 @@ export function SiteFooter() {
           <p>
             © {year} {legalName}
           </p>
+          <nav aria-label="Policies">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {policies.map((item) => (
+                <li key={item.id}>
+                  <Link to={item.to} className="link-quiet pb-0.5 text-ivory/85 hover:text-ivory">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           {usingPlaceholderPhotos ? <p>Photographs shown are placeholders until venue photography is added.</p> : null}
         </div>
       </div>

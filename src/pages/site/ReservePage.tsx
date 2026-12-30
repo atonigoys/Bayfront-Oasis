@@ -751,7 +751,16 @@ export default function ReservePage() {
               </div>
               <p className="mt-5 max-w-[60ch] text-[13px] leading-relaxed text-muted">
                 Your details are kept with this reservation in our records, so our team can reach you and you can check
-                its status.
+                its status. See our{" "}
+                <Link
+                  to="/policies#privacy"
+                  target="_blank"
+                  rel="noopener"
+                  className="text-gold-deep underline underline-offset-4 hover:no-underline"
+                >
+                  privacy policy
+                </Link>{" "}
+                (opens in a new tab).
               </p>
             </div>
           ) : null}
@@ -768,6 +777,27 @@ export default function ReservePage() {
                   {capacityNote}
                 </p>
               ) : null}
+              <p className="mt-5 max-w-[60ch] text-[13px] leading-relaxed text-muted">
+                By sending this request you agree to our{" "}
+                <Link
+                  to="/policies#reservation-policy"
+                  target="_blank"
+                  rel="noopener"
+                  className="text-gold-deep underline underline-offset-4 hover:no-underline"
+                >
+                  reservation policy
+                </Link>{" "}
+                and{" "}
+                <Link
+                  to="/policies#terms"
+                  target="_blank"
+                  rel="noopener"
+                  className="text-gold-deep underline underline-offset-4 hover:no-underline"
+                >
+                  terms of use
+                </Link>{" "}
+                (both open in a new tab).
+              </p>
               {mutation.isError ? (
                 <div className="mt-6">
                   <FormError message={getErrorMessage(mutation.error, "Your request could not be sent. Please try again.")} />

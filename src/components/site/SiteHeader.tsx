@@ -1,7 +1,7 @@
 import { Menu } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/dialog";
 import { useBusinessSettings } from "@/features/content/api";
@@ -17,7 +17,14 @@ export const siteNavigation = [
   { to: "/dining", label: "Dining", end: false },
   { to: "/gallery", label: "Gallery", end: false },
   { to: "/contact", label: "Contact", end: false },
+  { to: "/policies", label: "Policies", end: false },
 ] as const;
+
+/** True when the link is for the page being shown, or for a page under it. */
+function isCurrent(item: { to: string; end: boolean }, pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === item.to || (!item.end && path.startsWith(`${item.to}/`));
+}
 
 /** The navigation as visitors see it: the Gallery link appears once there is a photograph to show. */
 export function useSiteNavigation() {
@@ -79,18 +86,19 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block lg:[grid-column:2]">
-          <ul className="flex items-center gap-7 xl:gap-9">
+          <ul className="flex items-center gap-5 xl:gap-9">
             {navigation.map((item) => (
               <li key={item.to}>
-                <NavLink
+                <Link
                   to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn("link-nav pb-1.5 text-base", isActive ? "" : "opacity-85 hover:opacity-100")
-                  }
+                  aria-current={isCurrent(item, location.pathname) ? "page" : undefined}
+                  className={cn(
+                    "link-nav pb-1.5 text-base",
+                    isCurrent(item, location.pathname) ? "" : "opacity-85 hover:opacity-100",
+                  )}
                 >
                   {item.label}
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>
@@ -127,18 +135,16 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
             <ul>
               {navigation.map((item) => (
                 <li key={item.to}>
-                  <NavLink
+                  <Link
                     to={item.to}
-                    end={item.end}
-                    className={({ isActive }) =>
-                      cn(
-                        "block py-2.5 font-serif text-[1.75rem] leading-tight",
-                        isActive ? "text-gold-deep" : "text-espresso",
-                      )
-                    }
+                    aria-current={isCurrent(item, location.pathname) ? "page" : undefined}
+                    className={cn(
+                      "block py-2.5 font-serif text-[1.75rem] leading-tight",
+                      isCurrent(item, location.pathname) ? "text-gold-deep" : "text-espresso",
+                    )}
                   >
                     {item.label}
-                  </NavLink>
+                  </Link>
                 </li>
               ))}
             </ul>

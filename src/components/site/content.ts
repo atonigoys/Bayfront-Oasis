@@ -86,6 +86,18 @@ export const actions = {
   status: { label: "Check a Reservation", to: "/reservation" },
 } as const;
 
+/** The policies on the Policies page, in the order they are shown there and listed in the footer. */
+export const policies = [
+  { id: "reservation-policy", label: "Reservation policy", to: "/policies#reservation-policy" },
+  { id: "privacy", label: "Privacy policy", to: "/policies#privacy" },
+  { id: "terms", label: "Terms of use", to: "/policies#terms" },
+] as const;
+
+export type PolicyId = (typeof policies)[number]["id"];
+
+/** The date the policies were last changed. Update it whenever their wording changes. */
+export const POLICIES_UPDATED = "December 30, 2026";
+
 /** True once at least one menu item is published. Links to the menu wait for this. */
 export function useHasMenu(): boolean {
   const menu = useMenu({ publicOnly: true });

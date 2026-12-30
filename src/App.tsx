@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createBrowserRouter, Link, Outlet, RouterProvider, useRouteError } from "react-router";
+import { createBrowserRouter, Link, Navigate, Outlet, RouterProvider, useRouteError } from "react-router";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ const GalleryPage = React.lazy(() => import("@/pages/site/GalleryPage"));
 const ContactPage = React.lazy(() => import("@/pages/site/ContactPage"));
 const ReservePage = React.lazy(() => import("@/pages/site/ReservePage"));
 const ReservationStatusPage = React.lazy(() => import("@/pages/site/ReservationStatusPage"));
+const PoliciesPage = React.lazy(() => import("@/pages/site/PoliciesPage"));
 const NotFoundPage = React.lazy(() => import("@/pages/site/NotFoundPage"));
 
 // Dashboard
@@ -104,6 +105,11 @@ const router = createBrowserRouter([
           { path: "contact", element: <ContactPage /> },
           { path: "reserve", element: <ReservePage /> },
           { path: "reservation", element: <ReservationStatusPage /> },
+          { path: "policies", element: <PoliciesPage /> },
+          // Each policy also has a short address that opens the page at that policy.
+          { path: "reservation-policy", element: <Navigate to="/policies#reservation-policy" replace /> },
+          { path: "privacy", element: <Navigate to="/policies#privacy" replace /> },
+          { path: "terms", element: <Navigate to="/policies#terms" replace /> },
           { path: "*", element: <NotFoundPage /> },
         ],
       },
