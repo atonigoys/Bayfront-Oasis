@@ -1,94 +1,134 @@
+import { MapPin, Phone } from "lucide-react";
+import type * as React from "react";
 import { Link } from "react-router";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { BRAND, isStockImage } from "@/lib/constants";
 import { todayInManila } from "@/lib/dates";
-import { actions, policies, useContactInfo } from "./content";
-import { ContactDetails, FullLogo } from "./parts";
-import { useSiteNavigation } from "./SiteHeader";
+import { policies, type PolicyId, useContactInfo } from "./content";
+import { FullLogo } from "./parts";
 
-const footerLink = "link-quiet pb-0.5 text-ivory/85 hover:text-ivory";
-const footerHeading = "font-serif text-lg text-gold-soft";
+const hoverGold = "transition-[background-size,color] duration-300 hover:text-gold-soft";
+const contactLink = `link-quiet pb-0.5 text-ivory/90 ${hoverGold}`;
+const contactIcon = "mt-[0.3rem] size-4 shrink-0 text-gold";
 
+/** The policy names as they are written in the footer. */
+const policyLabels: Record<PolicyId, string> = {
+  "reservation-policy": "Reservation Policy",
+  privacy: "Privacy Policy",
+  terms: "Terms of Use",
+};
+
+/** The Facebook "f". The icon set used elsewhere does not include brand marks. */
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3z" />
+    </svg>
+  );
+}
+
+function ContactRow({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex justify-center gap-3 md:justify-start">
+      {icon}
+      <span className="min-w-0 text-left">{children}</span>
+    </li>
+  );
+}
+
+/** The foot of every public page: the brand, how to find and reach the venue, and the policies. */
 export function SiteFooter() {
   const { settings } = useBusinessSettings();
   const { content } = useSiteContent();
   const contact = useContactInfo();
-  // The policies have their own links at the foot of the page.
-  const navigation = useSiteNavigation().filter((item) => item.label !== "Policies");
   const year = todayInManila().slice(0, 4);
   const legalName = settings.legal_name?.trim() || BRAND.legalName;
   const usingPlaceholderPhotos = isStockImage(content.home_hero.image_url);
+  const hasContact = Boolean(contact.address || contact.phone || contact.facebookUrl);
 
   return (
     <footer className="no-print bg-espresso text-ivory">
       <div className="h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" aria-hidden />
-      <div className="container-site grid gap-x-12 gap-y-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_0.9fr_1.3fr] lg:py-20">
-        <div className="sm:col-span-2 lg:col-span-1">
-          <Link to="/" className="inline-flex" aria-label={`${BRAND.name}, home`}>
-            <FullLogo plate imageClassName="h-32" />
+
+      <div className="container-site flex flex-col items-center gap-8 py-10 text-center md:flex-row md:justify-between md:gap-12 md:text-left">
+        <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
+          <Link to="/" className="inline-flex shrink-0" aria-label={`${BRAND.name}, home`}>
+            <FullLogo plate className="p-2.5" imageClassName="h-16" />
           </Link>
-          <p className="mt-5 max-w-[26ch] font-serif text-[1.35rem] leading-snug text-ivory">{BRAND.tagline}</p>
+          <p className="max-w-[24ch] font-serif text-xl leading-snug text-ivory">{BRAND.tagline}</p>
         </div>
 
-        <nav aria-label="Footer">
-          <h2 className={footerHeading}>Explore</h2>
-          <ul className="mt-5 space-y-2.5 text-[15px]">
-            {navigation.map((item) => (
-              <li key={item.to}>
-                <Link to={item.to} className={footerLink}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Reservations">
-          <h2 className={footerHeading}>Reservations</h2>
-          <ul className="mt-5 space-y-2.5 text-[15px]">
-            {[actions.table, actions.event, actions.status].map((action) => (
-              <li key={action.to}>
-                <Link to={action.to} className={footerLink}>
-                  {action.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div>
-          <h2 className={footerHeading}>Visit us</h2>
-          {contact.hasAny ? (
-            <ContactDetails info={contact} tone="dark" className="mt-5" />
-          ) : (
-            <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-ivory/75">
-              Contact details will be listed here. Until then, send a{" "}
-              <Link to="/reserve" className="text-ivory underline underline-offset-4 hover:no-underline">
-                reservation request
-              </Link>{" "}
-              online.
-            </p>
-          )}
-        </div>
+        {hasContact ? (
+          <address className="not-italic">
+            <ul className="space-y-3 text-[15px] leading-relaxed">
+              {contact.address ? (
+                <ContactRow icon={<MapPin className={contactIcon} aria-hidden />}>
+                  <span className="sr-only">Location: </span>
+                  {contact.mapUrl ? (
+                    <a
+                      href={contact.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`block max-w-[36ch] whitespace-pre-line text-ivory/90 underline-offset-4 hover:underline ${hoverGold}`}
+                    >
+                      {contact.address}
+                    </a>
+                  ) : (
+                    <span className="block max-w-[36ch] whitespace-pre-line text-ivory/90">{contact.address}</span>
+                  )}
+                </ContactRow>
+              ) : null}
+              {contact.phone ? (
+                <ContactRow icon={<Phone className={contactIcon} aria-hidden />}>
+                  <span className="sr-only">Phone: </span>
+                  {contact.phoneHref ? (
+                    <a href={contact.phoneHref} className={contactLink}>
+                      {contact.phone}
+                    </a>
+                  ) : (
+                    <span className="text-ivory/90">{contact.phone}</span>
+                  )}
+                </ContactRow>
+              ) : null}
+              {contact.facebookUrl ? (
+                <ContactRow icon={<FacebookIcon className={contactIcon} />}>
+                  <a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer" className={contactLink}>
+                    Facebook
+                  </a>
+                </ContactRow>
+              ) : null}
+            </ul>
+          </address>
+        ) : (
+          <p className="max-w-[34ch] text-[15px] leading-relaxed text-ivory/75">
+            Contact details will be listed here. Until then, send a{" "}
+            <Link to="/reserve" className="text-ivory underline underline-offset-4 hover:no-underline">
+              reservation request
+            </Link>{" "}
+            online.
+          </p>
+        )}
       </div>
 
-      <div className="border-t border-ivory/15">
-        <div className="container-site flex flex-col gap-3 py-6 text-[13px] text-ivory/65 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="border-t border-ivory/10">
+        <div className="container-site flex flex-col items-center gap-x-8 gap-y-2.5 py-4 text-center text-[13px] text-ivory/60 md:flex-row md:flex-wrap md:justify-between md:text-left">
           <p>
             © {year} {legalName}
           </p>
           <nav aria-label="Policies">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1.5">
               {policies.map((item) => (
                 <li key={item.id}>
-                  <Link to={item.to} className="link-quiet pb-0.5 text-ivory/85 hover:text-ivory">
-                    {item.label}
+                  <Link to={item.to} className={`link-quiet pb-0.5 text-ivory/75 ${hoverGold}`}>
+                    {policyLabels[item.id]}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          {usingPlaceholderPhotos ? <p>Photographs shown are placeholders until venue photography is added.</p> : null}
+          {usingPlaceholderPhotos ? (
+            <p className="md:basis-full">Photographs shown are placeholders until venue photography is added.</p>
+          ) : null}
         </div>
       </div>
     </footer>
