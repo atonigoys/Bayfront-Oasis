@@ -1,7 +1,5 @@
-import { Clock, type LucideIcon, Mail, Phone, Share2 } from "lucide-react";
-import * as React from "react";
 import { Link } from "react-router";
-import { actions, type ContactInfo, useContactInfo } from "@/components/site/content";
+import { actions, useContactInfo } from "@/components/site/content";
 import { ContentNotice, Reveal, SectionError, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
@@ -12,78 +10,6 @@ import { mapLinks } from "@/lib/maps";
 /** The venue's Facebook page, where guests message the team. The link saved in Settings is used when there is one. */
 const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61591684541021";
 
-const quietLink = "link-quiet pb-0.5 text-charcoal";
-
-/** One contact detail: an icon, what the detail is, and the detail itself. */
-function Detail({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-4">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-wash text-gold-deep" aria-hidden>
-        <Icon className="size-[18px]" strokeWidth={1.75} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <dt className="text-[13px] text-muted">{label}</dt>
-        <dd className="mt-0.5 text-base leading-relaxed text-charcoal">{children}</dd>
-      </div>
-    </div>
-  );
-}
-
-/** Ways to reach the venue, other than its address. A detail not entered in Settings is left out. */
-function ContactDetailsGrid({ contact }: { contact: ContactInfo }) {
-  return (
-    <dl className="flex flex-col gap-x-14 gap-y-7 text-left sm:flex-row sm:flex-wrap sm:justify-center">
-      {contact.phone ? (
-
-        <Detail icon={Phone} label="Phone">
-          {contact.phoneHref ? (
-            <a href={contact.phoneHref} className={quietLink}>
-              {contact.phone}
-            </a>
-          ) : (
-            contact.phone
-          )}
-        </Detail>
-      ) : null}
-      {contact.email ? (
-        <Detail icon={Mail} label="Email">
-          <a href={`mailto:${contact.email}`} className={`${quietLink} break-all`}>
-            {contact.email}
-          </a>
-        </Detail>
-      ) : null}
-      {contact.hours.length > 0 ? (
-        <Detail icon={Clock} label="Business hours">
-          <ul className="space-y-1">
-            {contact.hours.map((row, index) => (
-              <li key={`${row.label}-${index}`} className="flex flex-wrap justify-between gap-x-6">
-                <span>{row.label}</span>
-                <span className="text-muted">{row.hours}</span>
-              </li>
-            ))}
-          </ul>
-        </Detail>
-      ) : null}
-      {contact.facebookUrl || contact.instagramUrl ? (
-        <Detail icon={Share2} label="Social media">
-          <span className="flex flex-wrap gap-x-6 gap-y-1">
-            {contact.facebookUrl ? (
-              <a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer" className={quietLink}>
-                Facebook
-              </a>
-            ) : null}
-            {contact.instagramUrl ? (
-              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className={quietLink}>
-                Instagram
-              </a>
-            ) : null}
-          </span>
-        </Detail>
-      ) : null}
-    </dl>
-  );
-}
-
 export default function ContactPage() {
   const { content } = useSiteContent();
   usePageMeta({ title: "Contact", description: content.contact_intro.body });
@@ -92,9 +18,6 @@ export default function ContactPage() {
   const { settings } = settingsQuery;
   const map = mapLinks(contact.mapUrl, BRAND.name);
   const directionsUrl = map?.directionsUrl ?? contact.mapUrl;
-  const hasOtherDetails = Boolean(
-    contact.phone || contact.email || contact.hours.length || contact.facebookUrl || contact.instagramUrl,
-  );
 
   return (
     <>
@@ -138,10 +61,6 @@ export default function ContactPage() {
             onRetry={() => void settingsQuery.refetch()}
             title="Our contact details could not be loaded"
           />
-        ) : hasOtherDetails ? (
-          <section className="mt-14 w-full max-w-5xl border-t border-line pt-10" aria-label="Contact details">
-            <ContactDetailsGrid contact={contact} />
-          </section>
         ) : !contact.hasAny && !settingsQuery.isPending ? (
           <p className="mt-10 text-base leading-relaxed text-muted">Contact details have not been published yet.</p>
         ) : null}
