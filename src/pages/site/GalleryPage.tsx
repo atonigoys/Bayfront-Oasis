@@ -178,6 +178,10 @@ export default function GalleryPage() {
           content.gallery_intro.image_url ||
           (gallery.isPending ? null : (images.find((image) => image.category === "waterfront") ?? images[0])?.image_url || stockImages.bayMorning)
         }
+        slides={images
+          .filter((image) => !image.width || !image.height || image.width >= image.height)
+          .slice(0, 8)
+          .map((image) => image.image_url)}
       />
       <ContentNotice />
 

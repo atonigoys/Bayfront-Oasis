@@ -155,7 +155,7 @@ export default function DiningPage() {
       <ReserveBand
         heading="A table by the bay."
         body="Tell us the date, the time and how many are coming."
-        image={stockImages.dining}
+        image="/images/venue/venue-lounge-night.webp"
       />
     </>
   );

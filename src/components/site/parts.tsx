@@ -163,29 +163,55 @@ const pageHeroScrim = [
  * The navigation sits on top of it (see `opensWithHero` in SiteLayout), so a page that
  * uses this must be listed there.
  */
+/** How long each photograph of a hero slideshow stays, in milliseconds. */
+const HERO_SLIDE_MS = 5000;
+
 export function PageHero({
   heading,
   body,
   image,
+  slides,
   children,
 }: {
   heading: string;
   body?: string | null;
   /** Leave empty while the photograph is not known yet; the dark ground holds its place. */
   image?: string | null;
+  /** More photographs to fade through after the first, one every few seconds. */
+  slides?: string[];
   children?: React.ReactNode;
 }) {
+  const photos = [...new Set([image, ...(slides ?? [])].filter((src): src is string => Boolean(src)))];
+  const [step, setStep] = React.useState(0);
+  const current = photos.length ? step % photos.length : 0;
+  // Each photograph is fetched only shortly before its turn.
+  const reached = Math.min(step + 1, photos.length - 1);
+
+  React.useEffect(() => {
+    if (photos.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setStep((value) => value + 1);
+    }, HERO_SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [photos.length]);
+
   return (
     <header className="relative isolate -mt-[var(--header-h)] flex min-h-[30rem] flex-col justify-end overflow-hidden bg-espresso text-ivory sm:min-h-[68svh] lg:min-h-[76svh]">
-      {image ? (
+      {photos.slice(0, reached + 1).map((src, index) => (
         <img
-          src={image}
+          key={src}
+          src={src}
           alt=""
-          fetchPriority="high"
+          fetchPriority={index === 0 ? "high" : "low"}
           decoding="async"
-          className="absolute inset-0 -z-20 size-full animate-fade-in object-cover"
+          className={cn(
+            "absolute inset-0 -z-20 size-full object-cover transition-opacity duration-1000 ease-out",
+            index === 0 && step === 0 && "animate-fade-in",
+            index === current ? "opacity-100" : "opacity-0",
+          )}
         />
-      ) : null}
+      ))}
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: pageHeroScrim }} aria-hidden />
       <div className="container-site animate-reveal pb-10 pt-[calc(var(--header-h)+4rem)] sm:pb-14 lg:pb-20">
         <h1 className="display max-w-[17ch] text-[clamp(2.6rem,6.4vw,5.5rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)]">
