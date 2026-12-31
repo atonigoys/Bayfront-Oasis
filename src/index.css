@@ -220,6 +220,40 @@
     background-size: 100% 2px;
   }
 
+  /* The closing reservation band: its brown laid over the near edge of the photograph in
+     many small steps, so the brown side and the picture meet without a visible line.
+     Phones and tablets, where the picture sits on top: the fade runs up from the bottom.
+     Wider screens, where it sits on the right: the fade runs in from the left. */
+  .reserve-band-fade {
+    --b: var(--color-espresso);
+    background-image: linear-gradient(
+      to top,
+      var(--b) 0%,
+      color-mix(in srgb, var(--b) 82%, transparent) 7%,
+      color-mix(in srgb, var(--b) 58%, transparent) 14%,
+      color-mix(in srgb, var(--b) 34%, transparent) 21%,
+      color-mix(in srgb, var(--b) 16%, transparent) 28%,
+      color-mix(in srgb, var(--b) 5%, transparent) 35%,
+      transparent 42%
+    );
+  }
+  @media (min-width: 64rem) {
+    .reserve-band-fade {
+      background-image: linear-gradient(
+        to right,
+        var(--b) 0%,
+        var(--b) 6%,
+        color-mix(in srgb, var(--b) 90%, transparent) 10%,
+        color-mix(in srgb, var(--b) 72%, transparent) 14%,
+        color-mix(in srgb, var(--b) 50%, transparent) 18%,
+        color-mix(in srgb, var(--b) 30%, transparent) 22%,
+        color-mix(in srgb, var(--b) 15%, transparent) 26%,
+        color-mix(in srgb, var(--b) 5%, transparent) 30%,
+        transparent 36%
+      );
+    }
+  }
+
   .scrollbar-quiet {
     scrollbar-width: thin;
     scrollbar-color: var(--color-line-strong) transparent;

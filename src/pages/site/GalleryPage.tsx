@@ -258,7 +258,7 @@ export default function GalleryPage() {
 
       <Lightbox images={shown} index={viewing} onIndexChange={setViewing} onClose={() => setViewing(null)} />
 
-      <ReserveBand image={stockImages.bayMorning} />
+      <ReserveBand />
     </>
   );
 }

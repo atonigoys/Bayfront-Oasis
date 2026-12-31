@@ -121,7 +121,7 @@ export default function AboutPage() {
         </section>
       ) : null}
 
-      <ReserveBand image={stockImages.shore} />
+      <ReserveBand />
     </>
   );
 }

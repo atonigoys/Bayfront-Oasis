@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/display";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
-import { BRAND, stockImages } from "@/lib/constants";
+import { BRAND } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { actions, type ContactInfo, useContactInfo } from "./content";
@@ -221,7 +221,7 @@ export function ReserveBand({
   body = "Choose your date and tell us how many are coming. It takes a few short steps.",
   actionLabel = actions.table.label,
   to = actions.table.to,
-  image = stockImages.bayBeach,
+  image = "/images/venue/venue-welcome-sign.webp",
 }: {
   heading?: string;
   body?: string;
@@ -231,10 +231,21 @@ export function ReserveBand({
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-espresso">
-      <img src={image} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-10 size-full object-cover" />
-      <div className="absolute inset-0 -z-10 bg-espresso-deep/70" aria-hidden />
-      <div className="container-site py-20 sm:py-28 lg:py-36">
-        <Reveal>
+      {/* The photograph keeps to its own side, so the words never sit on top of it: above the
+          words on phones and tablets, on the right on wider screens. The brown of the section
+          is laid over its near edge in many small steps, so the two meet without a line. */}
+      <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[66%]">
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover lg:object-left"
+        />
+        <div className="absolute inset-0 bg-espresso-deep/25" aria-hidden />
+        <div className="reserve-band-fade absolute inset-0" aria-hidden />
+      </div>      <div className="container-site py-14 sm:py-20 lg:py-36">
+        <Reveal className="lg:max-w-[44%]">
           <h2 className="display max-w-[16ch] text-[clamp(2.2rem,5.4vw,4.5rem)] text-ivory">{heading}</h2>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-ivory/85">{body}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
