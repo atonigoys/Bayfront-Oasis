@@ -48,7 +48,41 @@ const typeLabels = {
 const controlSize = "h-12 text-base";
 
 const choiceClass =
-  "flex cursor-pointer items-start gap-4 rounded-sm border border-line-strong bg-white px-5 py-4 transition-colors hover:border-walnut-soft/60 has-[:checked]:border-espresso has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-espresso)]";
+  "flex cursor-pointer items-start gap-4 rounded-sm border border-line-strong bg-white px-5 py-5 transition-[border-color,background-color,box-shadow] duration-300 hover:border-walnut-soft/60 has-[:checked]:border-gold-deep has-[:checked]:bg-gold-wash/50 has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-gold-deep)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-deep";
+
+/** Where an unfinished request is kept, so a refresh or a dropped connection does not lose it. It goes when the tab closes. */
+const DRAFT_KEY = "bayfront.reserve.draft";
+
+interface Draft {
+  values: ReservationValues;
+  step: StepId;
+}
+
+function readDraft(): Draft | null {
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Draft> | null;
+    if (!stored || typeof stored !== "object" || !stored.values || typeof stored.values !== "object") return null;
+    const kept: Record<string, string> = {};
+    for (const key of Object.keys(emptyReservation)) {
+      const value = (stored.values as unknown as Record<string, unknown>)[key];
+      if (typeof value === "string") kept[key] = value;
+    }
+    const values = { ...emptyReservation, ...kept } as ReservationValues;
+    if (values.type !== "" && values.type !== "dining" && values.type !== "event") return null;
+    const step = stepsFor(values.type).find((id) => id === stored.step) ?? "type";
+    return { values, step };
+  } catch {
+    return null;
+  }
+}
+
+function clearDraft() {
+  try {
+    window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Storage can be switched off; the form still works without it.
+  }
+}
 
 function packagePrice(item: EventPackage): string {
   if (item.price === null || item.price === undefined) return "Price on request";
@@ -130,19 +164,28 @@ function StepIndicator({
   const currentIndex = steps.indexOf(current);
   return (
     <nav aria-label="Reservation steps">
-      <p className="text-[15px] text-muted sm:hidden">
-        Step {currentIndex + 1} of {steps.length}: <span className="font-medium text-charcoal">{stepLabels[current]}</span>
-      </p>
-      <ol className="hidden flex-wrap gap-x-7 gap-y-3 sm:flex">
+      <div className="sm:hidden">
+        <p className="text-[15px] text-muted">
+          Step {currentIndex + 1} of {steps.length}: <span className="font-medium text-charcoal">{stepLabels[current]}</span>
+        </p>
+        {/* How far along, as a line that fills step by step. */}
+        <div className="mt-3 h-0.5 bg-line-strong" aria-hidden>
+          <div
+            className="h-full bg-gold-deep transition-[width] duration-500 ease-out-quart"
+            style={{ width: `${((currentIndex + 1) / steps.length) * 100}%` }}
+          />
+        </div>
+      </div>
+      <ol className="hidden flex-wrap gap-x-5 gap-y-3 text-sm sm:flex">
         {steps.map((id, index) => {
           const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "upcoming";
           return (
-            <li key={id} aria-current={state === "current" ? "step" : undefined} className="flex items-center gap-2.5 text-[15px]">
+            <li key={id} aria-current={state === "current" ? "step" : undefined} className="flex items-center gap-2">
               <span
                 aria-hidden
                 className={cn(
                   "tnum grid size-6 place-items-center rounded-full text-xs font-semibold",
-                  state === "current" && "bg-espresso text-ivory",
+                  state === "current" && "bg-espresso text-ivory shadow-[0_0_0_3px_var(--color-gold-wash)]",
                   state === "done" && "bg-gold-wash text-gold-deep",
                   state === "upcoming" && "border border-line-strong text-faint",
                 )}
@@ -197,7 +240,11 @@ function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnothe
   return (
     <div className="container-site pb-24 pt-12 lg:pt-20">
       <div className="max-w-3xl">
-        <h1 ref={headingRef} tabIndex={-1} className="display text-[clamp(2.4rem,5.6vw,4.25rem)] text-espresso outline-none">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="display text-[clamp(2.4rem,5.6vw,4.25rem)] font-light tracking-[-0.015em] text-espresso outline-none"
+        >
           Your request has been received
         </h1>
         <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">
@@ -205,10 +252,10 @@ function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnothe
           it becomes one when our team confirms it.
         </p>
 
-        <div className="mt-10 border border-line-strong bg-white px-6 py-6 shadow-card sm:px-8">
+        <div className="mt-10 rounded-sm border border-gold/45 bg-white px-6 py-7 shadow-raised sm:px-9 sm:py-8">
           <p className="text-[13px] text-muted">Your reference</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <p className="tnum select-all text-[clamp(1.75rem,5vw,2.5rem)] font-medium leading-tight tracking-[0.04em] text-espresso">
+            <p className="tnum select-all font-serif text-[clamp(2rem,5.4vw,2.9rem)] leading-tight tracking-[0.04em] text-espresso">
               {reference}
             </p>
             <Button variant="outline" onClick={() => void copyReference()}>
@@ -222,7 +269,7 @@ function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnothe
           </p>
         </div>
 
-        <h2 className="mt-12 font-serif text-2xl text-espresso">What you sent</h2>
+        <h2 className="mt-12 font-serif text-[1.75rem] font-light text-espresso">What you sent</h2>
         <Summary {...submitted} className="mt-4" />
 
         <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -254,8 +301,14 @@ export default function ReservePage() {
   const today = todayInManila();
   const lastDate = addDays(today, MAX_DAYS_AHEAD);
 
-  const [values, setValues] = React.useState<ReservationValues>(() => initialValues(params));
-  const [step, setStep] = React.useState<StepId>(() => (initialValues(params).type ? "when" : "type"));
+  // A link that names what to reserve starts a fresh request; otherwise an unfinished one is picked up again.
+  const [start] = React.useState<Draft>(() => {
+    const fromLink = initialValues(params);
+    if (fromLink.type) return { values: fromLink, step: "when" };
+    return readDraft() ?? { values: fromLink, step: "type" };
+  });
+  const [values, setValues] = React.useState<ReservationValues>(start.values);
+  const [step, setStep] = React.useState<StepId>(start.step);
   const [errors, setErrors] = React.useState<ReservationErrors>({});
   const [submitted, setSubmitted] = React.useState<Submitted | null>(null);
 
@@ -274,8 +327,21 @@ export default function ReservePage() {
 
   const mutation = useMutation({
     mutationFn: createBookingRequest,
-    onSuccess: (booking) => setSubmitted({ booking, values, event: selectedEvent, eventPackage: selectedPackage }),
+    onSuccess: (booking) => {
+      clearDraft();
+      setSubmitted({ booking, values, event: selectedEvent, eventPackage: selectedPackage });
+    },
   });
+
+  // Keep the unfinished request for this tab.
+  React.useEffect(() => {
+    if (submitted) return;
+    try {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ values, step }));
+    } catch {
+      // Storage can be switched off or full; the form still works without it.
+    }
+  }, [values, step, submitted]);
 
   // A link can arrive with only a package: work out which event it belongs to.
   React.useEffect(() => {
@@ -363,6 +429,7 @@ export default function ReservePage() {
   }
 
   function startOver() {
+    clearDraft();
     setSubmitted(null);
     setValues(emptyReservation);
     setErrors({});
@@ -382,7 +449,7 @@ export default function ReservePage() {
     return (
       <div className="container-site pb-24 pt-12 lg:pt-20">
         <div className="max-w-2xl">
-          <h1 className="display text-[clamp(2.4rem,5.6vw,4.25rem)] text-espresso">Online reservations are paused</h1>
+          <h1 className="display text-[clamp(2.4rem,5.6vw,4.25rem)] font-light tracking-[-0.015em] text-espresso">Online reservations are paused</h1>
           <p className="mt-5 whitespace-pre-line text-lg leading-relaxed text-muted">
             {settings.reservation_notice?.trim() ||
               "Online reservations are not being accepted at the moment. Please contact us directly."}
@@ -407,16 +474,37 @@ export default function ReservePage() {
       ? `You entered ${plural(guests, "guest")}. ${listedFor.what} is listed ${listedRange(listedFor.min, listedFor.max)}. You can still send the request and our team will advise.`
       : null;
 
+  // What has been chosen so far, in a few words.
+  const chosen = [
+    values.type ? typeLabels[values.type] : null,
+    values.date ? formatDate(values.date, "full") : null,
+    values.time ? formatTime(values.time) : null,
+    guests ? plural(guests, "guest") : null,
+  ].filter((part): part is string => Boolean(part));
+
   return (
-    <div className="container-site grid gap-12 pb-24 pt-12 lg:grid-cols-12 lg:gap-16 lg:pt-20">
+    <div className="container-site grid gap-12 pb-24 pt-10 lg:grid-cols-12 lg:gap-16 lg:pb-36 lg:pt-20">
       <div className="lg:col-span-7">
-        <h1 className="display max-w-[16ch] text-[clamp(2.4rem,5.6vw,4.25rem)] text-espresso">
+        {/* The full welcome on the first step; afterwards a smaller heading, so the step itself is in view. */}
+        <h1
+          className={cn(
+            "display font-light tracking-[-0.015em] text-espresso",
+            stepIndex === 0 ? "max-w-[16ch] text-[clamp(2.4rem,5.6vw,4.25rem)]" : "text-[clamp(1.6rem,3vw,2.25rem)]",
+          )}
+        >
           Your Next Unforgettable Moment <em className="not-italic text-gold-deep">Starts Here.</em>
         </h1>
-        <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">
-          Book a table by the bay, or tell us about the celebration you are planning. It takes a few short steps.
-        </p>
-        <p className="mt-5 max-w-[56ch] border-l-2 border-gold bg-gold-wash px-4 py-3 text-[15px] leading-relaxed text-charcoal">
+        {stepIndex === 0 ? (
+          <p className="mt-6 max-w-[56ch] text-lg leading-[1.75] text-muted">
+            Book a table by the bay, or tell us about the celebration you are planning. It takes a few short steps.
+          </p>
+        ) : null}
+        <p
+          className={cn(
+            "max-w-[56ch] rounded-sm border border-gold/45 bg-gold-wash px-5 py-3.5 text-[15px] leading-relaxed text-charcoal",
+            stepIndex === 0 ? "mt-6" : "mt-4",
+          )}
+        >
           Every request is <strong className="font-semibold">pending</strong> until the Bayfront Oasis team confirms it.
           You get a reference number as soon as you send it.
         </p>
@@ -432,10 +520,24 @@ export default function ReservePage() {
           <StepIndicator steps={steps} current={step} onGoTo={(id) => goTo(id)} />
         </div>
 
+        {/* On a phone the side summary is out of sight, so what has been chosen is said here in one line. */}
+        {stepIndex > 0 && step !== "review" && chosen.length > 0 ? (
+          <p className="mt-4 text-[15px] leading-relaxed text-muted lg:hidden">
+            <span className="text-charcoal">{chosen.join(" · ")}</span>{" "}
+            <button
+              type="button"
+              onClick={() => goTo(steps[0])}
+              className="ml-1 font-medium text-gold-deep underline underline-offset-4 hover:no-underline"
+            >
+              Change
+            </button>
+          </p>
+        ) : null}
+
         <form
           ref={formRef}
           noValidate
-          className="mt-9"
+          className="mt-8 rounded-sm border border-line bg-white px-5 py-7 shadow-raised sm:px-9 sm:py-10"
           onSubmit={(event) => {
             event.preventDefault();
             handleContinue();
@@ -444,7 +546,7 @@ export default function ReservePage() {
           {step === "type" ? (
             <fieldset data-invalid={errors.type ? "" : undefined}>
               <legend>
-                <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[1.75rem] leading-tight text-espresso outline-none">
+                <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[clamp(1.75rem,3vw,2.15rem)] font-light leading-tight text-espresso outline-none">
                   What would you like to reserve?
                 </h2>
               </legend>
@@ -492,7 +594,7 @@ export default function ReservePage() {
 
           {step === "when" ? (
             <div>
-              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[1.75rem] leading-tight text-espresso outline-none">
+              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[clamp(1.75rem,3vw,2.15rem)] font-light leading-tight text-espresso outline-none">
                 When, and for how many?
               </h2>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -553,7 +655,7 @@ export default function ReservePage() {
 
           {step === "event" ? (
             <div>
-              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[1.75rem] leading-tight text-espresso outline-none">
+              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[clamp(1.75rem,3vw,2.15rem)] font-light leading-tight text-espresso outline-none">
                 About your event
               </h2>
               {events.isPending ? (
@@ -683,7 +785,7 @@ export default function ReservePage() {
 
           {step === "details" ? (
             <div>
-              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[1.75rem] leading-tight text-espresso outline-none">
+              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[clamp(1.75rem,3vw,2.15rem)] font-light leading-tight text-espresso outline-none">
                 Your details
               </h2>
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -767,7 +869,7 @@ export default function ReservePage() {
 
           {step === "review" ? (
             <div>
-              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[1.75rem] leading-tight text-espresso outline-none">
+              <h2 ref={headingRef} tabIndex={-1} className="font-serif text-[clamp(1.75rem,3vw,2.15rem)] font-light leading-tight text-espresso outline-none">
                 Review your request
               </h2>
               <p className="mt-2 text-[15px] text-muted">Check the details, then send. You can go back to change anything.</p>
@@ -811,7 +913,7 @@ export default function ReservePage() {
             </div>
           ) : null}
 
-          <div className="mt-10 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col-reverse gap-3 border-t border-line pt-7 sm:flex-row sm:items-center sm:justify-between">
             {stepIndex > 0 ? (
               <Button variant="ghost" size="lg" onClick={() => goTo(steps[stepIndex - 1])} disabled={mutation.isPending}>
                 Back
@@ -819,12 +921,13 @@ export default function ReservePage() {
             ) : (
               <span />
             )}
+            {/* Gold always means "reserve": the step forward, and the sending of the request. */}
             {step === "review" ? (
-              <Button type="submit" size="lg" loading={mutation.isPending} disabled={!isBackendConfigured}>
+              <Button type="submit" variant="gold" size="lg" className="sm:min-w-[15rem]" loading={mutation.isPending} disabled={!isBackendConfigured}>
                 Send reservation request
               </Button>
             ) : (
-              <Button type="submit" size="lg">
+              <Button type="submit" variant="gold" size="lg" className="sm:min-w-[11rem]">
                 Continue
               </Button>
             )}
@@ -835,17 +938,17 @@ export default function ReservePage() {
       <aside className="lg:col-span-4 lg:col-start-9" aria-label="Your request so far">
         <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
           {step !== "review" && (values.type || values.date) ? (
-            <div className="mb-10 hidden lg:block">
-              <h2 className="font-serif text-xl text-espresso">Your request so far</h2>
+            <div className="mb-10 hidden rounded-sm bg-sand px-7 py-7 lg:block">
+              <h2 className="font-serif text-2xl font-light text-espresso">Your request so far</h2>
               <Summary
                 values={values}
                 event={selectedEvent}
                 eventPackage={selectedPackage}
-                className="mt-4 [&>div]:grid-cols-1"
+                className="mt-4 divide-line-strong border-line-strong [&>div]:grid-cols-1"
               />
             </div>
           ) : null}
-          <h2 className="font-serif text-xl text-espresso">Already sent a request?</h2>
+          <h2 className="font-serif text-2xl font-light text-espresso">Already sent a request?</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             Use your reference to see whether it has been confirmed.
           </p>
@@ -854,7 +957,7 @@ export default function ReservePage() {
           </p>
           {contact.phone || contact.email ? (
             <>
-              <h2 className="mt-10 font-serif text-xl text-espresso">Prefer to talk to us?</h2>
+              <h2 className="mt-10 font-serif text-2xl font-light text-espresso">Prefer to talk to us?</h2>
               <ContactDetails info={contact} showHours={false} className="mt-4" />
             </>
           ) : null}
