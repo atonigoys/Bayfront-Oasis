@@ -121,7 +121,7 @@ export default function AboutPage() {
         </section>
       ) : null}
 
-      <ReserveBand />
+      <ReserveBand image={null} />
     </>
   );
 }

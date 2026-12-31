@@ -258,25 +258,29 @@ export function ReserveBand({
   body?: string;
   actionLabel?: string;
   to?: string;
-  image?: string;
+  /** Pass `null` for a plain band with no photograph. */
+  image?: string | null;
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-espresso">
       {/* The photograph keeps to its own side, so the words never sit on top of it: above the
           words on phones and tablets, on the right on wider screens. The brown of the section
           is laid over its near edge in many small steps, so the two meet without a line. */}
-      <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[66%]">
-        <img
-          src={image}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 size-full object-cover lg:object-left"
-        />
-        <div className="absolute inset-0 bg-espresso-deep/25" aria-hidden />
-        <div className="reserve-band-fade absolute inset-0" aria-hidden />
-      </div>      <div className="container-site py-14 sm:py-20 lg:py-36">
-        <Reveal className="lg:max-w-[44%]">
+      {image ? (
+        <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[66%]">
+          <img
+            src={image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover lg:object-left"
+          />
+          <div className="absolute inset-0 bg-espresso-deep/25" aria-hidden />
+          <div className="reserve-band-fade absolute inset-0" aria-hidden />
+        </div>
+      ) : null}
+      <div className={cn("container-site py-14 sm:py-20", image ? "lg:py-36" : "lg:py-24")}>
+        <Reveal className={image ? "lg:max-w-[44%]" : undefined}>
           <h2 className="display max-w-[16ch] text-[clamp(2.2rem,5.4vw,4.5rem)] text-ivory">{heading}</h2>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-ivory/85">{body}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
