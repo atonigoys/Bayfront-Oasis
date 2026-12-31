@@ -13,7 +13,7 @@ export interface PreparedImage {
 /**
  * Scales a photograph down to at most `maxDimension` pixels on its longest
  * side and re-encodes it as WebP, so a 10 MB phone photo does not become a
- * 10 MB page load. Small PNGs (logos, graphics) are kept as they are.
+ * 10 MB page load. Every upload is stored as WebP, transparent logos included.
  */
 export async function prepareImage(file: File, maxDimension = 2400, quality = 0.84): Promise<PreparedImage> {
   if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
@@ -27,12 +27,6 @@ export async function prepareImage(file: File, maxDimension = 2400, quality = 0.
   const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
-
-  const keepOriginal = file.type === "image/png" && scale === 1 && file.size <= 1024 * 1024;
-  if (keepOriginal) {
-    bitmap.close();
-    return { blob: file, extension: "png", width, height };
-  }
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -48,6 +42,10 @@ export async function prepareImage(file: File, maxDimension = 2400, quality = 0.
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
   if (!blob) throw new Error("This browser could not process the image.");
+  // A browser that cannot write WebP hands back a PNG instead. Nothing but WebP is stored.
+  if (blob.type !== "image/webp") {
+    throw new Error("This browser cannot convert images to WebP. Please upload from Chrome or Edge.");
+  }
   if (blob.size > MAX_UPLOAD_BYTES) throw new Error("The image is too large, even after resizing. Try a smaller file.");
   return { blob, extension: "webp", width, height };
 }

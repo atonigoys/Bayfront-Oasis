@@ -146,7 +146,7 @@ export function ImageUpload({
             {placeholderUrl ? "Use placeholder" : "Remove"}
           </Button>
         ) : null}
-        <span className="text-xs text-faint">JPEG, PNG or WebP. Large photos are resized automatically.</span>
+        <span className="text-xs text-faint">JPEG, PNG or WebP. Saved as WebP; large photos are resized automatically.</span>
       </div>
     </div>
   );

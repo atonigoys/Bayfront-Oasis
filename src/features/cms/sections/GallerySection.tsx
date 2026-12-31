@@ -124,7 +124,7 @@ function UploadPanel({ images }: { images: GalleryImage[] }) {
             {progress ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : "Upload photographs"}
           </Button>
           <p className="text-[13px] text-muted">
-            Choose one or several. JPEG, PNG or WebP; large photographs are resized automatically. Upload only
+            Choose one or several. JPEG, PNG or WebP; each is saved as WebP and large photographs are resized automatically. Upload only
             photographs you have the right to publish.
           </p>
         </div>
