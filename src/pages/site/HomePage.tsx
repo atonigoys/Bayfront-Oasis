@@ -324,72 +324,6 @@ function GuestWords() {
   );
 }
 
-const reservingSteps = [
-  {
-    title: "Send a request",
-    body: "Choose a table or an event, then give your date, preferred time, number of guests and contact details.",
-  },
-  {
-    title: "Our team confirms",
-    body: "Each request is reviewed by our team. It stays pending until they confirm it.",
-  },
-  {
-    title: "Check the status",
-    body: "You receive a reference. Use it with your email or phone number to see where your request stands.",
-  },
-];
-
-/**
- * The close of the home page: how reserving works and the one button that starts it,
- * on the same photograph the other pages end with.
- */
-function HowReservingWorks() {
-  return (
-    <section className="relative isolate overflow-hidden bg-espresso text-ivory">
-      <img
-        src={stockImages.bayBeach}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 -z-10 size-full object-cover"
-      />
-      <div className="absolute inset-0 -z-10 bg-espresso-deep/80" aria-hidden />
-      <div className="container-site py-20 sm:py-24 lg:py-28">
-        <Reveal>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-gold">Reserve in three steps</p>
-          <h2 className={cn(sectionHeading, "mt-3 text-ivory")}>How reserving works</h2>
-        </Reveal>
-        <Reveal delay={120}>
-          <ol className="mt-10 grid gap-4 md:grid-cols-3 lg:gap-5">
-            {reservingSteps.map((step, index) => (
-              <li key={step.title} className="flex gap-4 rounded-sm bg-ivory p-6 text-charcoal lg:p-7">
-                <span
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-base font-semibold text-espresso"
-                  aria-hidden
-                >
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 className="font-serif text-2xl leading-tight text-espresso">{step.title}</h3>
-                  <p className="mt-2 text-base leading-relaxed text-charcoal/85">{step.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Button asChild variant="gold" size="xl">
-              <Link to={actions.table.to}>{actions.table.label}</Link>
-            </Button>
-            <Button asChild variant="outline-light" size="xl">
-              <Link to={actions.status.to}>{actions.status.label}</Link>
-            </Button>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 /** A short pointer to the Contact page, which holds the address, numbers and directions. */
 function Visit() {
   const contact = useContactInfo();
@@ -436,7 +370,6 @@ export default function HomePage() {
       <Photographs />
       <GuestWords />
       <Visit />
-      <HowReservingWorks />
     </>
   );
 }
