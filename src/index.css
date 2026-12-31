@@ -68,6 +68,8 @@
   --animate-slide-in-left: slide-in-left 260ms var(--ease-out-quart);
   --animate-slide-out-left: slide-out-left 200ms ease-in;
   --animate-reveal: reveal 700ms var(--ease-out-quart) both;
+  /* The home photograph easing back into place as the page opens. */
+  --animate-settle: settle 2600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -96,6 +98,10 @@
   @keyframes slide-out-left {
     from { transform: translateX(0); }
     to { transform: translateX(-100%); }
+  }
+  @keyframes settle {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
   }
   @keyframes reveal {
     from { opacity: 0; transform: translateY(14px); }

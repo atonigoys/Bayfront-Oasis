@@ -1,9 +1,10 @@
 import * as React from "react";
 import { Link } from "react-router";
-import { actions, eventImage, useSiteEventTypes } from "@/components/site/content";
+import { actions, eventImage, useContactInfo, useSiteEventTypes } from "@/components/site/content";
 import {
   accent,
   Photo,
+  ReserveBand,
   Reveal,
   SectionError,
   SectionLoading,
@@ -17,63 +18,84 @@ import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { EventType } from "@/types/domain";
 
-const sectionHeading = "display text-[clamp(2rem,4.4vw,3.6rem)]";
+/** Section headings on this page: the serif set light and a little closer, so large sizes stay fine. */
+const sectionHeading = "display font-light tracking-[-0.015em] text-[clamp(2.1rem,4.6vw,3.9rem)]";
 
-/** Darkens the photograph at the top (behind the navigation) and at the foot (behind the name). */
+/**
+ * Shades the photograph only where words sit on it: behind the navigation, behind the centred
+ * name, and along the foot. The rest of the picture keeps its own light.
+ */
 const heroScrim = [
-  // An even warm tint over the whole photograph, so the lettering never sits on a bright patch.
-  "linear-gradient(rgb(28 14 5 / 0.32), rgb(28 14 5 / 0.32))",
-  // Deeper in the middle, where the centred headline is set.
-  "radial-gradient(ellipse 95% 65% at 50% 55%, rgb(28 14 5 / 0.58) 0%, rgb(28 14 5 / 0.3) 60%, rgb(28 14 5 / 0) 100%)",
-  "linear-gradient(180deg, rgb(28 14 5 / 0.66) 0%, rgb(28 14 5 / 0.24) 22%, rgb(28 14 5 / 0.3) 70%, rgb(28 14 5 / 0.62) 100%)",
+  // A light even tint, so a bright photograph still carries ivory lettering.
+  "linear-gradient(rgb(20 10 4 / 0.2), rgb(20 10 4 / 0.2))",
+  // Deeper in the middle, where the name and the headline are set.
+  "radial-gradient(ellipse 78% 56% at 50% 50%, rgb(20 10 4 / 0.66) 0%, rgb(20 10 4 / 0.38) 52%, rgb(20 10 4 / 0) 100%)",
+  "linear-gradient(180deg, rgb(20 10 4 / 0.7) 0%, rgb(20 10 4 / 0.1) 24%, rgb(20 10 4 / 0.08) 60%, rgb(20 10 4 / 0.82) 100%)",
 ].join(", ");
+
+/** The line along the foot of the opening photograph: where the venue is, and the way back to a reservation. */
+function HeroFoot() {
+  const contact = useContactInfo();
+  const place = contact.address?.replace(/\s*\n\s*/g, ", ") ?? null;
+  return (
+    <div className="container-site animate-reveal" style={{ animationDelay: "320ms" }}>
+      <div className="flex items-center justify-center gap-x-10 border-t border-ivory/20 py-5 text-[14px] text-ivory/80 sm:justify-between">
+        {place ? <p className="hidden min-w-0 truncate sm:block">{place}</p> : <span className="hidden sm:block" aria-hidden />}
+        <Link to={actions.status.to} className="link-quiet shrink-0 pb-0.5 font-medium text-ivory">
+          {actions.status.label}
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function Hero() {
   const { content } = useSiteContent();
   const hero = content.home_hero;
   return (
-    <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col justify-center overflow-hidden bg-espresso text-ivory">
+    <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col overflow-hidden bg-espresso-deep text-ivory">
       <img
         src={hero.image_url || stockImages.hero}
         alt=""
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 -z-20 size-full object-cover"
+        className="absolute inset-0 -z-20 size-full animate-settle object-cover"
       />
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: heroScrim }} aria-hidden />
-      <div className="container-site flex flex-col items-center pb-14 pt-[calc(var(--header-h)+2.5rem)] text-center sm:pb-16">
-        <h1 className="flex w-full max-w-[17rem] animate-reveal items-center sm:max-w-[26rem] lg:max-w-[42rem]">
+      <div className="container-site flex flex-1 flex-col items-center justify-center pb-12 pt-[calc(var(--header-h)+2.5rem)] text-center">
+        <h1 className="flex w-full max-w-[17rem] animate-reveal items-center sm:max-w-[26rem] lg:max-w-[40rem]">
           <img
             src={BRAND.wordmarkLight}
             alt={hero.title.trim() || BRAND.name}
             width={1400}
             height={272}
             fetchPriority="high"
-            className="h-auto min-w-0 flex-1 drop-shadow-[0_2px_10px_rgb(28_14_5/0.35)]"
+            className="h-auto min-w-0 flex-1 drop-shadow-[0_2px_12px_rgb(20_10_4/0.4)]"
           />
         </h1>
         <div
-          className="mt-7 flex animate-reveal flex-col items-center lg:mt-9"
-          style={{ animationDelay: "140ms" }}
+          className="mt-8 flex animate-reveal flex-col items-center lg:mt-10"
+          style={{ animationDelay: "160ms" }}
         >
-          {/* Three short lines on a phone; two wide ones from a laptop up, so the headline fills the width. */}
-          <p className="display max-w-[18ch] text-[clamp(1.9rem,4vw,4.25rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)] lg:max-w-none lg:whitespace-nowrap">
+          {/* The name leads; the line under it is set lighter and smaller, so the two do not compete. */}
+          <p className="display max-w-[20ch] text-[clamp(1.6rem,2.7vw,2.75rem)] font-light tracking-[-0.01em] drop-shadow-[0_2px_14px_rgb(20_10_4/0.4)] sm:max-w-none">
             {accent(hero.tagline, "dark")}
           </p>
-          <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-ivory/90 lg:mt-8 lg:max-w-[64ch] lg:text-[1.375rem]">
+          <p className="mt-5 max-w-[44ch] text-[1.0625rem] leading-relaxed text-ivory/85 lg:mt-6 lg:max-w-[64ch] lg:text-lg">
             {hero.description}
           </p>
           <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row lg:mt-11 lg:gap-4">
             {/* Gold always means "reserve", here and in the navigation. */}
-            <Button asChild variant="gold" size="xl">
+            <Button asChild variant="gold" size="xl" className="sm:min-w-[13rem]">
               <Link to={actions.table.to}>{hero.secondary_label}</Link>
             </Button>
-            <Button asChild variant="outline-light" size="xl">
+            <Button asChild variant="outline-light" size="xl" className="sm:min-w-[13rem]">
               <Link to="/about">{hero.primary_label}</Link>
             </Button>
           </div>
         </div>
       </div>
+      <HeroFoot />
     </section>
   );
 }
@@ -82,16 +104,21 @@ function Introduction() {
   const { content } = useSiteContent();
   const intro = content.home_intro;
   return (
-    <section className="container-site grid items-center gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-32">
-      <Reveal className="lg:col-span-7">
-        <h2 className={cn(sectionHeading, "max-w-[20ch] text-espresso")}>{accent(intro.heading)}</h2>
-        <p className="mt-7 max-w-[54ch] text-lg leading-relaxed text-muted">{intro.body}</p>
-        <p className="mt-8">
+    <section className="container-site grid items-center gap-12 py-24 lg:grid-cols-12 lg:gap-20 lg:py-40">
+      <Reveal className="lg:col-span-6">
+        <h2 className={cn(sectionHeading, "max-w-[18ch] text-espresso")}>{accent(intro.heading)}</h2>
+        <p className="mt-8 max-w-[50ch] text-lg leading-[1.75] text-muted lg:text-[1.1875rem]">{intro.body}</p>
+        <p className="mt-9">
           <TextLink to="/about">Read more about us</TextLink>
         </p>
       </Reveal>
-      <Reveal className="lg:col-span-5" delay={120}>
-        <Photo src={intro.image_url || stockImages.intro} alt="" ratio="aspect-[4/5]" />
+      <Reveal className="lg:col-span-5 lg:col-start-8" delay={120}>
+        <Photo
+          src={intro.image_url || stockImages.intro}
+          alt=""
+          ratio="aspect-[4/5]"
+          className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)]"
+        />
       </Reveal>
     </section>
   );
@@ -126,7 +153,7 @@ function CelebrationsList({ events }: { events: EventType[] }) {
               to={`/events/${event.slug}`}
               onMouseEnter={() => setActive(index)}
               onFocus={() => setActive(index)}
-              className="group flex items-center gap-5 py-5 lg:py-7"
+              className="group flex items-center gap-5 py-5 lg:py-8"
             >
               <Photo
                 src={eventImage(event)}
@@ -134,10 +161,10 @@ function CelebrationsList({ events }: { events: EventType[] }) {
                 ratio="aspect-[4/3]"
                 className="w-24 shrink-0 sm:w-32 lg:hidden"
               />
-              <span className="min-w-0">
+              <span className="min-w-0 transition-transform duration-500 ease-out-quart lg:group-hover:translate-x-2 lg:group-focus-visible:translate-x-2">
                 <span
                   className={cn(
-                    "display block text-[clamp(1.5rem,3.1vw,2.6rem)] transition-colors duration-300",
+                    "display block text-[clamp(1.5rem,3.1vw,2.6rem)] font-light tracking-[-0.01em] transition-colors duration-300",
                     index === active ? "text-espresso lg:text-gold-deep" : "text-espresso",
                     "group-hover:text-gold-deep",
                   )}
@@ -162,7 +189,7 @@ function Celebrations() {
   if (!isPending && !isError && eventTypes.length === 0) return null;
   return (
     <section className="bg-sand">
-      <div className="container-site py-20 lg:py-28">
+      <div className="container-site py-24 lg:py-36">
         <Reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <h2 className={cn(sectionHeading, "max-w-[18ch] text-espresso")}>{accent(content.events_intro.home_heading || content.events_intro.heading)}</h2>
           <TextLink to="/events" className="mb-2">
@@ -193,7 +220,7 @@ function Dining() {
 
   return (
     <section className="bg-espresso text-ivory">
-      <div className="container-site grid items-center gap-14 py-20 lg:grid-cols-12 lg:gap-16 lg:py-32">
+      <div className="container-site grid items-center gap-14 py-24 lg:grid-cols-12 lg:gap-16 lg:py-40">
         <Reveal className="relative lg:col-span-6">
           <Photo src={ownImage || stockImages.dining} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
           {ownImage ? null : (
@@ -213,9 +240,9 @@ function Dining() {
           {featured.length > 0 ? (
             <ul className="mt-8 max-w-md border-t border-ivory/20">
               {featured.map((product) => (
-                <li key={product.id} className="flex items-baseline justify-between gap-6 border-b border-ivory/20 py-3">
-                  <span className="font-serif text-xl">{product.name}</span>
-                  <span className="shrink-0 text-[15px] text-ivory/80">{formatPeso(product.price)}</span>
+                <li key={product.id} className="flex items-baseline justify-between gap-6 border-b border-ivory/20 py-3.5">
+                  <span className="font-serif text-xl font-light">{product.name}</span>
+                  <span className="tnum shrink-0 text-[15px] text-gold-soft">{formatPeso(product.price)}</span>
                 </li>
               ))}
             </ul>
@@ -260,7 +287,7 @@ function Photographs() {
       }));
 
   return (
-    <section className="container-site py-20 lg:py-28">
+    <section className="container-site py-24 lg:py-36">
       <Reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
           <h2 className={cn(sectionHeading, "text-espresso")}>{fromGallery ? accent(content.gallery_intro.heading) : "By the water"}</h2>
@@ -292,11 +319,11 @@ function GuestWords() {
   const [first, ...rest] = quotes;
   return (
     <section className="bg-sand">
-      <div className="container-site py-20 lg:py-28">
+      <div className="container-site py-24 lg:py-36">
         <h2 className="sr-only">From our guests</h2>
         <Reveal>
           <figure>
-            <blockquote className="display max-w-[26ch] text-[clamp(1.75rem,3.6vw,3rem)] text-espresso">
+            <blockquote className="display max-w-[26ch] text-[clamp(1.75rem,3.6vw,3rem)] font-light text-espresso">
               “{first.quote.trim()}”
             </blockquote>
             <figcaption className="mt-6 text-[15px] text-charcoal">
@@ -334,6 +361,7 @@ export default function HomePage() {
       <Dining />
       <Photographs />
       <GuestWords />
+      <ReserveBand />
     </>
   );
 }
