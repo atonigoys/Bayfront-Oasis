@@ -23,17 +23,17 @@ const sectionHeading = "display text-[clamp(2rem,4.4vw,3.6rem)]";
 /** Darkens the photograph at the top (behind the navigation) and at the foot (behind the name). */
 const heroScrim = [
   // An even warm tint over the whole photograph, so the lettering never sits on a bright patch.
-  "linear-gradient(rgb(28 14 5 / 0.22), rgb(28 14 5 / 0.22))",
-  // Deeper on the side the headline is set on.
-  "linear-gradient(90deg, rgb(28 14 5 / 0.5) 0%, rgb(28 14 5 / 0.18) 55%, rgb(28 14 5 / 0) 100%)",
-  "linear-gradient(180deg, rgb(28 14 5 / 0.66) 0%, rgb(28 14 5 / 0.2) 22%, rgb(28 14 5 / 0.34) 44%, rgb(28 14 5 / 0.8) 76%, rgb(28 14 5 / 0.94) 100%)",
+  "linear-gradient(rgb(28 14 5 / 0.32), rgb(28 14 5 / 0.32))",
+  // Deeper in the middle, where the centred headline is set.
+  "radial-gradient(ellipse 95% 65% at 50% 55%, rgb(28 14 5 / 0.58) 0%, rgb(28 14 5 / 0.3) 60%, rgb(28 14 5 / 0) 100%)",
+  "linear-gradient(180deg, rgb(28 14 5 / 0.66) 0%, rgb(28 14 5 / 0.24) 22%, rgb(28 14 5 / 0.3) 70%, rgb(28 14 5 / 0.62) 100%)",
 ].join(", ");
 
 function Hero() {
   const { content } = useSiteContent();
   const hero = content.home_hero;
   return (
-    <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col justify-end overflow-hidden bg-espresso text-ivory">
+    <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col justify-center overflow-hidden bg-espresso text-ivory">
       <img
         src={hero.image_url || stockImages.hero}
         alt=""
@@ -42,9 +42,8 @@ function Hero() {
         className="absolute inset-0 -z-20 size-full object-cover"
       />
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: heroScrim }} aria-hidden />
-      <div className="container-site pb-10 pt-[calc(var(--header-h)+5rem)] sm:pb-14 lg:pb-16">
-        <h1 className="flex max-w-[20rem] animate-reveal items-center gap-[3%] sm:max-w-[26rem] lg:max-w-[32rem]">
-          <img src={BRAND.emblem} alt="" width={160} height={160} className="aspect-square w-[16%] shrink-0" />
+      <div className="container-site flex flex-col items-center pb-14 pt-[calc(var(--header-h)+2.5rem)] text-center sm:pb-16">
+        <h1 className="flex w-full max-w-[15rem] animate-reveal items-center sm:max-w-[18.5rem] lg:max-w-[25rem]">
           <img
             src={BRAND.wordmarkLight}
             alt={hero.title.trim() || BRAND.name}
@@ -55,22 +54,23 @@ function Hero() {
           />
         </h1>
         <div
-          className="mt-6 grid animate-reveal gap-8 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-14"
+          className="mt-7 flex animate-reveal flex-col items-center lg:mt-9"
           style={{ animationDelay: "140ms" }}
         >
-          <div>
-            <p className="display max-w-[19ch] text-[clamp(2.4rem,5.4vw,4.75rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)]">
-              {accent(hero.tagline, "dark")}
-            </p>
-            <p className="mt-5 max-w-[44ch] text-lg leading-relaxed text-ivory/90 lg:text-xl">{hero.description}</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:pb-1">
+          {/* Three short lines on a phone; two wide ones from a laptop up, so the headline fills the width. */}
+          <p className="display max-w-[15ch] text-[clamp(2.4rem,5.6vw,6rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)] lg:max-w-[26ch]">
+            {accent(hero.tagline, "dark")}
+          </p>
+          <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-ivory/90 lg:mt-8 lg:max-w-[64ch] lg:text-[1.375rem]">
+            {hero.description}
+          </p>
+          <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row lg:mt-11 lg:gap-4">
             {/* Gold always means "reserve", here and in the navigation. */}
-            <Button asChild variant="outline-light" size="xl">
-              <Link to="/about">{hero.primary_label}</Link>
-            </Button>
             <Button asChild variant="gold" size="xl">
               <Link to={actions.table.to}>{hero.secondary_label}</Link>
+            </Button>
+            <Button asChild variant="outline-light" size="xl">
+              <Link to="/about">{hero.primary_label}</Link>
             </Button>
           </div>
         </div>
@@ -354,29 +354,36 @@ function HowReservingWorks() {
         className="absolute inset-0 -z-10 size-full object-cover"
       />
       <div className="absolute inset-0 -z-10 bg-espresso-deep/80" aria-hidden />
-      <div className="container-site grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16 lg:py-32">
-        <Reveal className="lg:col-span-5">
-          <h2 className={cn(sectionHeading, "text-ivory")}>How reserving works</h2>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Button asChild variant="gold" size="xl">
-              <Link to={actions.table.to}>{actions.table.label}</Link>
-            </Button>
-          </div>
+      <div className="container-site py-20 sm:py-24 lg:py-28">
+        <Reveal>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.18em] text-gold">Reserve in three steps</p>
+          <h2 className={cn(sectionHeading, "mt-3 text-ivory")}>How reserving works</h2>
         </Reveal>
-        <Reveal className="lg:col-span-6 lg:col-start-7" delay={120}>
-          <ol className="space-y-9">
+        <Reveal delay={120}>
+          <ol className="mt-10 grid gap-4 md:grid-cols-3 lg:gap-5">
             {reservingSteps.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3">
-                <span className="font-serif text-[2rem] leading-none text-gold" aria-hidden>
+              <li key={step.title} className="flex gap-4 rounded-sm bg-ivory p-6 text-charcoal lg:p-7">
+                <span
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-gold text-base font-semibold text-espresso"
+                  aria-hidden
+                >
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="font-serif text-2xl leading-tight text-ivory">{step.title}</h3>
-                  <p className="mt-2 max-w-[46ch] text-base leading-relaxed text-ivory/85">{step.body}</p>
+                  <h3 className="font-serif text-2xl leading-tight text-espresso">{step.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-charcoal/85">{step.body}</p>
                 </div>
               </li>
             ))}
           </ol>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <Button asChild variant="gold" size="xl">
+              <Link to={actions.table.to}>{actions.table.label}</Link>
+            </Button>
+            <Button asChild variant="outline-light" size="xl">
+              <Link to={actions.status.to}>{actions.status.label}</Link>
+            </Button>
+          </div>
         </Reveal>
       </div>
     </section>
