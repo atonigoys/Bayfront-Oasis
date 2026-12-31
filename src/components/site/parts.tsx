@@ -164,7 +164,9 @@ const pageHeroScrim = [
  * uses this must be listed there.
  */
 /** How long each photograph of a hero slideshow stays, in milliseconds. */
-const HERO_SLIDE_MS = 5000;
+const HERO_SLIDE_MS = 3000;
+/** Where each slideshow had got to, so it carries on from there when the visitor comes back to the page. */
+const heroSlidePosition = new Map<string, number>();
 
 export function PageHero({
   heading,
@@ -182,7 +184,10 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   const photos = [...new Set([image, ...(slides ?? [])].filter((src): src is string => Boolean(src)))];
-  const [step, setStep] = React.useState(0);
+  const [step, setStep] = React.useState(() => heroSlidePosition.get(heading) ?? 0);
+  React.useEffect(() => {
+    heroSlidePosition.set(heading, step);
+  }, [heading, step]);
   const current = photos.length ? step % photos.length : 0;
   // Each photograph is fetched only shortly before its turn.
   const reached = Math.min(step + 1, photos.length - 1);
