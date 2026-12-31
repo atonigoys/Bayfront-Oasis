@@ -1,11 +1,88 @@
+import { Clock, type LucideIcon, Mail, Phone, Share2 } from "lucide-react";
+import * as React from "react";
 import { Link } from "react-router";
-import { actions, useContactInfo } from "@/components/site/content";
-import { accent, ContactDetails, ContentNotice, Photo, Reveal, SectionError, TextLink } from "@/components/site/parts";
+import { actions, type ContactInfo, useContactInfo } from "@/components/site/content";
+import { ContentNotice, Reveal, SectionError, TextLink } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { BRAND, stockImages } from "@/lib/constants";
+import { BRAND } from "@/lib/constants";
 import { mapLinks } from "@/lib/maps";
+
+/** The venue's Facebook page, where guests message the team. The link saved in Settings is used when there is one. */
+const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61591684541021";
+
+const quietLink = "link-quiet pb-0.5 text-charcoal";
+
+/** One contact detail: an icon, what the detail is, and the detail itself. */
+function Detail({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-wash text-gold-deep" aria-hidden>
+        <Icon className="size-[18px]" strokeWidth={1.75} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <dt className="text-[13px] text-muted">{label}</dt>
+        <dd className="mt-0.5 text-base leading-relaxed text-charcoal">{children}</dd>
+      </div>
+    </div>
+  );
+}
+
+/** Ways to reach the venue, other than its address. A detail not entered in Settings is left out. */
+function ContactDetailsGrid({ contact }: { contact: ContactInfo }) {
+  return (
+    <dl className="flex flex-col gap-x-14 gap-y-7 text-left sm:flex-row sm:flex-wrap sm:justify-center">
+      {contact.phone ? (
+
+        <Detail icon={Phone} label="Phone">
+          {contact.phoneHref ? (
+            <a href={contact.phoneHref} className={quietLink}>
+              {contact.phone}
+            </a>
+          ) : (
+            contact.phone
+          )}
+        </Detail>
+      ) : null}
+      {contact.email ? (
+        <Detail icon={Mail} label="Email">
+          <a href={`mailto:${contact.email}`} className={`${quietLink} break-all`}>
+            {contact.email}
+          </a>
+        </Detail>
+      ) : null}
+      {contact.hours.length > 0 ? (
+        <Detail icon={Clock} label="Business hours">
+          <ul className="space-y-1">
+            {contact.hours.map((row, index) => (
+              <li key={`${row.label}-${index}`} className="flex flex-wrap justify-between gap-x-6">
+                <span>{row.label}</span>
+                <span className="text-muted">{row.hours}</span>
+              </li>
+            ))}
+          </ul>
+        </Detail>
+      ) : null}
+      {contact.facebookUrl || contact.instagramUrl ? (
+        <Detail icon={Share2} label="Social media">
+          <span className="flex flex-wrap gap-x-6 gap-y-1">
+            {contact.facebookUrl ? (
+              <a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer" className={quietLink}>
+                Facebook
+              </a>
+            ) : null}
+            {contact.instagramUrl ? (
+              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className={quietLink}>
+                Instagram
+              </a>
+            ) : null}
+          </span>
+        </Detail>
+      ) : null}
+    </dl>
+  );
+}
 
 export default function ContactPage() {
   const { content } = useSiteContent();
@@ -15,79 +92,59 @@ export default function ContactPage() {
   const { settings } = settingsQuery;
   const map = mapLinks(contact.mapUrl, BRAND.name);
   const directionsUrl = map?.directionsUrl ?? contact.mapUrl;
+  const hasOtherDetails = Boolean(
+    contact.phone || contact.email || contact.hours.length || contact.facebookUrl || contact.instagramUrl,
+  );
 
   return (
     <>
       <ContentNotice />
 
-      <div className="container-site grid gap-12 pb-20 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-16 lg:pb-28 lg:pt-24">
-        {/* Left: the welcome and the quickest ways to act. */}
-        <header className="lg:col-span-5">
-          <div className="lg:sticky lg:top-[calc(var(--header-h)+3rem)]">
-            <h1 className="display max-w-[12ch] text-[clamp(2.6rem,5.6vw,4.75rem)] text-espresso">
-              {accent(content.contact_intro.heading)}
-            </h1>
-            <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-muted">
-              {contact.hasAny
-                ? content.contact_intro.body
-                : "Our address, contact numbers and opening hours will be listed on this page. Until then, the quickest way to reach us is a reservation request."}
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3">
-              {directionsUrl ? (
-                <Button asChild size="lg">
-                  <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
-                    Get Directions
-                  </a>
-                </Button>
-              ) : null}
-              {contact.phoneHref ? (
-                <Button asChild variant="outline" size="lg">
-                  <a href={contact.phoneHref}>Call {contact.phone}</a>
-                </Button>
-              ) : null}
-            </div>
-          </div>
-        </header>
+      <div className="container-site flex flex-col items-center pb-20 pt-12 text-center sm:pt-16 lg:pb-28 lg:pt-20">
+        <h1 className="display text-[clamp(2.2rem,4.6vw,3.75rem)] text-espresso">Find Your Way to Bayfront Oasis</h1>
+        {contact.address ? (
+          <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted">We are at {contact.address}.</p>
+        ) : null}
 
-        {/* Right: the details themselves, and the map. */}
-        <section className="lg:col-span-6 lg:col-start-7" aria-labelledby="contact-details-heading">
-          <div className="border border-line bg-white px-6 py-7 shadow-card sm:px-9 sm:py-9">
-            <h2 id="contact-details-heading" className="display text-[clamp(1.7rem,3vw,2.4rem)] text-espresso">
-              Where to find us
-            </h2>
-            {settingsQuery.isError ? (
-              <SectionError
-                className="mt-6"
-                error={settingsQuery.error}
-                onRetry={() => void settingsQuery.refetch()}
-                title="Our contact details could not be loaded"
-              />
-            ) : contact.hasAny ? (
-              <ContactDetails info={contact} showMapLink={!directionsUrl} className="mt-7 [&_dd]:text-lg" />
-            ) : settingsQuery.isPending ? (
-              <p className="mt-6 text-[15px] text-muted">Loading contact details…</p>
-            ) : (
-              <p className="mt-6 max-w-[40ch] text-base leading-relaxed text-muted">
-                Contact details have not been published yet.
-              </p>
-            )}
-          </div>
+        {map ? (
+          <iframe
+            src={map.embedUrl}
+            title={`Map showing ${BRAND.name}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            className="mt-10 block h-[22rem] w-full max-w-5xl rounded-2xl border border-line bg-beige shadow-card sm:h-[28rem] lg:h-[32rem]"
+          />
+        ) : null}
+        <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+          {directionsUrl ? (
+            <Button asChild variant="gold" size="lg">
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                Get Directions on Google Maps
+              </a>
+            </Button>
+          ) : null}
+          <Button asChild variant="outline" size="lg">
+            <a href={contact.facebookUrl ?? FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer">
+              Contact Us
+            </a>
+          </Button>
+        </div>
 
-          {map ? (
-            <iframe
-              src={map.embedUrl}
-              title={`Map showing ${BRAND.name}`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-              className="mt-6 block h-[22rem] w-full border border-line bg-beige shadow-card sm:h-[26rem]"
-            />
-          ) : (
-            <Reveal className="mt-6">
-              <Photo src={stockImages.shore} alt="" ratio="aspect-[3/2]" priority />
-            </Reveal>
-          )}
-        </section>
+        {settingsQuery.isError ? (
+          <SectionError
+            className="mt-12"
+            error={settingsQuery.error}
+            onRetry={() => void settingsQuery.refetch()}
+            title="Our contact details could not be loaded"
+          />
+        ) : hasOtherDetails ? (
+          <section className="mt-14 w-full max-w-5xl border-t border-line pt-10" aria-label="Contact details">
+            <ContactDetailsGrid contact={contact} />
+          </section>
+        ) : !contact.hasAny && !settingsQuery.isPending ? (
+          <p className="mt-10 text-base leading-relaxed text-muted">Contact details have not been published yet.</p>
+        ) : null}
       </div>
 
       <section className="bg-sand" aria-labelledby="contact-reserve-heading">

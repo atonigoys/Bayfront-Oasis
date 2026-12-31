@@ -117,6 +117,9 @@ export const galleryCategoryLabels: Record<GalleryCategory, string> = {
 };
 export const galleryCategories = Object.keys(galleryCategoryLabels) as GalleryCategory[];
 
+/** The most photographs the gallery holds. The database enforces the same number. */
+export const GALLERY_LIMIT = 100;
+
 export const priceBasisLabels: Record<PriceBasis, string> = {
   per_event: "per event",
   per_guest: "per guest",

@@ -9,7 +9,7 @@ import { Field, FormError } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Switch, SwitchRow, Tooltip } from "@/components/ui/menus";
 import { useGallery } from "@/features/content/api";
-import { galleryCategories, galleryCategoryLabels } from "@/lib/constants";
+import { GALLERY_LIMIT, galleryCategories, galleryCategoryLabels } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
 import { ACCEPTED_IMAGE_TYPES } from "@/lib/images";
 import { cn, plural } from "@/lib/utils";
@@ -33,15 +33,25 @@ function UploadPanel({ images }: { images: GalleryImage[] }) {
   const [publish, setPublish] = React.useState(true);
   const [progress, setProgress] = React.useState<{ done: number; total: number } | null>(null);
   const [problems, setProblems] = React.useState<string[]>([]);
+  const room = Math.max(0, GALLERY_LIMIT - images.length);
 
   async function handleFiles(list: FileList | null) {
-    const files = Array.from(list ?? []);
-    if (files.length === 0 || progress) return;
+    const chosen = Array.from(list ?? []);
+    if (chosen.length === 0 || progress) return;
+    // Only as many as there is room for: the gallery holds GALLERY_LIMIT photographs.
+    const files = chosen.slice(0, room);
+    const failed: string[] = chosen
+      .slice(room)
+      .map((file) => `${file.name}: not added, the gallery already holds ${GALLERY_LIMIT} photographs.`);
     setProblems([]);
+    if (files.length === 0) {
+      setProblems(failed);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     setProgress({ done: 0, total: files.length });
 
     const uploaded: GalleryImageInput[] = [];
-    const failed: string[] = [];
     for (const [index, file] of files.entries()) {
       try {
         const result = await uploadGalleryFile(file);
@@ -109,7 +119,7 @@ function UploadPanel({ images }: { images: GalleryImage[] }) {
             aria-label="Choose photographs to upload"
             onChange={(e) => void handleFiles(e.target.files)}
           />
-          <Button onClick={() => inputRef.current?.click()} loading={Boolean(progress)}>
+          <Button onClick={() => inputRef.current?.click()} loading={Boolean(progress)} disabled={room === 0}>
             {progress ? null : <Upload aria-hidden />}
             {progress ? `Uploading ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…` : "Upload photographs"}
           </Button>
@@ -118,6 +128,11 @@ function UploadPanel({ images }: { images: GalleryImage[] }) {
             photographs you have the right to publish.
           </p>
         </div>
+        <p className={cn("text-[13px]", room === 0 ? "font-medium text-warning" : "text-muted")}>
+          {room === 0
+            ? `The gallery is full: it holds ${GALLERY_LIMIT} photographs. Delete some to add new ones.`
+            : `${images.length} of ${GALLERY_LIMIT} photographs used. You can add ${plural(room, "more photograph")}.`}
+        </p>
         {problems.length > 0 ? (
           <div role="alert" className="rounded-sm border border-danger/25 bg-danger-wash px-3 py-2 text-[13px] text-danger">
             <p className="font-medium">Some files were not added:</p>
