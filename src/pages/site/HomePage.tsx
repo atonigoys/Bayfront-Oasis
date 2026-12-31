@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "react-router";
-import { actions, eventImage, useContactInfo, useSiteEventTypes } from "@/components/site/content";
+import { actions, eventImage, useSiteEventTypes } from "@/components/site/content";
 import {
   accent,
   Photo,
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { useGallery, useMenu, useSiteContent, useTestimonials } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { BRAND, stockImages } from "@/lib/constants";
-import { mapLinks } from "@/lib/maps";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { EventType } from "@/types/domain";
@@ -324,40 +323,6 @@ function GuestWords() {
   );
 }
 
-/** A short pointer to the Contact page, which holds the address, numbers and directions. */
-function Visit() {
-  const contact = useContactInfo();
-  const map = mapLinks(contact.mapUrl, BRAND.name);
-  return (
-    <section className="bg-sand">
-      <div className="container-site py-20 lg:py-28">
-        <Reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <div>
-            <h2 className={cn(sectionHeading, "text-espresso")}>Find us by the bay</h2>
-            <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">
-              Directions and the ways to reach our team are on the Contact page.
-            </p>
-          </div>
-          <TextLink to="/contact" className="mb-2">
-            Contact and directions
-          </TextLink>
-        </Reveal>
-        {map ? (
-          <Reveal className="mt-10">
-            <iframe
-              src={map.embedUrl}
-              title={`Map showing ${BRAND.name}`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="block h-[20rem] w-full border border-line-strong bg-beige sm:h-[24rem]"
-            />
-          </Reveal>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
 export default function HomePage() {
   const { content } = useSiteContent();
   usePageMeta({ description: content.home_hero.description });
@@ -369,7 +334,6 @@ export default function HomePage() {
       <Dining />
       <Photographs />
       <GuestWords />
-      <Visit />
     </>
   );
 }

@@ -12,12 +12,11 @@ import { Wordmark } from "./parts";
 
 export const siteNavigation = [
   { to: "/", label: "Home", end: true },
-  { to: "/about", label: "About", end: false },
   { to: "/events", label: "Events", end: false },
   { to: "/dining", label: "Dining", end: false },
   { to: "/gallery", label: "Gallery", end: false },
   { to: "/contact", label: "Contact", end: false },
-  { to: "/policies", label: "Policies", end: false },
+  { to: "/about", label: "About", end: false },
 ] as const;
 
 /** True when the link is for the page being shown, or for a page under it. */
