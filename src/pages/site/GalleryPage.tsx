@@ -37,6 +37,70 @@ function frameFor(image: GalleryImage, index: number): FrameShape {
   return shape;
 }
 
+/** Columns and rows each frame spans. */
+const frameSpan: Record<FrameShape, [number, number]> = { feature: [2, 2], tall: [1, 2], wide: [2, 1], single: [1, 1] };
+
+/**
+ * Lays the frames out the way the grid does (each one in the first gap it fits) and counts
+ * the cells left empty above the last row used.
+ */
+function gapsIn(shapes: FrameShape[], columns: number): number {
+  const rows: boolean[][] = [];
+  let used = 0;
+  for (const shape of shapes) {
+    const [wide, tall] = [Math.min(frameSpan[shape][0], columns), frameSpan[shape][1]];
+    used += wide * tall;
+    for (let row = 0, placed = false; !placed; row += 1) {
+      for (let column = 0; column + wide <= columns && !placed; column += 1) {
+        let free = true;
+        for (let r = row; r < row + tall && free; r += 1) {
+          for (let c = column; c < column + wide && free; c += 1) free = !rows[r]?.[c];
+        }
+        if (!free) continue;
+        for (let r = row; r < row + tall; r += 1) {
+          rows[r] ??= [];
+          for (let c = column; c < column + wide; c += 1) rows[r][c] = true;
+        }
+        placed = true;
+      }
+    }
+  }
+  return rows.length * columns - used;
+}
+
+/** Empty cells on a laptop (four columns) and on a phone (two). */
+function gaps(shapes: FrameShape[]): number {
+  return gapsIn(shapes, 4) + gapsIn(shapes, 2);
+}
+
+const frameShapes: FrameShape[] = ["feature", "tall", "wide", "single"];
+
+/**
+ * The frames for a set of photographs, adjusted so the grid ends on a full row and is not left
+ * with a hole: one frame at a time is changed to whichever shape leaves the fewest empty cells,
+ * working back from the end. Upright photographs are never put in a wide frame, or the reverse.
+ */
+function framesFor(images: GalleryImage[]): FrameShape[] {
+  const shapes = images.map(frameFor);
+  for (let pass = 0; pass < 6 && gaps(shapes) > 0; pass += 1) {
+    let best: { index: number; shape: FrameShape; left: number } | null = null;
+    for (let index = shapes.length - 1; index >= 0; index -= 1) {
+      const image = images[index];
+      const upright = Boolean(image.width && image.height && image.height > image.width * 1.15);
+      const landscape = Boolean(image.width && image.height && image.width > image.height * 1.15);
+      for (const shape of frameShapes) {
+        if (shape === shapes[index] || (shape === "wide" && upright) || (shape === "tall" && landscape)) continue;
+        const trial = [...shapes];
+        trial[index] = shape;
+        const left = gaps(trial);
+        if (!best || left < best.left) best = { index, shape, left };
+      }
+    }
+    if (!best || best.left >= gaps(shapes)) break;
+    shapes[best.index] = best.shape;
+  }
+  return shapes;
+}
 /** Full-screen viewer. Arrow keys or a swipe move between photographs; Escape closes. */
 function Lightbox({
   images,
@@ -77,11 +141,11 @@ function Lightbox({
           }}
         >
           <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <DialogPrimitive.Title className="text-sm text-ivory/75">
+            <DialogPrimitive.Title className="tnum text-sm text-ivory/75">
               {index !== null ? `Photograph ${index + 1} of ${count}` : "Photograph"}
             </DialogPrimitive.Title>
             <DialogPrimitive.Close
-              className="grid size-10 place-items-center rounded-sm text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-ivory"
+              className="grid size-11 place-items-center rounded-sm text-ivory/80 transition-colors hover:bg-ivory/10 hover:text-ivory"
               aria-label="Close the viewer"
             >
               <X className="size-5" aria-hidden />
@@ -134,7 +198,7 @@ function Lightbox({
           <div className="shrink-0 px-4 py-4 text-center sm:px-6" aria-live="polite">
             {current ? (
               <>
-                {current.caption?.trim() ? <p className="text-base text-ivory">{current.caption.trim()}</p> : null}
+                {current.caption?.trim() ? <p className="font-serif text-xl font-light text-ivory">{current.caption.trim()}</p> : null}
                 <p className="mt-0.5 text-[13px] text-ivory/65">
                   {galleryCategoryLabels[current.category] ?? ""}
                   {current.is_sample ? " · Sample image" : ""}
@@ -159,6 +223,7 @@ export default function GalleryPage() {
   const available = galleryCategories.filter((category) => images.some((image) => image.category === category));
   const activeFilter: Filter = filter !== "all" && !available.includes(filter) ? "all" : filter;
   const shown = activeFilter === "all" ? images : images.filter((image) => image.category === activeFilter);
+  const frames = framesFor(shown);
 
   const filters: { value: Filter; label: string; count: number }[] = [
     { value: "all", label: "All", count: images.length },
@@ -185,7 +250,7 @@ export default function GalleryPage() {
       />
       <ContentNotice />
 
-      <section className="container-site py-14 lg:py-20" aria-label="Photographs">
+      <section className="container-site py-16 lg:py-28" aria-label="Photographs">
         {gallery.isPending ? (
           <SectionLoading label="Loading the gallery" />
         ) : gallery.isError ? (
@@ -197,7 +262,7 @@ export default function GalleryPage() {
         ) : (
           <>
             {available.length > 1 ? (
-              <div role="group" aria-label="Filter photographs" className="-mx-1 flex flex-wrap gap-1">
+              <div role="group" aria-label="Filter photographs" className="flex flex-wrap gap-x-8 gap-y-1 border-b border-line-strong">
                 {filters.map((option) => {
                   const pressed = option.value === activeFilter;
                   return (
@@ -210,12 +275,12 @@ export default function GalleryPage() {
                         setViewing(null);
                       }}
                       className={cn(
-                        "rounded-sm px-3 py-2 text-[15px] transition-colors",
-                        pressed ? "bg-espresso text-ivory" : "text-charcoal hover:bg-sand",
+                        "-mb-px flex min-h-12 items-baseline border-b-2 pt-3 font-serif text-xl font-light transition-colors duration-300",
+                        pressed ? "border-gold text-espresso" : "border-transparent text-muted hover:text-espresso",
                       )}
                     >
                       {option.label}
-                      <span className={cn("ml-2 text-[13px]", pressed ? "text-ivory/70" : "text-faint")}>{option.count}</span>
+                      <span className="tnum ml-2 font-sans text-[13px] font-normal text-muted">{option.count}</span>
                     </button>
                   );
                 })}
@@ -224,12 +289,12 @@ export default function GalleryPage() {
 
             <ul
               className={cn(
-                "grid grid-flow-dense auto-rows-[10.5rem] grid-cols-2 gap-2.5 sm:auto-rows-[14rem] sm:gap-3 lg:auto-rows-[15.5rem] lg:grid-cols-4 lg:gap-4",
-                available.length > 1 && "mt-8",
+                "grid grid-flow-dense auto-rows-[10.5rem] grid-cols-2 gap-2.5 sm:auto-rows-[14rem] sm:gap-4 lg:auto-rows-[17rem] lg:grid-cols-4 lg:gap-5",
+                available.length > 1 && "mt-10 lg:mt-12",
               )}
             >
               {shown.map((image, index) => (
-                <li key={image.id} className={frameClass[frameFor(image, index)]}>
+                <li key={image.id} className={frameClass[frames[index]]}>
                   <button
                     type="button"
                     onClick={() => setViewing(index)}
@@ -241,14 +306,14 @@ export default function GalleryPage() {
                       alt=""
                       loading={index < 4 ? "eager" : "lazy"}
                       decoding="async"
-                      className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+                      className="size-full object-cover transition-transform duration-[1200ms] ease-out-quart group-hover:scale-[1.05] group-focus-visible:scale-[1.05]"
                     />
                     <span
                       aria-hidden
                       className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 flex-col bg-gradient-to-t from-espresso-deep/85 via-espresso-deep/40 to-transparent px-4 pb-3.5 pt-12 text-ivory opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
                     >
                       {image.caption?.trim() ? (
-                        <span className="font-serif text-lg leading-snug">{image.caption.trim()}</span>
+                        <span className="font-serif text-xl font-light leading-snug">{image.caption.trim()}</span>
                       ) : null}
                       <span className="text-[13px] text-ivory/80">{galleryCategoryLabels[image.category] ?? ""}</span>
                     </span>

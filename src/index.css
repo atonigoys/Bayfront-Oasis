@@ -20,11 +20,12 @@
   /* Derived */
   --color-espresso-deep: #1c0e05;
   --color-walnut-soft: #5a4030;
-  --color-gold-deep: #8a6516; /* gold that passes as text on ivory and white */
+  --color-gold-deep: #80602a; /* gold that passes as text on ivory, white and sand */
+  --color-gold-bright: #dbb55e; /* the lit top edge of a gold button */
   --color-gold-soft: #ead8ab;
   --color-gold-wash: #f6eedb;
   --color-muted: #6e6257; /* secondary text on light surfaces */
-  --color-faint: #93877a; /* tertiary text, placeholders */
+  --color-faint: #786c62; /* tertiary text, placeholders; dark enough to read on ivory */
   --color-line: #e4dacb; /* hairline borders on light surfaces */
   --color-line-strong: #d1c4b0;
   --color-sand: #f1ebe1; /* quiet fill between ivory and beige */

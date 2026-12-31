@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { BRAND, isStockImage } from "@/lib/constants";
 import { todayInManila } from "@/lib/dates";
-import { policies, type PolicyId, useContactInfo } from "./content";
+import { policies, type PolicyId, useContactInfo, useSiteEventTypes } from "./content";
 import { FullLogo } from "./parts";
 
 const hoverGold = "transition-[background-size,color] duration-300 hover:text-gold-soft";
@@ -38,12 +38,24 @@ function ContactRow({ icon, children }: { icon: React.ReactNode; children: React
 
 /** The foot of every public page: the brand, how to find and reach the venue, and the policies. */
 export function SiteFooter() {
-  const { settings } = useBusinessSettings();
-  const { content } = useSiteContent();
+  const { settings, isPending: settingsPending } = useBusinessSettings();
+  const { content, isPending: contentPending } = useSiteContent();
   const contact = useContactInfo();
   const year = todayInManila().slice(0, 4);
   const legalName = settings.legal_name?.trim() || BRAND.legalName;
-  const usingPlaceholderPhotos = isStockImage(content.home_hero.image_url);
+  const { eventTypes } = useSiteEventTypes();
+  // The note stays for as long as any bundled photograph is still standing in somewhere on the site.
+  const usingPlaceholderPhotos =
+    !contentPending &&
+    ([
+      content.home_hero.image_url,
+      content.home_intro.image_url,
+      content.dining_intro.image_url,
+      content.events_intro.image_url,
+      content.about.image_url,
+      content.about.secondary_image_url,
+    ].some(isStockImage) ||
+      eventTypes.some((event) => isStockImage(event.image_url)));
   const hasContact = Boolean(contact.address || contact.phone || contact.facebookUrl);
 
   return (
@@ -99,7 +111,7 @@ export function SiteFooter() {
               ) : null}
             </ul>
           </address>
-        ) : (
+        ) : settingsPending ? null : (
           <p className="max-w-[34ch] text-[15px] leading-relaxed text-ivory/75">
             Contact details will be listed here. Until then, send a{" "}
             <Link to="/reserve" className="text-ivory underline underline-offset-4 hover:no-underline">

@@ -1,8 +1,10 @@
 import { Link } from "react-router";
 import { actions } from "@/components/site/content";
 import {
+  accent,
   ContentNotice,
   PageHero,
+  paragraphs,
   Photo,
   QuietNote,
   ReserveBand,
@@ -19,6 +21,9 @@ import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/domain";
 
+/** Section headings on this page, set like those on the home page. */
+const sectionHeading = "display font-light tracking-[-0.015em] text-[clamp(2.1rem,4.6vw,3.9rem)]";
+
 function categoryAnchor(category: MenuCategory): string {
   return `menu-${category.id}`;
 }
@@ -26,7 +31,7 @@ function categoryAnchor(category: MenuCategory): string {
 function MenuItem({ product }: { product: Product }) {
   const price = Number(product.price);
   return (
-    <li className="flex gap-5 border-b border-line py-6">
+    <li className="flex gap-5 border-b border-line-strong py-7">
       {product.image_url ? (
         <Photo
           src={product.image_url}
@@ -37,11 +42,11 @@ function MenuItem({ product }: { product: Product }) {
       ) : null}
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-5">
-          <h4 className={cn("font-serif text-[1.35rem] leading-snug", product.is_available ? "text-espresso" : "text-muted")}>
+          <h4 className={cn("font-serif text-[1.45rem] font-light leading-snug", product.is_available ? "text-espresso" : "text-muted")}>
             {product.name}
             {product.is_sample ? <SampleBadge className="ml-2.5 align-middle font-sans" /> : null}
           </h4>
-          <p className={cn("shrink-0 text-base", product.is_available ? "text-charcoal" : "text-muted")}>
+          <p className={cn("tnum shrink-0 font-serif text-xl", product.is_available ? "text-gold-deep" : "text-muted")}>
             {formatPeso(price, { whole: Number.isInteger(price) })}
           </p>
         </div>
@@ -57,10 +62,12 @@ function MenuItem({ product }: { product: Product }) {
 }
 
 export default function DiningPage() {
-  const { content } = useSiteContent();
+  const { content, photo } = useSiteContent();
   usePageMeta({ title: "Restaurant and bar", description: content.dining_intro.body });
   const menu = useMenu({ publicOnly: true });
   const categories = (menu.data ?? []).filter((category) => category.products.length > 0);
+  // The words about the restaurant that are written for the About page; shown here too, ahead of the menu.
+  const atTheTable = paragraphs(content.about.dining);
 
   function jumpTo(category: MenuCategory) {
     document.getElementById(categoryAnchor(category))?.scrollIntoView({ block: "start" });
@@ -71,7 +78,7 @@ export default function DiningPage() {
       <PageHero
         heading={content.dining_intro.heading}
         body={content.dining_intro.body}
-        image={content.dining_intro.image_url || stockImages.diningSpread}
+        image={photo(content.dining_intro.image_url, stockImages.diningSpread)}
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild variant="gold" size="lg">
@@ -86,20 +93,53 @@ export default function DiningPage() {
       </PageHero>
       <ContentNotice />
 
-      <section
-        id="menu"
-        className="container-site scroll-mt-[var(--header-h)] py-16 lg:py-24"
-        aria-labelledby="menu-heading"
-      >
-        <h2 id="menu-heading" className="sr-only">
-          Menu
+      {atTheTable.length > 0 ? (
+        <section className="container-site grid items-center gap-14 py-24 lg:grid-cols-12 lg:gap-16 lg:py-40">
+          <Reveal className="lg:col-span-5">
+            <h2 className={cn(sectionHeading, "text-espresso")}>{accent(content.about.dining_heading)}</h2>
+            <div className="mt-8 space-y-5">
+              {atTheTable.map((paragraph, index) => (
+                <p key={index} className="max-w-[48ch] text-lg leading-[1.75] text-muted lg:text-[1.1875rem]">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal className="relative pb-10 sm:pb-0 lg:col-span-6 lg:col-start-7" delay={120}>
+            <Photo
+              src="/images/venue/waterfront-tables-by-the-bay.webp"
+              alt="Tables set out by the water at Bayfront Oasis"
+              ratio="aspect-[4/3]"
+              className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)] sm:ml-[14%]"
+            />
+            <Photo
+              src="/images/venue/venue-bamboo-bar-night.webp"
+              alt="The bamboo bar lit up in the evening"
+              ratio="aspect-[4/5]"
+              className="absolute bottom-0 left-0 w-[40%] border-[8px] border-ivory sm:-bottom-12 sm:w-[34%] sm:border-[10px]"
+            />
+          </Reveal>
+        </section>
+      ) : null}
+
+      <section id="menu" className="scroll-mt-[var(--header-h)] bg-sand" aria-labelledby="menu-heading">
+        <div className="container-site py-24 lg:py-36">
+        <h2 id="menu-heading" className={cn(sectionHeading, "mb-12 text-espresso lg:mb-16", categories.length === 0 && "sr-only")}>
+          Our Menu
         </h2>
         {menu.isPending ? (
           <SectionLoading label="Loading the menu" />
         ) : menu.isError ? (
           <SectionError error={menu.error} onRetry={() => void menu.refetch()} title="The menu could not be loaded" />
         ) : categories.length === 0 ? (
-          <QuietNote title="Our menu is being prepared">
+          <QuietNote
+            title="Our menu is being prepared"
+            action={
+              <Button asChild variant="gold" size="lg">
+                <Link to={actions.table.to}>{actions.table.label}</Link>
+              </Button>
+            }
+          >
             Dishes and drinks will be listed here with their prices. You can still reserve a table now, and ask our team
             about the menu when they confirm.
           </QuietNote>
@@ -113,7 +153,7 @@ export default function DiningPage() {
                       <button
                         type="button"
                         onClick={() => jumpTo(category)}
-                        className="rounded-sm px-2.5 py-1.5 text-left text-[15px] text-charcoal transition-colors hover:bg-sand hover:text-gold-deep"
+                        className="flex min-h-11 items-center rounded-sm px-3 text-left text-[15px] text-charcoal transition-colors hover:bg-beige hover:text-gold-deep"
                       >
                         {category.name}
                       </button>
@@ -132,14 +172,14 @@ export default function DiningPage() {
                   >
                     <h3
                       id={`${categoryAnchor(category)}-title`}
-                      className="display text-[clamp(1.9rem,3.6vw,2.9rem)] text-espresso"
+                      className="display text-[clamp(1.75rem,3.2vw,2.6rem)] font-light tracking-[-0.01em] text-espresso"
                     >
                       {category.name}
                     </h3>
                     {category.description ? (
                       <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-muted">{category.description}</p>
                     ) : null}
-                    <ul className="mt-5 grid gap-x-14 border-t border-line xl:grid-cols-2">
+                    <ul className="mt-6 grid gap-x-14 border-t border-line-strong xl:grid-cols-2">
                       {category.products.map((product) => (
                         <MenuItem key={product.id} product={product} />
                       ))}
@@ -150,6 +190,7 @@ export default function DiningPage() {
             </div>
           </div>
         )}
+        </div>
       </section>
 
       <ReserveBand

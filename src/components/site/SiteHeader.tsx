@@ -104,7 +104,7 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
         </nav>
 
         {onReservePage ? null : (
-          <Button asChild variant="gold" className="px-5 shadow-[0_1px_0_rgb(40_21_9/0.12)] lg:[grid-column:3] lg:justify-self-end">
+          <Button asChild variant="gold" className="px-5 lg:[grid-column:3] lg:justify-self-end">
             <Link to="/reserve">Reserve</Link>
           </Button>
         )}
@@ -148,7 +148,7 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
               ))}
             </ul>
             <div className="mt-8 space-y-3">
-              <Button asChild size="lg" className="w-full">
+              <Button asChild variant="gold" size="lg" className="w-full">
                 <Link to={actions.table.to}>{actions.table.label}</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="w-full">

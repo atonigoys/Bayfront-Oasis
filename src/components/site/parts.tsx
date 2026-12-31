@@ -83,7 +83,8 @@ export function Reveal({
 }
 
 interface PhotoProps {
-  src: string;
+  /** Leave empty while the photograph is not known yet; the box holds its place. */
+  src: string | null | undefined;
   alt: string;
   /** Tailwind aspect-ratio class. The box is reserved before the image loads. */
   ratio?: string;
@@ -97,14 +98,16 @@ interface PhotoProps {
 export function Photo({ src, alt, ratio = "aspect-[3/2]", className, imageClassName, priority }: PhotoProps) {
   return (
     <div className={cn("overflow-hidden bg-beige", ratio, className)}>
-      <img
-        src={src}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
-        decoding="async"
-        className={cn("size-full object-cover", imageClassName)}
-      />
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
+          className={cn("size-full object-cover", imageClassName)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -152,10 +155,10 @@ export function accent(text: string | null | undefined, tone: "light" | "dark" =
 /** Darkens a page photograph behind the navigation and behind the heading at its foot. */
 const pageHeroScrim = [
   // An even tint first, so the lettering reads on any photograph, however bright or busy.
-  "linear-gradient(rgb(28 14 5 / 0.46), rgb(28 14 5 / 0.46))",
+  "linear-gradient(rgb(20 10 4 / 0.28), rgb(20 10 4 / 0.28))",
   // Deeper on the side the heading is set on; the far side keeps more of the picture.
-  "linear-gradient(90deg, rgb(28 14 5 / 0.62) 0%, rgb(28 14 5 / 0.34) 50%, rgb(28 14 5 / 0) 100%)",
-  "linear-gradient(180deg, rgb(28 14 5 / 0.5) 0%, rgb(28 14 5 / 0.1) 24%, rgb(28 14 5 / 0.2) 50%, rgb(28 14 5 / 0.8) 100%)",
+  "linear-gradient(90deg, rgb(20 10 4 / 0.68) 0%, rgb(20 10 4 / 0.36) 48%, rgb(20 10 4 / 0) 100%)",
+  "linear-gradient(180deg, rgb(20 10 4 / 0.6) 0%, rgb(20 10 4 / 0.08) 24%, rgb(20 10 4 / 0.16) 50%, rgb(20 10 4 / 0.82) 100%)",
 ].join(", ");
 
 /**
@@ -219,7 +222,7 @@ export function PageHero({
       ))}
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: pageHeroScrim }} aria-hidden />
       <div className="container-site animate-reveal pb-10 pt-[calc(var(--header-h)+4rem)] sm:pb-14 lg:pb-20">
-        <h1 className="display max-w-[17ch] text-[clamp(2.6rem,6.4vw,5.5rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)]">
+        <h1 className="display max-w-[17ch] text-[clamp(2.6rem,6.4vw,5.5rem)] font-light tracking-[-0.015em] drop-shadow-[0_2px_14px_rgb(20_10_4/0.4)]">
           {accent(heading, "dark")}
         </h1>
         {body ? <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-ivory/90 lg:mt-7 lg:text-xl">{body}</p> : null}
@@ -281,7 +284,7 @@ export function ReserveBand({
       ) : null}
       <div className={cn("container-site py-14 sm:py-20", image ? "lg:py-36" : "lg:py-24")}>
         <Reveal className={image ? "lg:max-w-[44%]" : undefined}>
-          <h2 className="display max-w-[16ch] text-[clamp(2.2rem,5.4vw,4.5rem)] text-ivory">{heading}</h2>
+          <h2 className="display max-w-[16ch] text-[clamp(2.2rem,5.4vw,4.5rem)] font-light tracking-[-0.015em] text-ivory">{heading}</h2>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-ivory/85">{body}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Button asChild variant="gold" size="xl">

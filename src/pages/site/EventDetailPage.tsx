@@ -26,7 +26,7 @@ function PackageEntry({ item, event }: { item: EventPackage; event: EventType })
   return (
     <li className="grid gap-x-12 gap-y-6 border-b border-line-strong py-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div>
-        <h3 className="flex flex-wrap items-center gap-3 font-serif text-[1.75rem] leading-tight text-espresso">
+        <h3 className="flex flex-wrap items-center gap-3 font-serif text-[2rem] font-light leading-tight text-espresso">
           {item.name}
           {item.is_sample ? <SampleBadge /> : null}
         </h3>
@@ -53,13 +53,13 @@ function PackageEntry({ item, event }: { item: EventPackage; event: EventType })
       <div className="lg:text-right">
         {hasPrice && Number.isFinite(price) ? (
           <p className="text-charcoal">
-            <span className="text-[1.75rem] font-medium leading-none">{formatPeso(price, { whole: Number.isInteger(price) })}</span>
+            <span className="tnum font-serif text-[2rem] leading-none text-espresso">{formatPeso(price, { whole: Number.isInteger(price) })}</span>
             <span className="ml-2 text-[15px] text-muted">{priceBasisLabels[item.price_basis] ?? ""}</span>
           </p>
         ) : (
-          <p className="text-xl font-medium text-charcoal">Price on request</p>
+          <p className="font-serif text-2xl text-espresso">Price on request</p>
         )}
-        <Button asChild className="mt-5">
+        <Button asChild variant="gold" className="mt-5">
           <Link to={inquiryLink(event, item.id)}>
             {actions.event.label}<span className="sr-only"> with the {item.name} package</span>
           </Link>
@@ -105,29 +105,29 @@ export default function EventDetailPage() {
 
   return (
     <>
-      <header className="container-site pb-10 pt-10 sm:pt-14 lg:pb-14 lg:pt-20">
+      <header className="container-site pb-10 pt-10 sm:pt-14 lg:pb-16 lg:pt-24">
         <nav aria-label="Breadcrumb">
           <TextLink to="/events" className="text-muted">
             Events and celebrations
           </TextLink>
         </nav>
-        <h1 className="display mt-5 text-[clamp(2.6rem,6.4vw,5.25rem)] text-espresso">{event.name}</h1>
+        <h1 className="display mt-6 text-[clamp(2.6rem,6.4vw,5.5rem)] font-light tracking-[-0.015em] text-espresso">{event.name}</h1>
         {event.summary ? (
-          <p className="mt-5 max-w-[44ch] font-serif text-[clamp(1.3rem,2.2vw,1.75rem)] leading-snug text-walnut-soft">
+          <p className="mt-6 max-w-[44ch] font-serif text-[clamp(1.3rem,2.2vw,1.75rem)] font-light leading-snug text-gold-deep">
             {event.summary}
           </p>
         ) : null}
       </header>
 
       <div className="container-site">
-        <Photo src={eventImage(event)} alt="" ratio="aspect-[3/2] lg:aspect-[21/9]" priority />
+        <Photo src={eventImage(event)} alt="" ratio="aspect-[3/2] lg:aspect-[21/9]" priority className="shadow-[0_50px_80px_-50px_rgb(40_21_9/0.55)]" imageClassName="animate-settle" />
       </div>
 
-      <section className="container-site grid gap-10 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
+      <section className="container-site grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-32">
         <div className="space-y-5 lg:col-span-7">
           {description.length > 0 ? (
             description.map((paragraph, index) => (
-              <p key={index} className="max-w-[60ch] text-lg leading-relaxed text-charcoal">
+              <p key={index} className="max-w-[60ch] text-lg leading-[1.75] text-charcoal lg:text-[1.1875rem]">
                 {paragraph}
               </p>
             ))
@@ -137,14 +137,14 @@ export default function EventDetailPage() {
             </p>
           )}
         </div>
-        <aside className="lg:col-span-4 lg:col-start-9">
+        <aside className="border-t border-line-strong pt-8 lg:col-span-4 lg:col-start-9">
           {capacity ? (
             <dl>
               <dt className="text-[13px] text-muted">Guest capacity</dt>
-              <dd className="mt-1 font-serif text-2xl text-espresso">{capacity}</dd>
+              <dd className="mt-1 font-serif text-[1.75rem] font-light leading-snug text-espresso">{capacity}</dd>
             </dl>
           ) : null}
-          <Button asChild size="lg" className={capacity ? "mt-7" : undefined}>
+          <Button asChild variant="gold" size="lg" className={capacity ? "mt-7" : undefined}>
             <Link to={inquiryLink(event)}>{actions.event.label}</Link>
           </Button>
           <p className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-muted">
@@ -156,9 +156,9 @@ export default function EventDetailPage() {
       {/* The section appears only once the event has packages to list. */}
       {packages.isError || eventPackages.length > 0 ? (
         <section className="bg-sand" aria-labelledby="packages-heading">
-          <div className="container-site py-16 lg:py-24">
+          <div className="container-site py-20 lg:py-32">
             <Reveal>
-              <h2 id="packages-heading" className="display text-[clamp(1.9rem,3.8vw,3.1rem)] text-espresso">
+              <h2 id="packages-heading" className="display text-[clamp(2.1rem,4.6vw,3.9rem)] font-light tracking-[-0.015em] text-espresso">
                 Packages
               </h2>
             </Reveal>
@@ -181,18 +181,26 @@ export default function EventDetailPage() {
       ) : null}
 
       {others.length > 0 ? (
-        <section className="container-site py-16 lg:py-24" aria-labelledby="other-events-heading">
-          <h2 id="other-events-heading" className="display text-[clamp(1.6rem,3vw,2.4rem)] text-espresso">
+        <section className="container-site py-20 lg:py-32" aria-labelledby="other-events-heading">
+          <h2 id="other-events-heading" className="display text-[clamp(1.75rem,3.4vw,2.75rem)] font-light tracking-[-0.015em] text-espresso">
             Other celebrations
           </h2>
-          <ul className="mt-6 flex flex-wrap gap-x-9 gap-y-3">
+          <ul className="mt-9 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
             {others.map((item) => (
               <li key={item.id}>
-                <Link
-                  to={`/events/${item.slug}`}
-                  className="link-quiet pb-0.5 font-serif text-xl text-espresso hover:text-gold-deep"
-                >
-                  {item.name}
+                <Link to={`/events/${item.slug}`} className="group block">
+                  <span className="block aspect-[4/5] overflow-hidden bg-beige">
+                    <img
+                      src={eventImage(item)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover transition-transform duration-[1200ms] ease-out-quart group-hover:scale-[1.04]"
+                    />
+                  </span>
+                  <span className="mt-4 block font-serif text-xl font-light leading-snug text-espresso transition-colors duration-300 group-hover:text-gold-deep">
+                    {item.name}
+                  </span>
                 </Link>
               </li>
             ))}

@@ -62,7 +62,14 @@ export async function fetchSiteContent(): Promise<SiteContentMap> {
 /** Page copy with defaults filled in. `content` is always usable, even while loading or offline. */
 export function useSiteContent() {
   const query = useQuery({ queryKey: qk.siteContent, queryFn: fetchSiteContent, staleTime: 5 * 60_000 });
-  return { ...query, content: query.data ?? defaultSiteContent };
+  /**
+   * The photograph for a place on a page: the venue's own, or the bundled one when none has been
+   * uploaded. While the page copy is still on its way the answer is not known yet, so nothing is
+   * returned and the bundled photograph does not flash before the real one.
+   */
+  const photo = (own: string | null | undefined, bundled: string): string | null =>
+    own || (query.isPending ? null : bundled);
+  return { ...query, content: query.data ?? defaultSiteContent, photo };
 }
 
 // --- Events ------------------------------------------------------------------

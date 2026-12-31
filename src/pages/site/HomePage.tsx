@@ -50,17 +50,21 @@ function HeroFoot() {
 }
 
 function Hero() {
-  const { content } = useSiteContent();
+  const { content, photo } = useSiteContent();
   const hero = content.home_hero;
+  // Not known until the page copy has arrived; the dark ground holds its place until then.
+  const heroImage = photo(hero.image_url, stockImages.hero);
   return (
     <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col overflow-hidden bg-espresso-deep text-ivory">
-      <img
-        src={hero.image_url || stockImages.hero}
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-        className="absolute inset-0 -z-20 size-full animate-settle object-cover"
-      />
+      {heroImage ? (
+        <img
+          src={heroImage}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 -z-20 size-full animate-settle object-cover"
+        />
+      ) : null}
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: heroScrim }} aria-hidden />
       <div className="container-site flex flex-1 flex-col items-center justify-center pb-12 pt-[calc(var(--header-h)+2.5rem)] text-center">
         <h1 className="flex w-full max-w-[17rem] animate-reveal items-center sm:max-w-[26rem] lg:max-w-[40rem]">
@@ -101,7 +105,7 @@ function Hero() {
 }
 
 function Introduction() {
-  const { content } = useSiteContent();
+  const { content, photo } = useSiteContent();
   const intro = content.home_intro;
   return (
     <section className="container-site grid items-center gap-12 py-24 lg:grid-cols-12 lg:gap-20 lg:py-40">
@@ -114,7 +118,7 @@ function Introduction() {
       </Reveal>
       <Reveal className="lg:col-span-5 lg:col-start-8" delay={120}>
         <Photo
-          src={intro.image_url || stockImages.intro}
+          src={photo(intro.image_url, stockImages.intro)}
           alt=""
           ratio="aspect-[4/5]"
           className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)]"
@@ -209,7 +213,7 @@ function Celebrations() {
 }
 
 function Dining() {
-  const { content } = useSiteContent();
+  const { content, photo, isPending } = useSiteContent();
   const menu = useMenu({ publicOnly: true });
   const featured = (menu.data ?? [])
     .flatMap((category) => category.products)
@@ -222,8 +226,8 @@ function Dining() {
     <section className="bg-espresso text-ivory">
       <div className="container-site grid items-center gap-14 py-24 lg:grid-cols-12 lg:gap-16 lg:py-40">
         <Reveal className="relative lg:col-span-6">
-          <Photo src={ownImage || stockImages.dining} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
-          {ownImage ? null : (
+          <Photo src={photo(ownImage, stockImages.dining)} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
+          {ownImage || isPending ? null : (
             <Photo
               src={stockImages.diningPlate}
               alt=""
@@ -276,15 +280,19 @@ function Photographs() {
   const { content } = useSiteContent();
   const gallery = useGallery({ publishedOnly: true });
   const published = gallery.data ?? [];
-  const fromGallery = published.length > 0;
+  // While the gallery is on its way, assume it has photographs: the frames wait empty, so the
+  // bundled set does not show first and then change.
+  const fromGallery = gallery.isPending || published.length > 0;
 
   // The venue's own photographs once there are any; until then, the bundled set as atmosphere.
-  const frames: Frame[] = fromGallery
-    ? published.slice(0, 4).map((image) => ({ src: image.image_url, alt: image.caption || "" }))
-    : [stockImages.shore, stockImages.about, stockImages.bayMorning, stockImages.aboutSecondary].map((src) => ({
-        src,
-        alt: "",
-      }));
+  const frames: Frame[] = gallery.isPending
+    ? Array.from({ length: 4 }, () => ({ src: "", alt: "" }))
+    : fromGallery
+      ? published.slice(0, 4).map((image) => ({ src: image.image_url, alt: image.caption || "" }))
+      : [stockImages.shore, stockImages.about, stockImages.bayMorning, stockImages.aboutSecondary].map((src) => ({
+          src,
+          alt: "",
+        }));
 
   return (
     <section className="container-site py-24 lg:py-36">
@@ -304,7 +312,9 @@ function Photographs() {
       <Reveal className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[21rem_17rem]">
         {frames.map((frame, index) => (
           <div key={`${frame.src}-${index}`} className={cn("overflow-hidden bg-beige", frameLayout[index])}>
-            <img src={frame.src} alt={frame.alt} loading="lazy" decoding="async" className="size-full object-cover" />
+            {frame.src ? (
+              <img src={frame.src} alt={frame.alt} loading="lazy" decoding="async" className="size-full object-cover" />
+            ) : null}
           </div>
         ))}
       </Reveal>

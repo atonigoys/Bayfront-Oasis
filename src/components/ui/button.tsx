@@ -10,14 +10,16 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-espresso text-ivory hover:bg-walnut active:bg-espresso-deep",
-        gold: "bg-gold text-espresso hover:bg-[#d6aa4b] active:bg-[#bd8f2f]",
+        /* The public site's main action: a soft sheen, a fine top highlight, and a shadow that deepens as it lifts. */
+        gold: "bg-linear-to-b from-gold-bright to-gold tracking-[0.035em] text-espresso shadow-[inset_0_1px_0_rgb(255_255_255/0.38),0_1px_1px_rgb(40_21_9/0.2),0_10px_24px_-12px_rgb(40_21_9/0.55)] transition-[filter,box-shadow,transform] duration-300 ease-out-quart hover:-translate-y-px hover:brightness-[1.06] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_2px_2px_rgb(40_21_9/0.2),0_18px_32px_-14px_rgb(40_21_9/0.6)] active:translate-y-0 active:brightness-95 active:shadow-[inset_0_1px_2px_rgb(40_21_9/0.3)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--color-ivory),0_0_0_4px_var(--color-espresso)]",
         outline: "border border-line-strong bg-white text-charcoal hover:border-walnut-soft/50 hover:bg-sand",
         ghost: "text-charcoal hover:bg-sand",
         danger: "bg-danger text-white hover:bg-[#8c3126]",
         "danger-outline": "border border-danger/40 bg-white text-danger hover:bg-danger-wash",
         link: "h-auto rounded-none px-0 text-gold-deep underline-offset-4 hover:underline",
         /* On dark surfaces (hero, sidebar, footer) */
-        "outline-light": "border border-ivory/45 text-ivory hover:border-ivory hover:bg-ivory/10",
+        "outline-light":
+          "border border-ivory/60 bg-espresso-deep/25 tracking-[0.035em] text-ivory transition-[background-color,border-color,color,transform] duration-300 ease-out-quart hover:-translate-y-px hover:border-ivory hover:bg-ivory hover:text-espresso active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory",
       },
       size: {
         sm: "h-8 px-3 text-[13px]",
