@@ -42,7 +42,7 @@ function Hero() {
       />
       <div className="absolute inset-0 -z-10" style={{ backgroundImage: heroScrim }} aria-hidden />
       <div className="container-site flex flex-col items-center pb-14 pt-[calc(var(--header-h)+2.5rem)] text-center sm:pb-16">
-        <h1 className="flex w-full max-w-[15rem] animate-reveal items-center sm:max-w-[18.5rem] lg:max-w-[25rem]">
+        <h1 className="flex w-full max-w-[17rem] animate-reveal items-center sm:max-w-[26rem] lg:max-w-[42rem]">
           <img
             src={BRAND.wordmarkLight}
             alt={hero.title.trim() || BRAND.name}
@@ -57,7 +57,7 @@ function Hero() {
           style={{ animationDelay: "140ms" }}
         >
           {/* Three short lines on a phone; two wide ones from a laptop up, so the headline fills the width. */}
-          <p className="display max-w-[15ch] text-[clamp(2.4rem,5.6vw,6rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)] lg:max-w-[26ch]">
+          <p className="display max-w-[18ch] text-[clamp(1.9rem,4vw,4.25rem)] drop-shadow-[0_2px_14px_rgb(28_14_5/0.35)] lg:max-w-none lg:whitespace-nowrap">
             {accent(hero.tagline, "dark")}
           </p>
           <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-ivory/90 lg:mt-8 lg:max-w-[64ch] lg:text-[1.375rem]">
