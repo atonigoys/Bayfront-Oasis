@@ -43,6 +43,12 @@ export const reservationTypeLabels: Record<ReservationType, string> = {
   event: "Event",
 };
 
+/** The down payment that secures a reservation, in pesos, as stated in the policies. Staff enter it on each reservation. */
+export const DOWN_PAYMENT_PESOS = 500;
+
+/** The venue's Facebook page, for when none is set in the business settings. */
+export const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61591684541021";
+
 /** The first and last times a visitor can request on the website, every day. Staff can enter any time. */
 export const RESERVATION_HOURS = { first: "10:00", last: "21:00" } as const;
 

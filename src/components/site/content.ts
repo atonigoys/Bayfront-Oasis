@@ -96,7 +96,7 @@ export const policies = [
 export type PolicyId = (typeof policies)[number]["id"];
 
 /** The date the policies were last changed. Update it whenever their wording changes. */
-export const POLICIES_UPDATED = "December 30, 2026";
+export const POLICIES_UPDATED = "December 31, 2026";
 
 /** True once at least one menu item is published. Links to the menu wait for this. */
 export function useHasMenu(): boolean {

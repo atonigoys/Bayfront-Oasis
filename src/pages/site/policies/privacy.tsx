@@ -1,129 +1,118 @@
 import { Link } from "react-router";
 import { actions } from "@/components/site/content";
 import { type Policy, policyLink } from "@/components/site/PolicyDocument";
-import { BRAND } from "@/lib/constants";
 
 export function privacyPolicy(legalName: string): Policy {
   return {
     id: "privacy",
     heading: "Privacy policy",
-    introduction:
-      "What personal information this website collects when you send a reservation request, how it is used, and the choices you have.",
+    introduction: `${legalName}, located in Cataingan, Masbate, Philippines, respects your privacy and handles your personal information in accordance with the Data Privacy Act of 2012 (RA 10173).`,
     sections: [
       {
-        id: "who-we-are",
-        heading: "Who we are",
-        body: (
-          <>
-            <p>
-              This website is run by {legalName} in Cataingan, Masbate, Philippines. In this policy, "we" and "our team"
-              mean {BRAND.name}.
-            </p>
-            <p>We handle personal information in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
-          </>
-        ),
-      },
-      {
         id: "what-we-collect",
-        heading: "What we collect",
+        heading: "1. Information We Collect",
         body: (
           <>
-            <p>We collect only what you give us when you send a reservation request:</p>
+            <p>When you make a reservation, we collect the following information:</p>
             <ul>
-              <li>Your full name</li>
-              <li>Your contact number and email address</li>
-              <li>The date, time, number of guests, and the event and package you chose</li>
-              <li>Anything you write under additional requests</li>
+              <li>Full name</li>
+              <li>Contact number and email address</li>
+              <li>Reservation date, time, and number of guests</li>
+              <li>Selected event and package</li>
+              <li>Additional requests or instructions</li>
+              <li>Payment records and submitted payment receipts</li>
             </ul>
-            <p>
-              If your reservation goes ahead, we also keep a record of its agreed total and of the payments we receive
-              for it. The website does not take payments, so it never asks for card or bank details.
-            </p>
-            <p>You can read the rest of the website without giving any personal information.</p>
+            <p>Our website does not process online payments or request card or banking credentials.</p>
+            <p>You may browse our website without submitting personal information.</p>
           </>
         ),
       },
       {
         id: "how-we-use-it",
-        heading: "How we use it",
+        heading: "2. How We Use Your Information",
         body: (
           <>
+            <p>We use your information to:</p>
             <ul>
-              <li>To review, confirm and prepare for your reservation</li>
-              <li>To contact you about it</li>
+              <li>Process and confirm reservations</li>
+              <li>Verify down payments and payment receipts</li>
+              <li>Prepare for your visit or event</li>
+              <li>Contact you about your reservation</li>
               <li>
-                To let you{" "}
+                Allow you to{" "}
                 <Link to={actions.status.to} className={policyLink}>
-                  check your reservation
-                </Link>{" "}
-                with your reference and your email or phone number
+                  check your reservation status
+                </Link>
               </li>
-              <li>To keep our sales and accounting records</li>
+              <li>Maintain sales and accounting records</li>
             </ul>
-            <p>We do not sell your information, and we do not use it for advertising.</p>
+            <p>We do not sell your information or use it for advertising.</p>
           </>
         ),
       },
       {
         id: "who-sees-it",
-        heading: "Who can see it",
+        heading: "3. Information Access and Sharing",
         body: (
           <>
             <p>
-              Your details are seen by {BRAND.name} staff who are signed in to our reservation system. Changes to records
-              are logged.
+              Only authorized staff can access your reservation details and payment records. Changes to reservation
+              records are logged.
             </p>
             <p>
-              The website and its database are run for us by hosting companies. They store the information on our behalf
-              and may keep it on servers outside the Philippines.
+              Our hosting providers store information on our behalf and may use servers outside the Philippines. Apart
+              from our service providers, we share your information only when required by law.
             </p>
-            <p>We share your information with others only when the law requires it.</p>
           </>
         ),
       },
       {
         id: "browser",
-        heading: "Cookies and other websites",
+        heading: "4. Cookies and External Services",
         body: (
           <>
             <p>
-              This website does not use advertising or tracking cookies. If you close an announcement at the top of the
-              page, your browser remembers that until you close the tab.
+              We do not use advertising or tracking cookies. Dismissed announcements are remembered only until you close
+              your browser tab.
             </p>
             <p>
-              The map on our pages is provided by Google Maps, and we link to other websites such as our social media
-              pages. Those services have their own privacy policies.
+              Google Maps, Facebook, and other external platforms have their own privacy policies. Information and
+              payment receipts submitted through Facebook are also subject to its privacy policy.
             </p>
           </>
         ),
       },
       {
         id: "how-long",
-        heading: "How long we keep it",
+        heading: "5. Data Retention",
         body: (
-          <p>
-            We keep reservation details for as long as they are needed for the reservation and for our business and
-            accounting records. You can ask us to delete your details, and we will do so unless we need to keep them by
-            law or as part of a financial record.
-          </p>
+          <>
+            <p>
+              We keep your information and payment records only as long as necessary for reservations, business records,
+              and legal obligations.
+            </p>
+            <p>
+              You may request deletion unless the information must be retained for legal or financial recordkeeping.
+            </p>
+          </>
         ),
       },
       {
         id: "your-rights",
-        heading: "Your rights",
+        heading: "6. Your Rights",
         body: (
           <>
-            <p>Under the Data Privacy Act you have the right to:</p>
+            <p>Under Philippine law, you have the right to:</p>
             <ul>
-              <li>Be told how your information is used</li>
-              <li>Ask for a copy of the information we hold about you</li>
-              <li>Have wrong or outdated information corrected</li>
-              <li>Object to how we use your information</li>
-              <li>Ask us to delete or stop using your information</li>
-              <li>Complain to the National Privacy Commission</li>
+              <li>Know how your information is used</li>
+              <li>Access and correct your personal information</li>
+              <li>Object to its processing</li>
+              <li>Request its deletion or restricted use</li>
+              <li>File a complaint with the National Privacy Commission</li>
             </ul>
             <p>
-              To use any of these rights, contact us. We may ask for your reservation reference to confirm who you are.
+              To exercise these rights, please contact us. We may request your reservation reference number to verify
+              your identity.
             </p>
           </>
         ),

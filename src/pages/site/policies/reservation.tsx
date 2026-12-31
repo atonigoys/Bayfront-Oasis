@@ -1,9 +1,11 @@
 import { Link } from "react-router";
 import { actions } from "@/components/site/content";
 import { type Policy, policyLink } from "@/components/site/PolicyDocument";
-import { MAX_DAYS_AHEAD } from "@/features/reservations-public/api";
-import { EXCLUSIVE_EVENT_GUESTS, RESERVATION_HOURS } from "@/lib/constants";
+import { DOWN_PAYMENT_PESOS, EXCLUSIVE_EVENT_GUESTS, FACEBOOK_PAGE, RESERVATION_HOURS } from "@/lib/constants";
 import { formatTime } from "@/lib/dates";
+
+/** The down payment as guests read it: ₱500. */
+export const downPayment = `₱${DOWN_PAYMENT_PESOS.toLocaleString("en-PH")}`;
 
 export const reservationPolicy: Policy = {
   id: "reservation-policy",
@@ -13,100 +15,105 @@ export const reservationPolicy: Policy = {
   sections: [
     {
       id: "requests",
-      heading: "Sending a request",
+      heading: "1. Making a Reservation",
       body: (
         <>
           <p>
-            You can ask for a table or an event date on the{" "}
+            You may request a table or event through our{" "}
             <Link to="/reserve" className={policyLink}>
-              reservation page
+              online reservation page
             </Link>
-            . We ask for your name, contact number, email, the date and time you prefer, and the number of guests.
+            . Please provide your full name, contact number, email address, preferred date and time, and number of
+            guests.
           </p>
           <ul>
             <li>
-              Reservation times are from {formatTime(RESERVATION_HOURS.first)} to {formatTime(RESERVATION_HOURS.last)}{" "}
-              every day, in 30-minute steps, Philippine time.
+              Reservations are available daily from {formatTime(RESERVATION_HOURS.first)} to{" "}
+              {formatTime(RESERVATION_HOURS.last)}, in 30-minute intervals (Philippine time).
             </li>
-            <li>You can ask for a date up to {Math.round(MAX_DAYS_AHEAD / 365)} years ahead.</li>
-            <li>Please give details that are correct, so our team can reach you.</li>
+            <li>Please provide accurate contact information so we can reach you.</li>
           </ul>
         </>
       ),
     },
     {
       id: "confirmation",
-      heading: "Pending and confirmed reservations",
+      heading: "2. Reservation Confirmation",
       body: (
         <>
           <p>
-            Sending a request does not reserve the date yet. Every request is{" "}
-            <strong className="font-semibold">pending</strong> until the Bayfront Oasis team confirms it. Our team may
-            contact you to go through the details first.
+            All reservation requests remain <strong className="font-semibold">pending</strong> until confirmed by our
+            team. Submitting a request does not guarantee availability.
           </p>
           <p>
-            You get a reference number as soon as you send the request. Keep it. With the email or phone number you gave,
-            it lets you{" "}
+            You will receive a unique reservation reference number upon submission. Please keep this number and use it
+            together with your email address or contact number to{" "}
             <Link to={actions.status.to} className={policyLink}>
-              check your reservation
-            </Link>{" "}
-            at any time.
+              check your reservation status
+            </Link>
+            .
           </p>
-          <p>
-            We may be unable to accept a request, for example when the date or time is already taken. If so, your
-            reservation will show as cancelled.
-          </p>
+          <p>If we cannot accommodate your request, its status will be marked as cancelled.</p>
         </>
       ),
     },
     {
       id: "events",
-      heading: "Events and large groups",
+      heading: "3. Events and Group Reservations",
       body: (
         <>
           <p>
-            An event with {EXCLUSIVE_EVENT_GUESTS} or more guests takes the whole venue for that date. Smaller groups are
-            given tables, and the venue stays open to other guests.
+            Events with {EXCLUSIVE_EVENT_GUESTS} or more guests receive exclusive use of the venue for the reserved date.
+            Smaller groups will be assigned tables while the venue remains open to other guests.
           </p>
           <p>
-            Each event and package is listed for a range of guests. If your number is outside that range you can still
-            send the request, and our team will advise you.
+            If your guest count falls outside a package's stated range, you may still submit a request for our team to
+            review.
           </p>
         </>
       ),
     },
     {
       id: "prices",
-      heading: "Prices, deposits and payment",
+      heading: "4. Pricing and Down Payment",
       body: (
         <>
           <p>
-            Prices shown on the website are a guide. The total for your reservation is the amount you agree with our
-            team.
+            A {downPayment} down payment is required to secure your reservation. This amount will be deducted from your
+            total reservation cost.
           </p>
+          <p>Our team will provide payment instructions. Payments are not processed through this website.</p>
+          <p>After making your payment, please:</p>
+          <ul>
+            <li>Save your payment receipt as proof of payment.</li>
+            <li>
+              Send a copy of your receipt along with your reservation reference number to our{" "}
+              <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" className={policyLink}>
+                official Facebook page
+              </a>
+              , or present your reservation reference number to our staff at the venue.
+            </li>
+          </ul>
+          <p>Your reservation remains pending until confirmed by our team.</p>
           <p>
-            If a deposit is needed, our team will tell you the amount and how to pay it. The website does not take
-            payments.
-          </p>
-          <p>
-            Once these are set, your agreed total, the deposit required, what you have paid and your balance are shown
-            when you check your reservation.
+            Your total amount, down payment, payments received, and remaining balance will be available when you check
+            your reservation status.
           </p>
         </>
       ),
     },
     {
       id: "changes",
-      heading: "Changes and cancellations",
+      heading: "5. Changes and Cancellations",
       body: (
         <>
           <p>
-            To change the date, time or number of guests, or to cancel, contact our team as early as you can and give
-            your reference number. A change depends on what is still available.
+            Please contact us as early as possible to change or cancel your reservation. Have your reservation reference
+            number ready.
           </p>
           <p>
-            What happens to a deposit when a reservation is changed or cancelled follows the terms you agreed with our
-            team when the reservation was confirmed.
+            Changes are subject to availability. Down payment refunds, transfers, or forfeitures follow the terms agreed
+            upon during confirmation.
           </p>
         </>
       ),

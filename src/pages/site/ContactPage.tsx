@@ -4,11 +4,8 @@ import { ContentNotice, Reveal, SectionError, TextLink } from "@/components/site
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { BRAND } from "@/lib/constants";
+import { BRAND, FACEBOOK_PAGE } from "@/lib/constants";
 import { mapLinks } from "@/lib/maps";
-
-/** The venue's Facebook page, where guests message the team. The link saved in Settings is used when there is one. */
-const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61591684541021";
 
 export default function ContactPage() {
   const { content } = useSiteContent();

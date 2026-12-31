@@ -22,7 +22,7 @@ export default function PoliciesPage() {
   const { settings } = useBusinessSettings();
   const contact = useContactInfo();
   const legalName = settings.legal_name?.trim() || BRAND.legalName;
-  const all = [reservationPolicy, privacyPolicy(legalName), termsOfUse(legalName)];
+  const all = [reservationPolicy, privacyPolicy(legalName), termsOfUse()];
 
   // A link from another page names the policy to open at. The page loads after the
   // link is followed, so the jump is made here once the policies are on screen.
