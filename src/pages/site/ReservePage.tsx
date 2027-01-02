@@ -297,8 +297,15 @@ export default function ReservePage() {
   const stepIndex = Math.max(0, steps.indexOf(step));
   const guests = parseGuests(values.guests);
 
+  // Set the instant a request is handed over for sending. The mutation's own "pending" is only
+  // known after the next render, so two presses in quick succession could both get past it.
+  const sending = React.useRef(false);
   const mutation = useMutation({
     mutationFn: createBookingRequest,
+    onError: () => {
+      // It did not go through, so the guest may try again.
+      sending.current = false;
+    },
     onSuccess: (booking) => {
       // The request is forgotten the moment it is sent, and the confirmation takes the place of
       // the review step in the history. Going Back then finds an empty form, so the same
@@ -324,7 +331,10 @@ export default function ReservePage() {
   // Away from the review, a finished or failed sending is forgotten, so a new request can be sent.
   const resetSending = mutation.reset;
   React.useEffect(() => {
-    if (stepParam !== "review") resetSending();
+    if (stepParam !== "review") {
+      sending.current = false;
+      resetSending();
+    }
   }, [stepParam, resetSending]);
 
   // Keep the address in step with what is shown.
@@ -400,7 +410,7 @@ export default function ReservePage() {
 
   function handleContinue() {
     // A request already on its way is not sent again.
-    if (mutation.isPending || mutation.isSuccess) return;
+    if (sending.current || mutation.isPending || mutation.isSuccess) return;
     const found = validateStep(step, values, today);
     const fields = Object.keys(found) as (keyof ReservationValues)[];
     if (fields.length > 0) {
@@ -415,6 +425,7 @@ export default function ReservePage() {
     }
     if (step === "review") {
       if (!isBackendConfigured || guests === null || !values.type) return;
+      sending.current = true;
       mutation.mutate({
         fullName: values.fullName,
         phone: values.phone,
@@ -437,6 +448,7 @@ export default function ReservePage() {
     clearDraft();
     setValues(readDraft());
     setErrors({});
+    sending.current = false;
     mutation.reset();
     void navigate(stepAddress("type"));
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });

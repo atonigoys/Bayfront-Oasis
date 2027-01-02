@@ -151,7 +151,8 @@ describe("reservation form: browser history", () => {
     await send.click({ force: true }).catch(() => {});
     await page.keyboard.press("Enter").catch(() => {});
     await expect.poll(() => page.getByRole("heading", { level: 1, name: "Your request has been received" }).isVisible()).toBe(true);
-    expect(await page.getByText("RSV-TEST01").isVisible()).toBe(true);
+    // The reference is drawn a moment after the heading, so it is waited for as well.
+    await expect.poll(() => page.getByText("RSV-TEST01").isVisible()).toBe(true);
     expect(site.sent).toHaveLength(1);
     expect(site.sent[0]).toMatchObject({ p_full_name: guest.name, p_email: guest.email, p_reservation_type: "dining", p_guest_count: 4, p_start_time: "18:00" });
     expect(step()).toBe("sent");
