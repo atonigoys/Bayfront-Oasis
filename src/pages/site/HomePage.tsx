@@ -18,6 +18,7 @@ import { homeWordmark, leadLayouts, pageHeads } from "@/lib/seo";
 import { BRAND, diningTableImage, firstUnused, stockImages } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import { responsiveImage } from "@/lib/responsive";
+import { servedLeadImage } from "@/lib/served";
 import { cn } from "@/lib/utils";
 import type { EventType } from "@/types/domain";
 
@@ -56,7 +57,9 @@ function Hero() {
   const { content, photo } = useSiteContent();
   const hero = content.home_hero;
   // Not known until the page copy has arrived; the dark ground holds its place until then.
-  const heroImage = photo(hero.image_url, stockImages.hero);
+  // Until then the photograph the served page named is shown, so a visitor arriving here (or
+  // refreshing) sees it straight away and not an empty dark screen first.
+  const heroImage = photo(hero.image_url, stockImages.hero) ?? servedLeadImage();
   return (
     <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col overflow-hidden bg-espresso-deep text-ivory">
       {heroImage ? (

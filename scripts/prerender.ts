@@ -148,8 +148,14 @@ function pageHtml(template: string, page: PublicPage, ogImage: string, scripts: 
       ...leadPreloads(page),
       // The name across the home page's photograph is the largest thing in its first view.
       ...(page.lead === "home" ? [wordmarkPreload()] : []),
-      // Lets a banner show its photograph before the page copy has loaded (see src/lib/served.ts).
-      ...(page.lead === "banner" ? [`<meta name="${LEAD_IMAGE_META}" content="${escapeHtml(page.image)}" />`] : []),
+      // Lets the page show its opening photograph before the page copy has loaded (see src/lib/served.ts).
+      ...(page.lead === "banner" || page.lead === "home" ? [`<meta name="${LEAD_IMAGE_META}" content="${escapeHtml(page.image)}" />`] : []),
+      // These pages open on a dark photograph. Until the app has drawn it, the empty page is the
+      // same dark brown and not the ivory of the rest of the site, so a refresh does not flash
+      // light and then dark. The rule stops applying by itself once the app has filled the page.
+      ...(page.lead === "banner" || page.lead === "home"
+        ? [`<style>html:has(#root:empty){background-color:#24150d}html:has(#root:empty) body{background:transparent}</style>`]
+        : []),
       // The page's own code, fetched alongside the app instead of after it has started.
       ...scripts
         .filter((file) => !template.includes(`/${file}"`))
