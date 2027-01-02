@@ -199,6 +199,15 @@ export const eventsBannerImage = "/images/venue/event-night-party-stage.webp";
 /** The venue's own photograph for the Gallery page banner, used until one is chosen in the dashboard. It is not one of the gallery's photographs, so the page does not show it twice. */
 export const galleryBannerImage = "/images/venue/venue-garden-lights-night.webp";
 
+/**
+ * The venue's photographs the Gallery page banner moves through after the first. None of them is
+ * in the gallery itself; one that is later added to it is left out of the banner.
+ */
+export const galleryBannerSlides = [
+  "/images/venue/event-night-party-stage.webp",
+  "/images/venue/dining-garden-table-setting.webp",
+];
+
 /** The venue's photograph of a table laid in the garden, shown with the words about the restaurant. */
 export const diningTableImage = "/images/venue/dining-garden-table-setting.webp";
 

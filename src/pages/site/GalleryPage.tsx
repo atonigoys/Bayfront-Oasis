@@ -5,7 +5,7 @@ import { ContentNotice, PageHero, QuietNote, ReserveBand, SectionError } from "@
 import { useGallery, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { galleryLead, pageHeads } from "@/lib/seo";
-import { galleryCategories, galleryCategoryLabels } from "@/lib/constants";
+import { galleryBannerSlides, galleryCategories, galleryCategoryLabels } from "@/lib/constants";
 import { responsiveImage } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
 import type { GalleryCategory, GalleryImage } from "@/types/domain";
@@ -285,9 +285,10 @@ export default function GalleryPage() {
       <PageHero
         heading={content.gallery_intro.heading}
         body={content.gallery_intro.body}
-        // One photograph, and not one from the grid below: every gallery photograph is shown
-        // there, so using them here as well would show each of them twice on this page.
+        // The banner moves through photographs that are not in the grid below: every gallery
+        // photograph is shown there, so using them here as well would show each of them twice.
         image={galleryLead(content)}
+        slides={galleryBannerSlides.filter((src) => !images.some((image) => image.image_url === src))}
       />
       <ContentNotice />
 

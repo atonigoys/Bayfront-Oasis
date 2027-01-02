@@ -231,7 +231,7 @@ export function HeroPhoto({
 }
 
 /** How long each photograph of a hero slideshow stays, in milliseconds. */
-const HERO_SLIDE_MS = 3000;
+const HERO_SLIDE_MS = 2000;
 /** Where each slideshow had got to, so it carries on from there when the visitor comes back to the page. */
 const heroSlidePosition = new Map<string, number>();
 
