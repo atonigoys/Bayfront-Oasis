@@ -10,7 +10,7 @@
 // file extensions, and uses nothing from the browser.
 import type { SiteContentMap } from "../features/content/defaults";
 import type { EventType, GalleryImage } from "../types/domain";
-import { BRAND, eventStockImages, stockImages } from "./constants.ts";
+import { BRAND, eventsBannerImage, eventStockImages, stockImages } from "./constants.ts";
 
 /** The address the site is published at. Canonical links and link previews are written with it. */
 export const SITE_ORIGIN = "https://bayfront-oasis.vercel.app";
@@ -128,7 +128,7 @@ export function publicPages(
   return [
     { path: "/", ...pageHeads.home(content), image: homeImage, lead: "home", listed: true },
     { path: "/about", ...pageHeads.about(content), image: content.about.image_url || stockImages.about, lead: "banner", listed: true },
-    { path: "/events", ...pageHeads.events(content), image: content.events_intro.image_url || stockImages.events, lead: "banner", listed: true },
+    { path: "/events", ...pageHeads.events(content), image: content.events_intro.image_url || eventsBannerImage, lead: "banner", listed: true },
     ...events.map(
       (event): PublicPage => ({ path: `/events/${event.slug}`, ...pageHeads.event(event), image: eventImage(event), lead: "event", listed: true }),
     ),

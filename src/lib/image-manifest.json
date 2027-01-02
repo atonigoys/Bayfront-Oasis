@@ -95,6 +95,27 @@
       ]
     ]
   },
+  "/images/venue/event-night-party-stage.webp": {
+    "w": 1672,
+    "h": 941,
+    "hash": "9856f29a",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        627,
+        941
+      ]
+    ]
+  },
   "/images/venue/event-party-giveaways.webp": {
     "w": 1920,
     "h": 1080,

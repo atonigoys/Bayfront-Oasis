@@ -193,6 +193,9 @@ export const stockImages = {
   bayBeach: "/images/stock/bay-beach.jpg",
 } as const;
 
+/** The venue's own photograph for the Events page banner, used until one is chosen in the dashboard. */
+export const eventsBannerImage = "/images/venue/event-night-party-stage.webp";
+
 export const eventStockImages: Record<string, string> = {
   weddings: "/images/stock/event-wedding.jpg",
   "birthday-celebrations": "/images/stock/event-birthday.jpg",

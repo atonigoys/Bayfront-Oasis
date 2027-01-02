@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useEventPackages, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { pageHeads } from "@/lib/seo";
-import { stockImages } from "@/lib/constants";
+import { eventsBannerImage } from "@/lib/constants";
 import { responsiveImage } from "@/lib/responsive";
 import { cn, plural } from "@/lib/utils";
 
@@ -34,7 +34,7 @@ export default function EventsPage() {
       <PageHero
         heading={content.events_intro.heading}
         body={content.events_intro.body}
-        image={content.events_intro.image_url || (isPending ? null : stockImages.events)}
+        image={content.events_intro.image_url || eventsBannerImage}
       >
         <div className="mt-8">
           <Button asChild variant="gold" size="lg">
