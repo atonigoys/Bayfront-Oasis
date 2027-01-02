@@ -2,11 +2,13 @@ import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { prerenderPages } from "./scripts/prerender.ts";
 
 // The site's backend is Neon (see neon/README.md). The earlier Google Sheets
 // backend in backend/ is kept for reference only and no longer runs here.
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // prerenderPages writes an HTML file for each public page at the end of a build (scripts/prerender.ts).
+  plugins: [react(), tailwindcss(), prerenderPages()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
@@ -32,7 +34,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "neon/tests/**/*.test.mjs", "archive/supabase/tests/database.test.mjs"],
+    include: ["src/**/*.test.ts", "tests/*.test.mjs", "neon/tests/**/*.test.mjs", "archive/supabase/tests/database.test.mjs"],
     hookTimeout: 120_000,
     testTimeout: 30_000,
   },

@@ -42,7 +42,8 @@ Both values are public addresses, not secrets.
    website request limits), and `neon/migrations/20261228001000_time_clock.sql` (staff time clock)
    and `neon/migrations/20261228001100_simple_pins.sql` (allows simple PINs), then
    `neon/migrations/20261230001200_backend_audit.sql` (reservation hours, more in the audit log), then
-   `neon/migrations/20261230001300_brand_copy.sql` (new website headlines; only replaces wording nobody has edited).
+   `neon/migrations/20261230001300_brand_copy.sql` (new website headlines; only replaces wording nobody has edited), then
+   `neon/migrations/20270102001500_email_domain_check.sql` (website requests refuse email addresses with a malformed domain, such as `x@y..com`).
 7. **Refresh the Data API schema cache** after any schema change (Console → Data API → Refresh).
 8. **Create the buckets**: `media` (public read) and `receipts` (private).
 9. **Deploy the function**: `npm run function:build`, then deploy `functions/dist/bayfront.zip` as the

@@ -13,12 +13,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { useEventPackages, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { stockImages } from "@/lib/constants";
+import { responsiveImage } from "@/lib/responsive";
 import { cn, plural } from "@/lib/utils";
 
 export default function EventsPage() {
   const { content } = useSiteContent();
-  usePageMeta({ title: "Events and celebrations", description: content.events_intro.body });
+  usePageMeta(pageHeads.events(content));
   const { eventTypes, isPending, isError, error, refetch } = useSiteEventTypes();
   const packages = useEventPackages({ activeOnly: true });
 
@@ -72,9 +74,9 @@ export default function EventsPage() {
                         )}
                       >
                         <img
-                          src={eventImage(event)}
+                          {...responsiveImage(eventImage(event), flipped ? "(min-width: 1024px) 42vw, 100vw" : "(min-width: 1024px) 58vw, 100vw")}
                           alt=""
-                          loading={index === 0 ? "eager" : "lazy"}
+                          loading="lazy"
                           decoding="async"
                           className="size-full object-cover transition-transform duration-[1200ms] ease-out-quart group-hover:scale-[1.04]"
                         />

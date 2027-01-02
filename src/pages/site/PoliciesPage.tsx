@@ -5,6 +5,7 @@ import { ContactDetails, PageIntro, TextLink } from "@/components/site/parts";
 import { PolicyArticle, PolicyBar } from "@/components/site/PolicyDocument";
 import { useBusinessSettings } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { BRAND } from "@/lib/constants";
 import { privacyPolicy } from "./policies/privacy";
 import { reservationPolicy } from "./policies/reservation";
@@ -14,10 +15,7 @@ const introduction =
   "Our reservation policy, privacy policy and terms of use, together on one page. Use the bar above to jump to the one you need.";
 
 export default function PoliciesPage() {
-  usePageMeta({
-    title: "Policies",
-    description: "The reservation policy, privacy policy and terms of use for Bayfront Oasis.",
-  });
+  usePageMeta(pageHeads.policies());
   const { hash } = useLocation();
   const { settings } = useBusinessSettings();
   const contact = useContactInfo();

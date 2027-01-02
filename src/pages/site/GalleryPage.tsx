@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
-import { ContentNotice, PageHero, QuietNote, ReserveBand, SectionError, SectionLoading } from "@/components/site/parts";
+import { ContentNotice, PageHero, QuietNote, ReserveBand, SectionError } from "@/components/site/parts";
 import { useGallery, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { galleryCategories, galleryCategoryLabels, stockImages } from "@/lib/constants";
+import { galleryLead, pageHeads } from "@/lib/seo";
+import { galleryCategories, galleryCategoryLabels } from "@/lib/constants";
+import { responsiveImage } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
 import type { GalleryCategory, GalleryImage } from "@/types/domain";
 
@@ -22,6 +24,17 @@ const frameClass: Record<FrameShape, string> = {
   wide: "col-span-2",
   single: "",
 };
+
+/** How wide a photograph in each frame is shown: half the page or a quarter of it on a laptop, all or half of it on a phone. */
+const frameSizes: Record<FrameShape, string> = {
+  feature: "(min-width: 1024px) 50vw, 100vw",
+  wide: "(min-width: 1024px) 50vw, 100vw",
+  tall: "(min-width: 1024px) 25vw, 50vw",
+  single: "(min-width: 1024px) 25vw, 50vw",
+};
+
+const gridClass =
+  "grid grid-flow-dense auto-rows-[10.5rem] grid-cols-2 gap-2.5 sm:auto-rows-[14rem] sm:gap-4 lg:auto-rows-[17rem] lg:grid-cols-4 lg:gap-5";
 
 /** The repeating arrangement: one large photograph, then a mix of tall, wide and small ones. */
 const framePattern: FrameShape[] = ["feature", "single", "tall", "single", "single", "wide", "single"];
@@ -101,17 +114,40 @@ function framesFor(images: GalleryImage[]): FrameShape[] {
   }
   return shapes;
 }
-/** Full-screen viewer. Arrow keys or a swipe move between photographs; Escape closes. */
+/**
+ * Holds the place of the filters and the first photographs while the gallery is on its way, in
+ * the same grid, so the page below does not jump when they arrive.
+ */
+function GallerySkeleton() {
+  return (
+    <div role="status" aria-label="Loading the gallery">
+      <div className="h-12 border-b border-line-strong" aria-hidden />
+      <ul className={cn(gridClass, "mt-10 lg:mt-12")} aria-hidden>
+        {framePattern.map((shape, index) => (
+          <li key={index} className={cn("animate-pulse bg-beige", frameClass[shape])} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Full-screen viewer. Arrow keys or a swipe move between photographs; Escape closes. On closing,
+ * by Escape or by its button, the keyboard goes back to the photograph that opened it.
+ */
 function Lightbox({
   images,
   index,
   onIndexChange,
   onClose,
+  returnFocusTo,
 }: {
   images: GalleryImage[];
   index: number | null;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  /** The photograph button that opened the viewer. */
+  returnFocusTo: React.RefObject<HTMLElement | null>;
 }) {
   const open = index !== null && index < images.length;
   const current = open ? images[index] : null;
@@ -130,6 +166,15 @@ function Lightbox({
         <DialogPrimitive.Content
           className="fixed inset-0 z-50 flex flex-col text-ivory outline-none data-[state=open]:animate-fade-in"
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            // The viewer is opened from a plain button, not a dialog trigger, so where the
+            // keyboard returns to has to be said here; otherwise it is left on the page body.
+            const opener = returnFocusTo.current;
+            if (opener?.isConnected) {
+              event.preventDefault();
+              opener.focus();
+            }
+          }}
           onKeyDown={(event) => {
             if (event.key === "ArrowRight") {
               event.preventDefault();
@@ -168,7 +213,7 @@ function Lightbox({
             {current ? (
               <img
                 key={current.id}
-                src={current.image_url}
+                {...responsiveImage(current.image_url, "100vw")}
                 alt={describe(current)}
                 className="max-h-full max-w-full animate-fade-in object-contain"
               />
@@ -214,10 +259,11 @@ function Lightbox({
 
 export default function GalleryPage() {
   const { content } = useSiteContent();
-  usePageMeta({ title: "Gallery", description: content.gallery_intro.body });
+  usePageMeta(pageHeads.gallery(content));
   const gallery = useGallery({ publishedOnly: true });
   const [filter, setFilter] = React.useState<Filter>("all");
   const [viewing, setViewing] = React.useState<number | null>(null);
+  const opener = React.useRef<HTMLElement | null>(null);
 
   const images = gallery.data ?? [];
   const available = galleryCategories.filter((category) => images.some((image) => image.category === category));
@@ -239,10 +285,7 @@ export default function GalleryPage() {
       <PageHero
         heading={content.gallery_intro.heading}
         body={content.gallery_intro.body}
-        image={
-          content.gallery_intro.image_url ||
-          (gallery.isPending ? null : (images.find((image) => image.category === "waterfront") ?? images[0])?.image_url || stockImages.bayMorning)
-        }
+        image={content.gallery_intro.image_url || (gallery.isPending ? null : galleryLead(content, images))}
         slides={images
           .filter((image) => !image.width || !image.height || image.width >= image.height)
           .slice(0, 8)
@@ -252,7 +295,7 @@ export default function GalleryPage() {
 
       <section className="container-site py-16 lg:py-28" aria-label="Photographs">
         {gallery.isPending ? (
-          <SectionLoading label="Loading the gallery" />
+          <GallerySkeleton />
         ) : gallery.isError ? (
           <SectionError error={gallery.error} onRetry={() => void gallery.refetch()} title="The gallery could not be loaded" />
         ) : images.length === 0 ? (
@@ -287,24 +330,22 @@ export default function GalleryPage() {
               </div>
             ) : null}
 
-            <ul
-              className={cn(
-                "grid grid-flow-dense auto-rows-[10.5rem] grid-cols-2 gap-2.5 sm:auto-rows-[14rem] sm:gap-4 lg:auto-rows-[17rem] lg:grid-cols-4 lg:gap-5",
-                available.length > 1 && "mt-10 lg:mt-12",
-              )}
-            >
+            <ul className={cn(gridClass, available.length > 1 && "mt-10 lg:mt-12")}>
               {shown.map((image, index) => (
                 <li key={image.id} className={frameClass[frames[index]]}>
                   <button
                     type="button"
-                    onClick={() => setViewing(index)}
+                    onClick={(event) => {
+                      opener.current = event.currentTarget;
+                      setViewing(index);
+                    }}
                     className="group relative block size-full overflow-hidden bg-beige text-left"
                     aria-label={`View larger: ${describe(image)}`}
                   >
                     <img
-                      src={image.image_url}
+                      {...responsiveImage(image.image_url, frameSizes[frames[index]])}
                       alt=""
-                      loading={index < 4 ? "eager" : "lazy"}
+                      loading="lazy"
                       decoding="async"
                       className="size-full object-cover transition-transform duration-[1200ms] ease-out-quart group-hover:scale-[1.05] group-focus-visible:scale-[1.05]"
                     />
@@ -325,7 +366,7 @@ export default function GalleryPage() {
         )}
       </section>
 
-      <Lightbox images={shown} index={viewing} onIndexChange={setViewing} onClose={() => setViewing(null)} />
+      <Lightbox images={shown} index={viewing} onIndexChange={setViewing} onClose={() => setViewing(null)} returnFocusTo={opener} />
 
       <ReserveBand />
     </>

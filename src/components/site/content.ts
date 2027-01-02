@@ -1,65 +1,8 @@
 import { useBusinessSettings, useEventTypes, useGallery, useMenu } from "@/features/content/api";
-import { eventStockImages, stockImages } from "@/lib/constants";
+import { fallbackEventTypes } from "@/features/content/defaults";
 import { isBackendConfigured } from "@/lib/env";
 import { dialNumber, displayNumber } from "@/lib/phone";
-import type { EventType, OpeningHours } from "@/types/domain";
-
-/**
- * The six celebrations the venue hosts, with the same neutral wording the
- * database is seeded with. Shown only while the site is not connected to a
- * database, so the pages still read as intended in a preview.
- */
-const fallbackEventTypes: EventType[] = [
-  [
-    "weddings",
-    "Weddings",
-    "Ceremonies and receptions by the water.",
-    "Say your vows and celebrate with the people who matter most, with the bay as your backdrop. Tell us about the day you have in mind and our team will help you plan each part of it.",
-  ],
-  [
-    "birthday-celebrations",
-    "Birthday Celebrations",
-    "Milestones and yearly traditions, marked properly.",
-    "From a first birthday to a seventieth, gather your guests for good food and an easy afternoon or evening by the bay.",
-  ],
-  [
-    "anniversaries",
-    "Anniversaries",
-    "An evening set aside for the two of you, or for everyone who shared the years.",
-    "Mark the years together with a quiet dinner for two or a gathering of family and friends.",
-  ],
-  [
-    "corporate-gatherings",
-    "Corporate Gatherings",
-    "Company dinners, team days and client events.",
-    "Bring your team or your clients together away from the office. Share your programme and headcount and we will arrange the space and the menu around it.",
-  ],
-  [
-    "family-celebrations",
-    "Family Celebrations",
-    "Reunions, christenings, graduations and homecomings.",
-    "A comfortable setting for the occasions that bring the whole family to one table.",
-  ],
-  [
-    "private-events",
-    "Private Events",
-    "The venue arranged around your own occasion.",
-    "Planning something that does not fit a category? Tell us what you have in mind and we will work out the details with you.",
-  ],
-].map(([slug, name, summary, description], index) => ({
-  id: `preview-${slug}`,
-  slug,
-  name,
-  summary,
-  description,
-  image_url: null,
-  min_guests: null,
-  max_guests: null,
-  is_published: true,
-  sort_order: (index + 1) * 10,
-  created_at: new Date(0).toISOString(),
-  updated_at: new Date(0).toISOString(),
-}));
+import type { OpeningHours } from "@/types/domain";
 
 /** Published event types as visitors see them, with a built-in set while no database is connected. */
 export function useSiteEventTypes() {
@@ -110,10 +53,7 @@ export function useHasGallery(): boolean {
   return (gallery.data ?? []).length > 0;
 }
 
-/** The photograph for a celebration: its own, or the bundled placeholder for that kind of event. */
-export function eventImage(event: Pick<EventType, "image_url" | "slug">): string {
-  return event.image_url || eventStockImages[event.slug] || stockImages.events;
-}
+export { eventImage } from "@/lib/seo";
 
 /** "For 50 to 200 guests", "Up to 200 guests", "From 50 guests", or null when no capacity is set. */
 export function guestRange(min: number | null | undefined, max: number | null | undefined): string | null {

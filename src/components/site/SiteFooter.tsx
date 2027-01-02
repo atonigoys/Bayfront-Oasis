@@ -1,10 +1,10 @@
 import { MapPin, Phone } from "lucide-react";
 import type * as React from "react";
 import { Link } from "react-router";
-import { useBusinessSettings, useSiteContent } from "@/features/content/api";
-import { BRAND, isStockImage } from "@/lib/constants";
+import { useBusinessSettings } from "@/features/content/api";
+import { BRAND } from "@/lib/constants";
 import { todayInManila } from "@/lib/dates";
-import { policies, type PolicyId, useContactInfo, useSiteEventTypes } from "./content";
+import { policies, type PolicyId, useContactInfo } from "./content";
 import { FullLogo } from "./parts";
 
 const hoverGold = "transition-[background-size,color] duration-300 hover:text-gold-soft";
@@ -39,23 +39,9 @@ function ContactRow({ icon, children }: { icon: React.ReactNode; children: React
 /** The foot of every public page: the brand, how to find and reach the venue, and the policies. */
 export function SiteFooter() {
   const { settings, isPending: settingsPending } = useBusinessSettings();
-  const { content, isPending: contentPending } = useSiteContent();
   const contact = useContactInfo();
   const year = todayInManila().slice(0, 4);
   const legalName = settings.legal_name?.trim() || BRAND.legalName;
-  const { eventTypes } = useSiteEventTypes();
-  // The note stays for as long as any bundled photograph is still standing in somewhere on the site.
-  const usingPlaceholderPhotos =
-    !contentPending &&
-    ([
-      content.home_hero.image_url,
-      content.home_intro.image_url,
-      content.dining_intro.image_url,
-      content.events_intro.image_url,
-      content.about.image_url,
-      content.about.secondary_image_url,
-    ].some(isStockImage) ||
-      eventTypes.some((event) => isStockImage(event.image_url)));
   const hasContact = Boolean(contact.address || contact.phone || contact.facebookUrl);
 
   return (
@@ -65,7 +51,7 @@ export function SiteFooter() {
       <div className="container-site flex flex-col items-center gap-8 py-10 text-center md:flex-row md:justify-between md:gap-12 md:text-left">
         <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
           <Link to="/" className="inline-flex shrink-0" aria-label={`${BRAND.name}, home`}>
-            <FullLogo plate className="p-2.5" imageClassName="h-16" />
+            <FullLogo plate className="p-2.5" imageClassName="h-16" sizes="70px" />
           </Link>
           <p className="max-w-[24ch] font-serif text-xl leading-snug text-ivory">{BRAND.tagline}</p>
         </div>
@@ -138,9 +124,6 @@ export function SiteFooter() {
               ))}
             </ul>
           </nav>
-          {usingPlaceholderPhotos ? (
-            <p className="md:basis-full">Photographs shown are placeholders until venue photography is added.</p>
-          ) : null}
         </div>
       </div>
     </footer>

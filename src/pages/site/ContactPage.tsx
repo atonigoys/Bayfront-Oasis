@@ -4,13 +4,14 @@ import { ContactDetails, ContentNotice, Reveal, SectionError, TextLink } from "@
 import { Button } from "@/components/ui/button";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { BRAND, FACEBOOK_PAGE } from "@/lib/constants";
 import { mapLinks } from "@/lib/maps";
 import { cn } from "@/lib/utils";
 
 export default function ContactPage() {
   const { content } = useSiteContent();
-  usePageMeta({ title: "Contact", description: content.contact_intro.body });
+  usePageMeta(pageHeads.contact(content));
   const settingsQuery = useBusinessSettings();
   const contact = useContactInfo();
   const { settings } = settingsQuery;

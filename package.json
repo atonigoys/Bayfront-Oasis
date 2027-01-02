@@ -6,10 +6,13 @@
   "description": "Bayfront Oasis — hospitality website and business management platform",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/build-images.mjs && npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "images": "node scripts/build-images.mjs",
+    "preview:vercel": "node scripts/vercel-preview.mjs",
     "backend:build": "node backend/build.mjs",
     "function:build": "node functions/build.mjs"
   },
@@ -47,6 +50,7 @@
     "aws4fetch": "^1.0.20",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",

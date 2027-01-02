@@ -1,10 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import * as React from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { guestRange, useContactInfo, useSiteEventTypes } from "@/components/site/content";
 import { ContactDetails, SectionError, SectionLoading, TextLink } from "@/components/site/parts";
+import {
+  clearDraft,
+  clearSent,
+  linkChoices,
+  openDraft,
+  readDraft,
+  readSent,
+  rememberSent,
+  type SentRequest,
+  writeDraft,
+} from "@/features/reservations-public/draft";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { SampleBadge } from "@/components/ui/display";
@@ -13,16 +24,16 @@ import { Input, Textarea } from "@/components/ui/input";
 import { TimeSelect } from "@/components/ui/time-select";
 import { useBusinessSettings, useEventPackages } from "@/features/content/api";
 import {
-  type BookingRequestResult,
   createBookingRequest,
   MAX_DAYS_AHEAD,
   MAX_GUESTS,
   MAX_REQUEST_LENGTH,
 } from "@/features/reservations-public/api";
 import {
-  emptyReservation,
   fieldStep,
+  isStep,
   parseGuests,
+  reachableStep,
   type ReservationErrors,
   type ReservationValues,
   type StepId,
@@ -32,6 +43,7 @@ import {
   validateStep,
 } from "@/features/reservations-public/wizard";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { priceBasisLabels, RESERVATION_HOURS } from "@/lib/constants";
 import { addDays, formatDate, formatTime, nowTimeInManila, todayInManila } from "@/lib/dates";
 import { isBackendConfigured } from "@/lib/env";
@@ -50,38 +62,13 @@ const controlSize = "h-12 text-base";
 const choiceClass =
   "flex cursor-pointer items-start gap-4 rounded-sm border border-line-strong bg-white px-5 py-5 transition-[border-color,background-color,box-shadow] duration-300 hover:border-walnut-soft/60 has-[:checked]:border-gold-deep has-[:checked]:bg-gold-wash/50 has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-gold-deep)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-deep";
 
-/** Where an unfinished request is kept, so a refresh or a dropped connection does not lose it. It goes when the tab closes. */
-const DRAFT_KEY = "bayfront.reserve.draft";
-
-interface Draft {
-  values: ReservationValues;
-  step: StepId;
-}
-
-function readDraft(): Draft | null {
-  try {
-    const stored = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "null") as Partial<Draft> | null;
-    if (!stored || typeof stored !== "object" || !stored.values || typeof stored.values !== "object") return null;
-    const kept: Record<string, string> = {};
-    for (const key of Object.keys(emptyReservation)) {
-      const value = (stored.values as unknown as Record<string, unknown>)[key];
-      if (typeof value === "string") kept[key] = value;
-    }
-    const values = { ...emptyReservation, ...kept } as ReservationValues;
-    if (values.type !== "" && values.type !== "dining" && values.type !== "event") return null;
-    const step = stepsFor(values.type).find((id) => id === stored.step) ?? "type";
-    return { values, step };
-  } catch {
-    return null;
-  }
-}
-
-function clearDraft() {
-  try {
-    window.sessionStorage.removeItem(DRAFT_KEY);
-  } catch {
-    // Storage can be switched off; the form still works without it.
-  }
+/**
+ * Each step has its own address (/reserve?step=details), so it is its own entry in the browser
+ * history and Back and Forward move between the steps. What has been entered is not in the
+ * address: it is kept in memory (see features/reservations-public/draft.ts).
+ */
+function stepAddress(step: StepId | "sent"): string {
+  return `/reserve?step=${step}`;
 }
 
 function packagePrice(item: EventPackage): string {
@@ -98,18 +85,6 @@ function listedRange(min: number | null, max: number | null): string {
   if (max) return `for up to ${format(max)} guests`;
   if (min) return `for ${format(min)} guests or more`;
   return "for a different number of guests";
-}
-
-function initialValues(params: URLSearchParams): ReservationValues {
-  const type = params.get("type");
-  const event = params.get("event")?.trim() ?? "";
-  const packageId = params.get("package")?.trim() ?? "";
-  return {
-    ...emptyReservation,
-    type: type === "dining" || type === "event" ? type : event || packageId ? "event" : "",
-    eventChoice: type === "dining" ? "" : event,
-    packageId: type === "dining" ? "" : packageId,
-  };
 }
 
 interface SummaryContext {
@@ -212,11 +187,7 @@ function StepIndicator({
   );
 }
 
-interface Submitted extends SummaryContext {
-  booking: BookingRequestResult;
-}
-
-function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnother: () => void }) {
+function Confirmation({ submitted, onAnother }: { submitted: SentRequest; onAnother: () => void }) {
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = React.useState(false);
   const reference = submitted.booking.reference;
@@ -287,12 +258,11 @@ function Confirmation({ submitted, onAnother }: { submitted: Submitted; onAnothe
 }
 
 export default function ReservePage() {
-  usePageMeta({
-    title: "Reserve",
-    description:
-      "Send a reservation request for a table or an event at Bayfront Oasis. It stays pending until our team confirms it.",
-  });
+  usePageMeta(pageHeads.reserve());
   const [params] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const cameBack = useNavigationType() === "POP";
   const settingsQuery = useBusinessSettings();
   const { settings } = settingsQuery;
   const contact = useContactInfo();
@@ -301,20 +271,22 @@ export default function ReservePage() {
   const today = todayInManila();
   const lastDate = addDays(today, MAX_DAYS_AHEAD);
 
-  // A link that names what to reserve starts a fresh request; otherwise an unfinished one is picked up again.
-  const [start] = React.useState<Draft>(() => {
-    const fromLink = initialValues(params);
-    if (fromLink.type) return { values: fromLink, step: "when" };
-    return readDraft() ?? { values: fromLink, step: "type" };
-  });
-  const [values, setValues] = React.useState<ReservationValues>(start.values);
-  const [step, setStep] = React.useState<StepId>(start.step);
+  // The request under way is picked up again; a link that names what to reserve sets that much of it.
+  const [values, setValues] = React.useState<ReservationValues>(() => openDraft(location.key, params, cameBack));
   const [errors, setErrors] = React.useState<ReservationErrors>({});
-  const [submitted, setSubmitted] = React.useState<Submitted | null>(null);
+
+  // The step comes from the address. A link that names what to reserve opens on the date; a
+  // guest is never shown a step that is further along than their answers allow.
+  const stepParam = params.get("step");
+  const requestedStep: StepId = isStep(stepParam, values.type) ? stepParam : linkChoices(params) && values.type ? "when" : "type";
+  const step = reachableStep(requestedStep, values, today);
+  // A request that was sent, while its confirmation is the page being shown.
+  const submitted = stepParam === "sent" ? readSent() : null;
 
   const formRef = React.useRef<HTMLFormElement>(null);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
-  const moved = React.useRef(false);
+  const shownStep = React.useRef(step);
+  const keepErrors = React.useRef(false);
 
   const eventTypes = events.eventTypes;
   const allPackages = packagesQuery.data;
@@ -328,20 +300,38 @@ export default function ReservePage() {
   const mutation = useMutation({
     mutationFn: createBookingRequest,
     onSuccess: (booking) => {
+      // The request is forgotten the moment it is sent, and the confirmation takes the place of
+      // the review step in the history. Going Back then finds an empty form, so the same
+      // request cannot be sent a second time; going Forward shows the confirmation again.
+      rememberSent({ booking, values, event: selectedEvent, eventPackage: selectedPackage });
+      // The answers on screen are emptied once the confirmation is the page shown (see below);
+      // emptying them here would show the first step for a moment and pull the address with it.
       clearDraft();
-      setSubmitted({ booking, values, event: selectedEvent, eventPackage: selectedPackage });
+      void navigate(stepAddress("sent"), { replace: true });
     },
   });
 
-  // Keep the unfinished request for this tab.
+  // Keep the unfinished request while the guest is elsewhere on the site.
   React.useEffect(() => {
-    if (submitted) return;
-    try {
-      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ values, step }));
-    } catch {
-      // Storage can be switched off or full; the form still works without it.
-    }
-  }, [values, step, submitted]);
+    writeDraft(values);
+  }, [values]);
+
+  // A link followed while the form is already open (from the menu, say) is taken up too.
+  React.useEffect(() => {
+    setValues(openDraft(location.key, params, cameBack));
+  }, [location.key, params, cameBack]);
+
+  // Away from the review, a finished or failed sending is forgotten, so a new request can be sent.
+  const resetSending = mutation.reset;
+  React.useEffect(() => {
+    if (stepParam !== "review") resetSending();
+  }, [stepParam, resetSending]);
+
+  // Keep the address in step with what is shown.
+  React.useEffect(() => {
+    if (submitted || stepParam === null || stepParam === step) return;
+    void navigate(stepAddress(step), { replace: true });
+  }, [submitted, stepParam, step, navigate]);
 
   // A link can arrive with only a package: work out which event it belongs to.
   React.useEffect(() => {
@@ -365,9 +355,17 @@ export default function ReservePage() {
     }
   }, [values.eventChoice, eventTypes, events.isPending, events.isError]);
 
-  // On each new step, bring its heading into view and move focus to it.
+  // On each new step, however it was reached, bring its heading into view and move focus to it.
   React.useEffect(() => {
-    if (!moved.current) return;
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    if (keepErrors.current) {
+      // Sent back from the review to a step that needs attention: go to the first problem on it.
+      keepErrors.current = false;
+      focusFirstProblem();
+      return;
+    }
+    setErrors({});
     const heading = headingRef.current;
     if (!heading) return;
     if (heading.getBoundingClientRect().top < 96) heading.scrollIntoView({ block: "start" });
@@ -379,11 +377,15 @@ export default function ReservePage() {
     if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
   }
 
-  function goTo(next: StepId, keepErrors = false) {
-    moved.current = true;
-    if (!keepErrors) setErrors({});
+  function goTo(next: StepId, withErrors = false) {
     mutation.reset();
-    setStep(next);
+    if (next === step) return;
+    keepErrors.current = withErrors;
+    // Where the step before this one in the history is the step wanted, go back to it, so the
+    // form's own Back button and the browser's do the same thing.
+    const cameFrom = (location.state as { from?: StepId } | null)?.from;
+    if (cameFrom === next) void navigate(-1);
+    else void navigate(stepAddress(next), { state: { from: step } });
   }
 
   function focusFirstProblem() {
@@ -397,6 +399,8 @@ export default function ReservePage() {
   }
 
   function handleContinue() {
+    // A request already on its way is not sent again.
+    if (mutation.isPending || mutation.isSuccess) return;
     const found = validateStep(step, values, today);
     const fields = Object.keys(found) as (keyof ReservationValues)[];
     if (fields.length > 0) {
@@ -429,21 +433,16 @@ export default function ReservePage() {
   }
 
   function startOver() {
+    clearSent();
     clearDraft();
-    setSubmitted(null);
-    setValues(emptyReservation);
+    setValues(readDraft());
     setErrors({});
     mutation.reset();
-    moved.current = false;
-    setStep("type");
+    void navigate(stepAddress("type"));
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }
 
   if (submitted) return <Confirmation submitted={submitted} onAnother={startOver} />;
-
-  if (isBackendConfigured && settingsQuery.isPending) {
-    return <SectionLoading label="Loading reservations" className="min-h-[60vh]" />;
-  }
 
   if (!settings.reservations_enabled) {
     return (
@@ -630,9 +629,9 @@ export default function ReservePage() {
                       inputMode="numeric"
                       autoComplete="off"
                       className={controlSize}
-                      maxLength={5}
+                      maxLength={7}
                       value={values.guests}
-                      onChange={(e) => set("guests", e.target.value.replace(/[^\d]/g, ""))}
+                      onChange={(e) => set("guests", e.target.value)}
                     />
                   )}
                 </Field>

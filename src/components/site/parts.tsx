@@ -5,6 +5,9 @@ import { Spinner } from "@/components/ui/display";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
 import { BRAND } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
+import { responsiveImage, tallImage } from "@/lib/responsive";
+import { leadLayouts } from "@/lib/seo";
+import { servedLeadImage } from "@/lib/served";
 import { cn } from "@/lib/utils";
 import { actions, type ContactInfo, useContactInfo } from "./content";
 
@@ -20,7 +23,7 @@ export function Wordmark({ className, imageClassName }: { className?: string; im
   }
   return (
     <span className={cn("flex items-center", className)}>
-      <img src={BRAND.emblem} alt={name} width={48} height={48} className={cn("size-11 shrink-0 lg:size-12", imageClassName)} />
+      <img {...responsiveImage(BRAND.emblem, "48px")} alt={name} width={48} height={48} className={cn("size-11 shrink-0 lg:size-12", imageClassName)} />
     </span>
   );
 }
@@ -29,10 +32,25 @@ export function Wordmark({ className, imageClassName }: { className?: string; im
  * The full badge logo (a logo uploaded in Settings takes its place). Its lettering is dark brown, so on
  * dark surfaces it sits on an ivory panel.
  */
-export function FullLogo({ className, imageClassName, plate = false }: { className?: string; imageClassName?: string; plate?: boolean }) {
+export function FullLogo({
+  className,
+  imageClassName,
+  plate = false,
+  sizes = "116px",
+}: {
+  className?: string;
+  imageClassName?: string;
+  plate?: boolean;
+  /** How wide the logo is shown, so a copy of the right size is fetched. */
+  sizes?: string;
+}) {
   const { settings } = useBusinessSettings();
   const alt = settings.legal_name?.trim() || settings.business_name?.trim() || BRAND.legalName;
-  const image = <img src={settings.logo_url || BRAND.logo} alt={alt} className={cn("h-28 w-auto object-contain", imageClassName)} />;
+  const image = settings.logo_url ? (
+    <img src={settings.logo_url} alt={alt} className={cn("h-28 w-auto object-contain", imageClassName)} />
+  ) : (
+    <img {...responsiveImage(BRAND.logo, sizes)} alt={alt} loading="lazy" decoding="async" className={cn("h-28 w-auto object-contain", imageClassName)} />
+  );
   if (!plate) return <span className={cn("inline-flex", className)}>{image}</span>;
   return <span className={cn("inline-flex rounded-md bg-ivory p-3", className)}>{image}</span>;
 }
@@ -92,15 +110,25 @@ interface PhotoProps {
   imageClassName?: string;
   /** Load at once with high priority (the first image on a page). */
   priority?: boolean;
+  /** How wide the photograph is shown, so the browser fetches a copy of the right size. */
+  sizes?: string;
 }
 
 /** A photograph in a box of fixed proportions, so the page does not jump as images arrive. */
-export function Photo({ src, alt, ratio = "aspect-[3/2]", className, imageClassName, priority }: PhotoProps) {
+export function Photo({
+  src,
+  alt,
+  ratio = "aspect-[3/2]",
+  className,
+  imageClassName,
+  priority,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+}: PhotoProps) {
   return (
     <div className={cn("overflow-hidden bg-beige", ratio, className)}>
       {src ? (
         <img
-          src={src}
+          {...responsiveImage(src, sizes)}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
@@ -166,6 +194,42 @@ const pageHeroScrim = [
  * The navigation sits on top of it (see `opensWithHero` in SiteLayout), so a page that
  * uses this must be listed there.
  */
+/**
+ * A photograph that fills the opening of a page. On a screen matching `tallMedia` (a phone held
+ * upright) an upright crop of the same photograph is used where one exists, so the parts that
+ * would be cut off at the sides are never downloaded. Only the first photograph on a page is
+ * `priority`; the rest wait their turn.
+ */
+export function HeroPhoto({
+  src,
+  className,
+  priority = false,
+  tallMedia,
+  tallSizes,
+  wideSizes,
+}: {
+  src: string;
+  className?: string;
+  priority?: boolean;
+  tallMedia: string;
+  tallSizes: string;
+  wideSizes: string;
+}) {
+  const tall = tallImage(src);
+  return (
+    <picture className="contents">
+      {tall ? <source media={tallMedia} srcSet={tall.srcSet} sizes={tallSizes} width={tall.width} height={tall.height} /> : null}
+      <img
+        {...responsiveImage(src, wideSizes)}
+        alt=""
+        fetchPriority={priority ? "high" : "low"}
+        decoding="async"
+        className={className}
+      />
+    </picture>
+  );
+}
+
 /** How long each photograph of a hero slideshow stays, in milliseconds. */
 const HERO_SLIDE_MS = 3000;
 /** Where each slideshow had got to, so it carries on from there when the visitor comes back to the page. */
@@ -186,14 +250,25 @@ export function PageHero({
   slides?: string[];
   children?: React.ReactNode;
 }) {
-  const photos = [...new Set([image, ...(slides ?? [])].filter((src): src is string => Boolean(src)))];
+  // Until the photograph is known, the one the served page named is shown, so a visitor
+  // arriving on this page sees it straight away.
+  const photos = [...new Set([image ?? servedLeadImage(), ...(slides ?? [])].filter((src): src is string => Boolean(src)))];
   const [step, setStep] = React.useState(() => heroSlidePosition.get(heading) ?? 0);
   React.useEffect(() => {
     heroSlidePosition.set(heading, step);
   }, [heading, step]);
   const current = photos.length ? step % photos.length : 0;
-  // Each photograph is fetched only shortly before its turn.
-  const reached = Math.min(step + 1, photos.length - 1);
+  // Each photograph is fetched only shortly before its turn: the first alone at the start, so
+  // nothing competes with it, and the next one part of the way through each pause.
+  const [ahead, setAhead] = React.useState(false);
+  const reached = Math.min(step + (ahead ? 1 : 0), photos.length - 1);
+  const moving = photos.length > 1;
+  React.useEffect(() => {
+    setAhead(false);
+    if (!moving || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => setAhead(true), HERO_SLIDE_MS / 2);
+    return () => window.clearTimeout(timer);
+  }, [step, moving]);
 
   React.useEffect(() => {
     if (photos.length < 2) return;
@@ -207,15 +282,15 @@ export function PageHero({
   return (
     <header className="relative isolate -mt-[var(--header-h)] flex min-h-[30rem] flex-col justify-end overflow-hidden bg-espresso text-ivory sm:min-h-[68svh] lg:min-h-[76svh]">
       {photos.slice(0, reached + 1).map((src, index) => (
-        <img
+        <HeroPhoto
           key={src}
           src={src}
-          alt=""
-          fetchPriority={index === 0 ? "high" : "low"}
-          decoding="async"
+          priority={index === 0}
+          {...leadLayouts.banner}
           className={cn(
             "absolute inset-0 -z-20 size-full object-cover transition-opacity duration-1000 ease-out",
-            index === 0 && step === 0 && "animate-fade-in",
+            // No fade for the photograph the served page named: it is ready and shown at once.
+            index === 0 && step === 0 && src !== servedLeadImage() && "animate-fade-in",
             index === current ? "opacity-100" : "opacity-0",
           )}
         />
@@ -272,7 +347,7 @@ export function ReserveBand({
       {image ? (
         <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:w-[66%]">
           <img
-            src={image}
+            {...responsiveImage(image, "(min-width: 1024px) 66vw, 100vw")}
             alt=""
             loading="lazy"
             decoding="async"

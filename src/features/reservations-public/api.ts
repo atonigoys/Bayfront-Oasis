@@ -78,7 +78,15 @@ export const MAX_REQUEST_LENGTH = 2000;
 /** Requests are accepted for dates up to two years ahead. */
 export const MAX_DAYS_AHEAD = 730;
 
-export const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/**
+ * An email address with a well-formed domain: labels of letters, digits and hyphens joined by
+ * single dots, none starting or ending with a hyphen, and a last part of two or more characters
+ * that starts with a letter. So "x@y..com", "x@.com", "x@y" and "x@-y.com" are refused, while
+ * plus signs and subdomains ("ana+bayfront@mail.example.com.ph") are accepted. The database
+ * applies the same rule (private.is_valid_email).
+ */
+export const emailPattern =
+  /^[^@\s]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])$/;
 
 export function phoneDigits(value: string): string {
   return value.replace(/\D/g, "");

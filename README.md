@@ -89,9 +89,31 @@ The printed receipt is an acknowledgement of payment. It is not a BIR-registered
 
 ```
 npm test            # unit tests and database rules
+npm run test:browser  # the reservation form and keyboard focus, in a real browser (needs Edge or Chrome)
 npm run typecheck
-npm run build
+npm run build       # also makes the resized pictures and one HTML file per public page
+npm run images      # only remakes the resized pictures, after a photograph in public/images is replaced
+npm run preview:vercel  # serves dist/ with the rules in vercel.json, to check addresses and 404s
 ```
+
+The browser tests start the site on this computer with a made-up backend address and answer its
+requests themselves. They never reach a real database and never send a reservation.
+
+### What the build writes
+
+- **Pictures.** `scripts/build-images.mjs` makes smaller WebP copies of every picture in
+  `public/images/{venue,stock,brand}` into `public/images/r/`, named with a fingerprint of the
+  original, and lists them in `src/lib/image-manifest.json`. Because a changed picture gets a new
+  name, `vercel.json` lets browsers keep the copies for a year.
+- **Pages.** `scripts/prerender.ts` reads the published page copy, events and gallery from the
+  database named by `VITE_NEON_URL` and writes one `index.html` per public page, each with its own
+  title, description, canonical address and link-preview picture, plus `404.html` and `sitemap.xml`.
+  **An event added or renamed in the dashboard gets its own served page at the next deploy.** Until
+  then visitors still see it correctly, but its address answers "not found" to search engines and
+  link previews. Redeploy (Vercel → Deployments → Redeploy) after adding or renaming an event.
+- **Addresses.** `vercel.json` no longer sends every address to the app. Only the dashboard, the
+  time clock and three old policy addresses are, so anything else that is not a page gets a real 404.
+  A new dashboard route must be added there too; `tests/hosting.test.mjs` fails if one is missing.
 
 - `src/lib/*.test.ts` covers peso arithmetic and Philippine date handling.
 - `archive/supabase/tests/database.test.mjs` applies the database migrations to an in-memory Postgres and tests access rules, totals and rounding, payments, refunds, voids, deposits, conversion, reservation requests, reports, the audit trail and sample data.

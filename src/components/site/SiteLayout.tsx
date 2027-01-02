@@ -82,7 +82,9 @@ export function SiteLayout() {
         <AnnouncementBar />
       </div>
       <SiteHeader transparent={overHero && !scrolled} home={pathname === "/"} />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      {/* The page is always at least a screen tall, so the footer is not on show while a page is
+          still loading and then pushed away when it arrives. */}
+      <main id="main" tabIndex={-1} className="min-h-svh flex-1 outline-none">
         <React.Suspense
           fallback={
             overHero ? (

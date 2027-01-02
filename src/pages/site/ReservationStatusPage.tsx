@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { emailPattern, fetchBookingStatus, phoneDigits } from "@/features/reservations-public/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { bookingStatusLabels } from "@/lib/constants";
 import { formatDate, formatDateTime, formatTime, relativeDay } from "@/lib/dates";
 import { isBackendConfigured } from "@/lib/env";
@@ -130,10 +131,7 @@ function StatusResult({ booking }: { booking: PublicBookingStatus }) {
 }
 
 export default function ReservationStatusPage() {
-  usePageMeta({
-    title: "Check a reservation",
-    description: "Use your reference with your email or phone number to see where your reservation request stands.",
-  });
+  usePageMeta(pageHeads.reservation());
   const [params] = useSearchParams();
   const contactInfo = useContactInfo();
   const prefilled = (params.get("ref") ?? "").trim().toUpperCase().slice(0, 40);

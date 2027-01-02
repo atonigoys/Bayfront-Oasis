@@ -53,9 +53,10 @@ export function stepsFor(type: ReservationValues["type"]): StepId[] {
   return type === "event" ? ["type", "when", "event", "details", "review"] : ["type", "when", "details", "review"];
 }
 
+/** The number of guests as typed, when it is a whole number written in digits; otherwise null. */
 export function parseGuests(value: string): number | null {
   const trimmed = value.trim();
-  if (!/^\d{1,5}$/.test(trimmed)) return null;
+  if (!/^\d{1,7}$/.test(trimmed)) return null;
   return Number(trimmed);
 }
 
@@ -91,8 +92,11 @@ export function validateStep(
       errors.time = "That time has already passed today. Choose a later time.";
     }
 
+    // What was typed is kept as it is, so "2.5" or "-5" is pointed out, never quietly read as 25 or 5.
     const guests = parseGuests(values.guests);
-    if (guests === null || guests < 1) errors.guests = "Enter the number of guests.";
+    if (values.guests.trim() === "") errors.guests = "Enter the number of guests.";
+    else if (guests === null) errors.guests = "Enter a whole number of guests.";
+    else if (guests < 1) errors.guests = "Enter the number of guests.";
     else if (guests > MAX_GUESTS) {
       errors.guests = `For more than ${MAX_GUESTS.toLocaleString("en-PH")} guests, please contact us directly.`;
     }
@@ -120,6 +124,32 @@ export function validateStep(
   }
 
   return errors;
+}
+
+/** True for a step name that exists for this kind of reservation. */
+export function isStep(value: string | null | undefined, type: ReservationValues["type"]): value is StepId {
+  return stepsFor(type).includes(value as StepId);
+}
+
+/**
+ * The step to show for the step named in the address. A guest cannot be further along than
+ * their answers allow: arriving at a later step with an earlier one unfinished (a saved link,
+ * Forward after the request was sent, a refresh that dropped the contact details) shows the
+ * earliest unfinished step instead.
+ */
+export function reachableStep(
+  requested: StepId,
+  values: ReservationValues,
+  today: string,
+  now: string = nowTimeInManila(),
+): StepId {
+  const steps = stepsFor(values.type);
+  const target = steps.includes(requested) ? requested : steps[0];
+  for (const step of steps) {
+    if (step === target) return target;
+    if (Object.keys(validateStep(step, values, today, now)).length > 0) return step;
+  }
+  return target;
 }
 
 /** The step a field belongs to, used to send a guest back to the first problem found at review. */

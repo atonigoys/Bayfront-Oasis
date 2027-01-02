@@ -1,0 +1,802 @@
+{
+  "/images/venue/dining-garden-table-setting.webp": {
+    "w": 1920,
+    "h": 1080,
+    "hash": "7d521303",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        720,
+        1080
+      ]
+    ]
+  },
+  "/images/venue/event-birthday-welcome-arch.webp": {
+    "w": 1920,
+    "h": 1080,
+    "hash": "96791c31",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        720,
+        1080
+      ]
+    ]
+  },
+  "/images/venue/event-buffet-balloons.webp": {
+    "w": 2048,
+    "h": 1365,
+    "hash": "2a847356",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        910,
+        1365
+      ]
+    ]
+  },
+  "/images/venue/event-floral-stage-by-the-sea.webp": {
+    "w": 1756,
+    "h": 896,
+    "hash": "ea15b120",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        597,
+        896
+      ]
+    ]
+  },
+  "/images/venue/event-party-giveaways.webp": {
+    "w": 1920,
+    "h": 1080,
+    "hash": "e17344cb",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        720,
+        1080
+      ]
+    ]
+  },
+  "/images/venue/event-round-table-outdoor.webp": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "46affbdf",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/venue/event-table-flowers-closeup.webp": {
+    "w": 1600,
+    "h": 1068,
+    "hash": "13b79fd5",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        712,
+        1068
+      ]
+    ]
+  },
+  "/images/venue/venue-bamboo-bar-night.webp": {
+    "w": 1440,
+    "h": 810,
+    "hash": "edf1aedd",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        540,
+        810
+      ]
+    ]
+  },
+  "/images/venue/venue-buffet-evening.webp": {
+    "w": 1080,
+    "h": 810,
+    "hash": "a6ef3b97",
+    "widths": [
+      320,
+      640,
+      960
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        540,
+        810
+      ]
+    ]
+  },
+  "/images/venue/venue-buffet-hall-lanterns.webp": {
+    "w": 1536,
+    "h": 1024,
+    "hash": "f517d298",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        683,
+        1025
+      ]
+    ]
+  },
+  "/images/venue/venue-garden-lights-night.webp": {
+    "w": 1672,
+    "h": 941,
+    "hash": "d47cb3de",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        627,
+        941
+      ]
+    ]
+  },
+  "/images/venue/venue-lounge-night.webp": {
+    "w": 2048,
+    "h": 1152,
+    "hash": "fa56b504",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        768,
+        1152
+      ]
+    ]
+  },
+  "/images/venue/venue-welcome-sign.webp": {
+    "w": 2048,
+    "h": 1536,
+    "hash": "7cfeb711",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        1024,
+        1536
+      ]
+    ]
+  },
+  "/images/venue/waterfront-tables-by-the-bay.webp": {
+    "w": 1672,
+    "h": 941,
+    "hash": "2abfbbf9",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        627,
+        941
+      ]
+    ]
+  },
+  "/images/stock/bar-cocktail.jpg": {
+    "w": 1400,
+    "h": 933,
+    "hash": "47d85b64",
+    "widths": [
+      320,
+      640,
+      960
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        622,
+        933
+      ]
+    ]
+  },
+  "/images/stock/bar-pour.jpg": {
+    "w": 1400,
+    "h": 935,
+    "hash": "9c2b1f05",
+    "widths": [
+      320,
+      640,
+      960
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        623,
+        935
+      ]
+    ]
+  },
+  "/images/stock/bay-beach.jpg": {
+    "w": 1600,
+    "h": 1064,
+    "hash": "97695c69",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        709,
+        1064
+      ]
+    ]
+  },
+  "/images/stock/bay-morning.jpg": {
+    "w": 1600,
+    "h": 1065,
+    "hash": "1e828d0f",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        710,
+        1065
+      ]
+    ]
+  },
+  "/images/stock/dining-grill.jpg": {
+    "w": 1400,
+    "h": 935,
+    "hash": "b3554de5",
+    "widths": [
+      320,
+      640,
+      960
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        623,
+        935
+      ]
+    ]
+  },
+  "/images/stock/dining-plate.jpg": {
+    "w": 1400,
+    "h": 2100,
+    "hash": "1ab7fb9d",
+    "widths": [
+      320,
+      640,
+      960
+    ]
+  },
+  "/images/stock/dining-spread.jpg": {
+    "w": 1400,
+    "h": 933,
+    "hash": "1fc83a43",
+    "widths": [
+      320,
+      640,
+      960
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        622,
+        933
+      ]
+    ]
+  },
+  "/images/stock/dining-table.jpg": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "526b3071",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/stock/event-anniversary.jpg": {
+    "w": 1600,
+    "h": 1068,
+    "hash": "caba5291",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        712,
+        1068
+      ]
+    ]
+  },
+  "/images/stock/event-birthday.jpg": {
+    "w": 1600,
+    "h": 1460,
+    "hash": "e3c9b5b9",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ]
+  },
+  "/images/stock/event-corporate.jpg": {
+    "w": 1600,
+    "h": 1068,
+    "hash": "89d8ece3",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        712,
+        1068
+      ]
+    ]
+  },
+  "/images/stock/event-family.jpg": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "70d226a9",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/stock/event-private.jpg": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "ac59c259",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/stock/event-wedding.jpg": {
+    "w": 1600,
+    "h": 1068,
+    "hash": "c8458951",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        712,
+        1068
+      ]
+    ]
+  },
+  "/images/stock/hero-bay-sunset.jpg": {
+    "w": 2400,
+    "h": 1554,
+    "hash": "396b57a8",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        1036,
+        1554
+      ]
+    ]
+  },
+  "/images/stock/venue-interior.jpg": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "fe2fd3b1",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/stock/venue-pavilion.jpg": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "eda37a94",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/stock/venue-shore.jpg": {
+    "w": 1600,
+    "h": 1067,
+    "hash": "a3779e2a",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        711,
+        1067
+      ]
+    ]
+  },
+  "/images/stock/venue-terrace.jpg": {
+    "w": 1600,
+    "h": 1200,
+    "hash": "409bb12f",
+    "widths": [
+      320,
+      640,
+      960,
+      1440
+    ],
+    "tall": [
+      [
+        400,
+        600
+      ],
+      [
+        640,
+        960
+      ],
+      [
+        800,
+        1200
+      ]
+    ]
+  },
+  "/images/brand/emblem.png": {
+    "w": 160,
+    "h": 160,
+    "hash": "c7d4b051",
+    "widths": [
+      96
+    ]
+  },
+  "/images/brand/logo.png": {
+    "w": 480,
+    "h": 463,
+    "hash": "8e9a4a57",
+    "widths": [
+      96,
+      192,
+      288,
+      480
+    ]
+  },
+  "/images/brand/wordmark-light.png": {
+    "w": 1400,
+    "h": 272,
+    "hash": "0db61bb8",
+    "widths": [
+      96,
+      192,
+      288,
+      480,
+      960,
+      1400
+    ]
+  },
+  "/images/brand/wordmark.png": {
+    "w": 1400,
+    "h": 272,
+    "hash": "6cd40d91",
+    "widths": [
+      96,
+      192,
+      288,
+      480,
+      960,
+      1400
+    ]
+  }
+}

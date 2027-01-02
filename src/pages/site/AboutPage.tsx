@@ -4,6 +4,7 @@ import { accent, ContentNotice, PageHero, paragraphs, Photo, ReserveBand, Reveal
 import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { stockImages } from "@/lib/constants";
 
 const sectionHeading = "display font-light tracking-[-0.015em] text-[clamp(2.1rem,4.6vw,3.9rem)]";
@@ -11,7 +12,7 @@ const sectionHeading = "display font-light tracking-[-0.015em] text-[clamp(2.1re
 export default function AboutPage() {
   const { content, photo } = useSiteContent();
   const about = content.about;
-  usePageMeta({ title: "About", description: about.introduction });
+  usePageMeta(pageHeads.about(content));
   const hasMenu = useHasMenu();
   const hasGallery = useHasGallery();
   const story = paragraphs(about.story);
@@ -52,7 +53,7 @@ export default function AboutPage() {
         <section className={story.length > 0 ? "bg-sand" : ""}>
           <div className="container-site grid items-center gap-12 py-24 lg:grid-cols-12 lg:gap-16 lg:py-36">
             <Reveal className="lg:col-span-5">
-              <Photo src={photo(about.secondary_image_url, stockImages.aboutSecondary)} alt="" ratio="aspect-[4/5]" className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)]" />
+              <Photo src={photo(about.secondary_image_url, stockImages.aboutSecondary)} alt="" ratio="aspect-[4/5]" sizes="(min-width: 1024px) 40vw, 100vw" className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)]" />
             </Reveal>
             <Reveal className="lg:col-span-6 lg:col-start-7" delay={100}>
               <h2 className={`${sectionHeading} text-espresso`}>{accent(about.philosophy_heading)}</h2>

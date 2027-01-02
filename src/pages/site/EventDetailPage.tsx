@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { SampleBadge } from "@/components/ui/display";
 import { useEventPackages } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { leadLayouts, pageHeads } from "@/lib/seo";
 import { priceBasisLabels } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
+import { responsiveImage } from "@/lib/responsive";
 import type { EventPackage, EventType } from "@/types/domain";
 import { NotFound } from "./NotFoundPage";
 
@@ -75,8 +77,7 @@ export default function EventDetailPage() {
   const packages = useEventPackages({ activeOnly: true });
   const event = eventTypes.find((item) => item.slug === slug);
   usePageMeta({
-    title: event ? event.name : isPending ? "Events" : "Event not found",
-    description: event ? event.summary || event.description : null,
+    ...(event ? pageHeads.event(event) : { title: isPending ? "Events" : "Event not found", description: null }),
     // An address for an event that does not exist should not be listed by search engines.
     noindex: !isPending && !isError && !event,
   });
@@ -120,7 +121,7 @@ export default function EventDetailPage() {
       </header>
 
       <div className="container-site">
-        <Photo src={eventImage(event)} alt="" ratio="aspect-[3/2] lg:aspect-[21/9]" priority className="shadow-[0_50px_80px_-50px_rgb(40_21_9/0.55)]" imageClassName="animate-settle" />
+        <Photo src={eventImage(event)} alt="" ratio="aspect-[3/2] lg:aspect-[21/9]" priority sizes={leadLayouts.event.wideSizes} className="shadow-[0_50px_80px_-50px_rgb(40_21_9/0.55)]" imageClassName="animate-settle" />
       </div>
 
       <section className="container-site grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-32">
@@ -191,7 +192,7 @@ export default function EventDetailPage() {
                 <Link to={`/events/${item.slug}`} className="group block">
                   <span className="block aspect-[4/5] overflow-hidden bg-beige">
                     <img
-                      src={eventImage(item)}
+                      {...responsiveImage(eventImage(item), "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw")}
                       alt=""
                       loading="lazy"
                       decoding="async"

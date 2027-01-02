@@ -8,18 +8,63 @@ import { RequireAdmin, RequireStaff } from "@/features/auth/guards";
 import { getErrorMessage } from "@/lib/errors";
 import { useApplyTheme } from "@/lib/theme";
 
+/**
+ * A public page, loaded when it is first needed. `ready()` loads it ahead of time: the page a
+ * visitor arrives on is loaded before anything is drawn (see `pageReady`), so it appears with
+ * the header in one go instead of a moment later.
+ */
+function sitePage(load: () => Promise<{ default: React.ComponentType }>) {
+  let Loaded: React.ComponentType | null = null;
+  const Lazy = React.lazy(load);
+  function Page() {
+    return Loaded ? <Loaded /> : <Lazy />;
+  }
+  Page.ready = () =>
+    load().then((module) => {
+      Loaded = module.default;
+    });
+  return Page;
+}
+
 // Public website
-const HomePage = React.lazy(() => import("@/pages/site/HomePage"));
-const AboutPage = React.lazy(() => import("@/pages/site/AboutPage"));
-const EventsPage = React.lazy(() => import("@/pages/site/EventsPage"));
-const EventDetailPage = React.lazy(() => import("@/pages/site/EventDetailPage"));
-const DiningPage = React.lazy(() => import("@/pages/site/DiningPage"));
-const GalleryPage = React.lazy(() => import("@/pages/site/GalleryPage"));
-const ContactPage = React.lazy(() => import("@/pages/site/ContactPage"));
-const ReservePage = React.lazy(() => import("@/pages/site/ReservePage"));
-const ReservationStatusPage = React.lazy(() => import("@/pages/site/ReservationStatusPage"));
-const PoliciesPage = React.lazy(() => import("@/pages/site/PoliciesPage"));
-const NotFoundPage = React.lazy(() => import("@/pages/site/NotFoundPage"));
+const HomePage = sitePage(() => import("@/pages/site/HomePage"));
+const AboutPage = sitePage(() => import("@/pages/site/AboutPage"));
+const EventsPage = sitePage(() => import("@/pages/site/EventsPage"));
+const EventDetailPage = sitePage(() => import("@/pages/site/EventDetailPage"));
+const DiningPage = sitePage(() => import("@/pages/site/DiningPage"));
+const GalleryPage = sitePage(() => import("@/pages/site/GalleryPage"));
+const ContactPage = sitePage(() => import("@/pages/site/ContactPage"));
+const ReservePage = sitePage(() => import("@/pages/site/ReservePage"));
+const ReservationStatusPage = sitePage(() => import("@/pages/site/ReservationStatusPage"));
+const PoliciesPage = sitePage(() => import("@/pages/site/PoliciesPage"));
+const NotFoundPage = sitePage(() => import("@/pages/site/NotFoundPage"));
+
+const arrivalPages: Record<string, { ready: () => Promise<void> }> = {
+  "/": HomePage,
+  "/about": AboutPage,
+  "/events": EventsPage,
+  "/dining": DiningPage,
+  "/gallery": GalleryPage,
+  "/contact": ContactPage,
+  "/reserve": ReservePage,
+  "/reservation": ReservationStatusPage,
+  "/policies": PoliciesPage,
+};
+
+/**
+ * Settles once the public page at this address has been loaded, or after a short wait if the
+ * connection is slow, and at once for the dashboard and the time clock. It never fails: a page
+ * that could not be loaded here is loaded, and its error shown, in the usual way.
+ */
+export function pageReady(pathname: string): Promise<void> {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const page = arrivalPages[path] ?? (/^\/events\/[^/]+$/.test(path) ? EventDetailPage : null);
+  if (!page) return Promise.resolve();
+  return Promise.race([
+    page.ready().catch(() => undefined),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 2000)),
+  ]);
+}
 
 // Dashboard
 const LoginPage = React.lazy(() => import("@/pages/admin/LoginPage"));

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { SampleBadge } from "@/components/ui/display";
 import { type MenuCategory, useMenu, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { pageHeads } from "@/lib/seo";
 import { stockImages } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ function MenuItem({ product }: { product: Product }) {
           src={product.image_url}
           alt={product.name}
           ratio="aspect-square"
+          sizes="112px"
           className={cn("w-24 shrink-0 sm:w-28", !product.is_available && "opacity-60")}
         />
       ) : null}
@@ -63,7 +65,7 @@ function MenuItem({ product }: { product: Product }) {
 
 export default function DiningPage() {
   const { content, photo } = useSiteContent();
-  usePageMeta({ title: "Restaurant and bar", description: content.dining_intro.body });
+  usePageMeta(pageHeads.dining(content));
   const menu = useMenu({ publicOnly: true });
   const categories = (menu.data ?? []).filter((category) => category.products.length > 0);
   // The words about the restaurant that are written for the About page; shown here too, ahead of the menu.
@@ -110,12 +112,14 @@ export default function DiningPage() {
               src="/images/venue/waterfront-tables-by-the-bay.webp"
               alt="Tables set out by the water at Bayfront Oasis"
               ratio="aspect-[4/3]"
+              sizes="(min-width: 1024px) 43vw, 100vw"
               className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)] sm:ml-[14%]"
             />
             <Photo
               src="/images/venue/venue-bamboo-bar-night.webp"
               alt="The bamboo bar lit up in the evening"
               ratio="aspect-[4/5]"
+              sizes="(min-width: 1024px) 17vw, 40vw"
               className="absolute bottom-0 left-0 w-[40%] border-[8px] border-ivory sm:-bottom-12 sm:w-[34%] sm:border-[10px]"
             />
           </Reveal>

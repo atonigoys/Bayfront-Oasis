@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { actions, eventImage, useContactInfo, useSiteEventTypes } from "@/components/site/content";
 import {
   accent,
+  HeroPhoto,
   Photo,
   ReserveBand,
   Reveal,
@@ -13,8 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { useGallery, useMenu, useSiteContent, useTestimonials } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { homeWordmark, leadLayouts, pageHeads } from "@/lib/seo";
 import { BRAND, stockImages } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
+import { responsiveImage } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
 import type { EventType } from "@/types/domain";
 
@@ -57,11 +60,10 @@ function Hero() {
   return (
     <section className="relative isolate -mt-[var(--header-h)] flex min-h-svh flex-col overflow-hidden bg-espresso-deep text-ivory">
       {heroImage ? (
-        <img
+        <HeroPhoto
           src={heroImage}
-          alt=""
-          fetchPriority="high"
-          decoding="async"
+          priority
+          {...leadLayouts.home}
           className="absolute inset-0 -z-20 size-full animate-settle object-cover"
         />
       ) : null}
@@ -69,7 +71,7 @@ function Hero() {
       <div className="container-site flex flex-1 flex-col items-center justify-center pb-12 pt-[calc(var(--header-h)+2.5rem)] text-center">
         <h1 className="flex w-full max-w-[17rem] animate-reveal items-center sm:max-w-[26rem] lg:max-w-[40rem]">
           <img
-            src={BRAND.wordmarkLight}
+            {...responsiveImage(homeWordmark.src, homeWordmark.sizes)}
             alt={hero.title.trim() || BRAND.name}
             width={1400}
             height={272}
@@ -121,6 +123,7 @@ function Introduction() {
           src={photo(intro.image_url, stockImages.intro)}
           alt=""
           ratio="aspect-[4/5]"
+          sizes="(min-width: 1024px) 40vw, 100vw"
           className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)]"
         />
       </Reveal>
@@ -138,7 +141,7 @@ function CelebrationsList({ events }: { events: EventType[] }) {
           {events.map((event, index) => (
             <img
               key={event.id}
-              src={eventImage(event)}
+              {...responsiveImage(eventImage(event), "(min-width: 1024px) 40vw, 1px")}
               alt=""
               loading="lazy"
               decoding="async"
@@ -163,6 +166,7 @@ function CelebrationsList({ events }: { events: EventType[] }) {
                 src={eventImage(event)}
                 alt=""
                 ratio="aspect-[4/3]"
+                sizes="(min-width: 640px) 128px, 96px"
                 className="w-24 shrink-0 sm:w-32 lg:hidden"
               />
               <span className="min-w-0 transition-transform duration-500 ease-out-quart lg:group-hover:translate-x-2 lg:group-focus-visible:translate-x-2">
@@ -232,6 +236,7 @@ function Dining() {
               src={stockImages.diningPlate}
               alt=""
               ratio="aspect-[3/4]"
+              sizes="(min-width: 1024px) 18vw, 36vw"
               className="absolute -bottom-10 right-5 hidden w-[36%] border-[10px] border-espresso bg-walnut sm:block"
             />
           )}
@@ -276,6 +281,14 @@ const frameLayout = [
   "col-span-2 aspect-[3/2] lg:col-span-3 lg:row-start-2 lg:aspect-auto",
 ];
 
+/** How wide each of those frames is shown. */
+const frameSizes = [
+  "(min-width: 1024px) 58vw, 100vw",
+  "(min-width: 1024px) 42vw, 50vw",
+  "(min-width: 1024px) 33vw, 50vw",
+  "(min-width: 1024px) 25vw, 100vw",
+];
+
 function Photographs() {
   const { content } = useSiteContent();
   const gallery = useGallery({ publishedOnly: true });
@@ -313,7 +326,13 @@ function Photographs() {
         {frames.map((frame, index) => (
           <div key={`${frame.src}-${index}`} className={cn("overflow-hidden bg-beige", frameLayout[index])}>
             {frame.src ? (
-              <img src={frame.src} alt={frame.alt} loading="lazy" decoding="async" className="size-full object-cover" />
+              <img
+                {...responsiveImage(frame.src, frameSizes[index])}
+                alt={frame.alt}
+                loading="lazy"
+                decoding="async"
+                className="size-full object-cover"
+              />
             ) : null}
           </div>
         ))}
@@ -362,7 +381,7 @@ function GuestWords() {
 
 export default function HomePage() {
   const { content } = useSiteContent();
-  usePageMeta({ description: content.home_hero.description });
+  usePageMeta(pageHeads.home(content));
   return (
     <>
       <Hero />

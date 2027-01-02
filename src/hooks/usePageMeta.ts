@@ -1,11 +1,7 @@
 import * as React from "react";
 import { useLocation } from "react-router";
-import { BRAND } from "@/lib/constants";
+import { fullTitle, plainDescription } from "@/lib/seo";
 import { useDocumentTitle } from "./useDocumentTitle";
-
-/** The description in index.html, used by pages that do not give their own. */
-const DEFAULT_DESCRIPTION =
-  "Bayfront Oasis is an events place and resto bar on the bay in Cataingan, Masbate. Reserve a table by the water or plan your celebration with us.";
 
 function setMeta(attribute: "name" | "property", key: string, content: string) {
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
@@ -17,17 +13,15 @@ function setMeta(attribute: "name" | "property", key: string, content: string) {
   tag.setAttribute("content", content);
 }
 
-/** One or two sentences of plain text: no gold-emphasis asterisks, no line breaks, not too long for a search result. */
-function plain(text: string): string {
-  const flat = text.replace(/\*/g, "").replace(/\s+/g, " ").trim();
-  if (flat.length <= 170) return flat;
-  const cut = flat.slice(0, 168);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 120))}…`;
-}
-
-/** Asks search engines not to list the page it is used on. The request is withdrawn on leaving. */
+/**
+ * Asks search engines not to list the page it is used on. The request is withdrawn on leaving.
+ * A page that should be listed also removes a request left in the HTML it was served with:
+ * the not-found page is served for any address the build did not know, which can include an
+ * event added since.
+ */
 function useNoIndex(active: boolean): void {
   React.useEffect(() => {
+    for (const served of document.head.querySelectorAll('meta[name="robots"]')) served.remove();
     if (!active) return;
     const tag = document.createElement("meta");
     tag.name = "robots";
@@ -39,7 +33,8 @@ function useNoIndex(active: boolean): void {
 
 /**
  * What a public page tells browsers and search engines about itself: the tab title, and
- * its own address, title and description in the tags that index.html sets for the home page.
+ * its own address, title and description. The HTML each page is served with already carries
+ * these (see scripts/prerender.ts and src/lib/seo.ts); this keeps them right while browsing.
  */
 export function usePageMeta({
   title,
@@ -58,8 +53,7 @@ export function usePageMeta({
   React.useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
     const url = `${window.location.origin}${path}`;
-    const fullTitle = title ? `${title} · ${BRAND.name}` : `${BRAND.name} · Events Place & Resto Bar`;
-    const summary = plain(description?.trim() || DEFAULT_DESCRIPTION);
+    const summary = plainDescription(description);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -69,8 +63,10 @@ export function usePageMeta({
     }
     canonical.href = url;
     setMeta("property", "og:url", url);
-    setMeta("property", "og:title", fullTitle);
+    setMeta("property", "og:title", fullTitle(title));
+    setMeta("name", "twitter:title", fullTitle(title));
     setMeta("name", "description", summary);
     setMeta("property", "og:description", summary);
+    setMeta("name", "twitter:description", summary);
   }, [title, description, pathname]);
 }

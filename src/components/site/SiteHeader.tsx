@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/dialog";
 import { useBusinessSettings } from "@/features/content/api";
 import { BRAND } from "@/lib/constants";
+import { responsiveImage } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
 import { actions, useContactInfo, useHasGallery } from "./content";
 import { Wordmark } from "./parts";
@@ -37,6 +38,7 @@ export function useSiteNavigation() {
  */
 export function SiteHeader({ transparent, home = false }: { transparent: boolean; home?: boolean }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const menuButton = React.useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const contact = useContactInfo();
   const { settings } = useBusinessSettings();
@@ -75,7 +77,7 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
           <Wordmark />
           {settings.logo_url ? null : (
             <img
-              src={transparent ? BRAND.wordmarkLight : BRAND.wordmark}
+              {...responsiveImage(transparent ? BRAND.wordmarkLight : BRAND.wordmark, "165px")}
               alt=""
               width={1400}
               height={272}
@@ -110,6 +112,7 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
         )}
 
         <button
+          ref={menuButton}
           type="button"
           className={cn(
             "-mr-2 grid size-10 place-items-center rounded-sm transition-colors lg:hidden",
@@ -125,7 +128,19 @@ export function SiteHeader({ transparent, home = false }: { transparent: boolean
       </div>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="right" width="max-w-sm" className="bg-ivory text-espresso" aria-describedby={undefined}>
+        <SheetContent
+          side="right"
+          width="max-w-sm"
+          className="bg-ivory text-espresso"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            // The menu is opened by a plain button, not a dialog trigger, so where the keyboard
+            // returns to has to be said here; otherwise it is left on the page body. This holds
+            // however the menu closes: Escape, its close button, or choosing a link.
+            event.preventDefault();
+            menuButton.current?.focus({ preventScroll: true });
+          }}
+        >
           <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
           <div className="flex h-[var(--header-h,4rem)] shrink-0 items-center px-6">
             <Wordmark />
