@@ -10,7 +10,7 @@
 // file extensions, and uses nothing from the browser.
 import type { SiteContentMap } from "../features/content/defaults";
 import type { EventType, GalleryImage } from "../types/domain";
-import { BRAND, eventsBannerImage, eventStockImages, stockImages } from "./constants.ts";
+import { BRAND, eventsBannerImage, eventStockImages, galleryBannerImage, stockImages } from "./constants.ts";
 
 /** The address the site is published at. Canonical links and link previews are written with it. */
 export const SITE_ORIGIN = "https://bayfront-oasis.vercel.app";
@@ -37,16 +37,13 @@ export function eventImage(event: Pick<EventType, "image_url" | "slug">): string
   return event.image_url || eventStockImages[event.slug] || stockImages.events;
 }
 
-/** The photograph that opens the gallery: the one chosen for it, else the first waterfront photograph, else the first of any kind. */
-export function galleryLead(
-  content: SiteContentMap,
-  images: Pick<GalleryImage, "image_url" | "category">[],
-): string {
-  return (
-    content.gallery_intro.image_url ||
-    (images.find((image) => image.category === "waterfront") ?? images[0])?.image_url ||
-    stockImages.bayMorning
-  );
+/**
+ * The photograph that opens the gallery: the one chosen for it in the dashboard, else the venue's
+ * garden at night. It is deliberately not taken from the gallery's own photographs, which are all
+ * shown in the grid below it.
+ */
+export function galleryLead(content: SiteContentMap): string {
+  return content.gallery_intro.image_url || galleryBannerImage;
 }
 
 export interface PageHead {
@@ -133,7 +130,7 @@ export function publicPages(
       (event): PublicPage => ({ path: `/events/${event.slug}`, ...pageHeads.event(event), image: eventImage(event), lead: "event", listed: true }),
     ),
     { path: "/dining", ...pageHeads.dining(content), image: content.dining_intro.image_url || stockImages.diningSpread, lead: "banner", listed: true },
-    { path: "/gallery", ...pageHeads.gallery(content), image: galleryLead(content, gallery), lead: "banner", listed: gallery.length > 0 },
+    { path: "/gallery", ...pageHeads.gallery(content), image: galleryLead(content), lead: "banner", listed: gallery.length > 0 },
     { path: "/contact", ...pageHeads.contact(content), image: homeImage, listed: true },
     { path: "/reserve", ...pageHeads.reserve(), image: homeImage, listed: true },
     { path: "/reservation", ...pageHeads.reservation(), image: homeImage, listed: false },

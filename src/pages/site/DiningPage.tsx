@@ -17,7 +17,7 @@ import { SampleBadge } from "@/components/ui/display";
 import { type MenuCategory, useMenu, useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { pageHeads } from "@/lib/seo";
-import { stockImages } from "@/lib/constants";
+import { diningTableImage, firstUnused, stockImages, waterfrontTablesImage } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/domain";
@@ -64,8 +64,13 @@ function MenuItem({ product }: { product: Product }) {
 }
 
 export default function DiningPage() {
-  const { content, photo } = useSiteContent();
+  const { content, photo, isPending } = useSiteContent();
   usePageMeta(pageHeads.dining(content));
+  const banner = photo(content.dining_intro.image_url, stockImages.diningSpread);
+  // The picture beside the words is the table laid in the garden. If that is the photograph
+  // chosen for the banner above, the tables by the water are shown here instead, so the page
+  // never carries the same photograph twice. Not known until the page copy has arrived.
+  const beside = isPending ? null : firstUnused([diningTableImage, waterfrontTablesImage], [banner]);
   const menu = useMenu({ publicOnly: true });
   const categories = (menu.data ?? []).filter((category) => category.products.length > 0);
   // The words about the restaurant that are written for the About page; shown here too, ahead of the menu.
@@ -80,7 +85,7 @@ export default function DiningPage() {
       <PageHero
         heading={content.dining_intro.heading}
         body={content.dining_intro.body}
-        image={photo(content.dining_intro.image_url, stockImages.diningSpread)}
+        image={banner}
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild variant="gold" size="lg">
@@ -109,8 +114,12 @@ export default function DiningPage() {
           </Reveal>
           <Reveal className="relative pb-10 sm:pb-0 lg:col-span-6 lg:col-start-7" delay={120}>
             <Photo
-              src="/images/venue/waterfront-tables-by-the-bay.webp"
-              alt="Tables set out by the water at Bayfront Oasis"
+              src={beside}
+              alt={
+                beside === diningTableImage
+                  ? "A long table laid for a celebration in the garden at Bayfront Oasis"
+                  : "Tables set out by the water at Bayfront Oasis"
+              }
               ratio="aspect-[4/3]"
               sizes="(min-width: 1024px) 43vw, 100vw"
               className="shadow-[0_40px_70px_-45px_rgb(40_21_9/0.55)] sm:ml-[14%]"

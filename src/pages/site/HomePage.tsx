@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useGallery, useMenu, useSiteContent, useTestimonials } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { homeWordmark, leadLayouts, pageHeads } from "@/lib/seo";
-import { BRAND, stockImages } from "@/lib/constants";
+import { BRAND, diningTableImage, firstUnused, stockImages, welcomeSignImage } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import { responsiveImage } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
@@ -216,8 +216,20 @@ function Celebrations() {
   );
 }
 
+/**
+ * The restaurant's photograph: the one chosen for the Dining page. If the opening of this page
+ * already shows that one, the table laid in the garden is shown instead, so nothing repeats.
+ */
+function useDiningPicture(): string | null {
+  const { content, photo } = useSiteContent();
+  const own = content.dining_intro.image_url;
+  if (!own) return photo(null, stockImages.dining);
+  return firstUnused([own, diningTableImage, stockImages.dining], [content.home_hero.image_url, content.home_intro.image_url]);
+}
+
 function Dining() {
-  const { content, photo, isPending } = useSiteContent();
+  const { content, isPending } = useSiteContent();
+  const picture = useDiningPicture();
   const menu = useMenu({ publicOnly: true });
   const featured = (menu.data ?? [])
     .flatMap((category) => category.products)
@@ -230,7 +242,7 @@ function Dining() {
     <section className="bg-espresso text-ivory">
       <div className="container-site grid items-center gap-14 py-24 lg:grid-cols-12 lg:gap-16 lg:py-40">
         <Reveal className="relative lg:col-span-6">
-          <Photo src={photo(ownImage, stockImages.dining)} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
+          <Photo src={picture} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
           {ownImage || isPending ? null : (
             <Photo
               src={stockImages.diningPlate}
@@ -290,18 +302,34 @@ const frameSizes = [
 ];
 
 function Photographs() {
-  const { content } = useSiteContent();
+  const { content, photo, isPending: contentPending } = useSiteContent();
+  const events = useSiteEventTypes();
+  const diningPicture = useDiningPicture();
   const gallery = useGallery({ publishedOnly: true });
   const published = gallery.data ?? [];
   // While the gallery is on its way, assume it has photographs: the frames wait empty, so the
   // bundled set does not show first and then change.
   const fromGallery = gallery.isPending || published.length > 0;
+  // Which four to show depends on what the rest of the page shows, so that is waited for too.
+  const waiting = gallery.isPending || contentPending || events.isPending;
+
+  // The photographs the sections above and below already show. The gallery's photographs that
+  // are not among them come first here, so the page does not carry the same one twice.
+  const shownElsewhere = [
+    photo(content.home_hero.image_url, stockImages.hero),
+    photo(content.home_intro.image_url, stockImages.intro),
+    diningPicture,
+    ...events.eventTypes.map(eventImage),
+    welcomeSignImage,
+  ];
+  const fresh = published.filter((image) => !shownElsewhere.includes(image.image_url));
+  const repeated = published.filter((image) => shownElsewhere.includes(image.image_url));
 
   // The venue's own photographs once there are any; until then, the bundled set as atmosphere.
-  const frames: Frame[] = gallery.isPending
+  const frames: Frame[] = waiting
     ? Array.from({ length: 4 }, () => ({ src: "", alt: "" }))
     : fromGallery
-      ? published.slice(0, 4).map((image) => ({ src: image.image_url, alt: image.caption || "" }))
+      ? [...fresh, ...repeated].slice(0, 4).map((image) => ({ src: image.image_url, alt: image.caption || "" }))
       : [stockImages.shore, stockImages.about, stockImages.bayMorning, stockImages.aboutSecondary].map((src) => ({
           src,
           alt: "",

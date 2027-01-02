@@ -196,6 +196,30 @@ export const stockImages = {
 /** The venue's own photograph for the Events page banner, used until one is chosen in the dashboard. */
 export const eventsBannerImage = "/images/venue/event-night-party-stage.webp";
 
+/** The venue's own photograph for the Gallery page banner, used until one is chosen in the dashboard. It is not one of the gallery's photographs, so the page does not show it twice. */
+export const galleryBannerImage = "/images/venue/venue-garden-lights-night.webp";
+
+/** The venue's photograph of a table laid in the garden, shown with the words about the restaurant. */
+export const diningTableImage = "/images/venue/dining-garden-table-setting.webp";
+
+/** The venue's photograph of the tables by the water. */
+export const waterfrontTablesImage = "/images/venue/waterfront-tables-by-the-bay.webp";
+
+/** The photograph beside the closing invitation to reserve. */
+export const welcomeSignImage = "/images/venue/venue-welcome-sign.webp";
+
+/**
+ * The first of `candidates` that the page is not already showing, so one page never carries
+ * the same photograph twice. When every one is already shown, the first is used.
+ */
+export function firstUnused(
+  candidates: (string | null | undefined)[],
+  shown: (string | null | undefined)[],
+): string | null {
+  const known = candidates.filter((src): src is string => Boolean(src));
+  return known.find((src) => !shown.includes(src)) ?? known[0] ?? null;
+}
+
 export const eventStockImages: Record<string, string> = {
   weddings: "/images/stock/event-wedding.jpg",
   "birthday-celebrations": "/images/stock/event-birthday.jpg",

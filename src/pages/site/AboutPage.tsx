@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { pageHeads } from "@/lib/seo";
-import { stockImages } from "@/lib/constants";
+import { diningTableImage, firstUnused, stockImages } from "@/lib/constants";
 
 const sectionHeading = "display font-light tracking-[-0.015em] text-[clamp(2.1rem,4.6vw,3.9rem)]";
 
@@ -18,6 +18,12 @@ export default function AboutPage() {
   const story = paragraphs(about.story);
   const philosophy = paragraphs(about.philosophy);
   const dining = paragraphs(about.dining);
+  // The restaurant's photograph is the one chosen for the Dining page. If this page already
+  // shows that one higher up, the table laid in the garden is shown instead.
+  const ownDining = content.dining_intro.image_url;
+  const diningPicture = ownDining
+    ? firstUnused([ownDining, diningTableImage, stockImages.bar], [about.image_url, about.secondary_image_url])
+    : photo(null, stockImages.bar);
   const highlights = (Array.isArray(about.highlights) ? about.highlights : []).filter(
     (item) => item && (item.title?.trim() || item.body?.trim()),
   );
@@ -99,7 +105,7 @@ export default function AboutPage() {
         <section className="bg-espresso text-ivory">
           <div className="container-site grid items-center gap-12 py-24 lg:grid-cols-12 lg:gap-16 lg:py-40">
             <Reveal className="lg:col-span-6 lg:order-2 lg:col-start-7">
-              <Photo src={photo(content.dining_intro.image_url, stockImages.bar)} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
+              <Photo src={diningPicture} alt="" ratio="aspect-[4/3]" className="bg-walnut" />
             </Reveal>
             <Reveal className="lg:col-span-5 lg:order-1" delay={100}>
               <h2 className={`${sectionHeading} text-ivory`}>{accent(about.dining_heading, "dark")}</h2>

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/display";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
-import { BRAND } from "@/lib/constants";
+import { BRAND, welcomeSignImage } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
 import { responsiveImage, tallImage } from "@/lib/responsive";
 import { leadLayouts } from "@/lib/seo";
@@ -330,7 +330,7 @@ export function ReserveBand({
   body = "Choose your date and tell us how many are coming. It takes a few short steps.",
   actionLabel = actions.table.label,
   to = actions.table.to,
-  image = "/images/venue/venue-welcome-sign.webp",
+  image = welcomeSignImage,
 }: {
   heading?: string;
   body?: string;

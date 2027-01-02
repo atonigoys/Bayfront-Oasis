@@ -285,11 +285,9 @@ export default function GalleryPage() {
       <PageHero
         heading={content.gallery_intro.heading}
         body={content.gallery_intro.body}
-        image={content.gallery_intro.image_url || (gallery.isPending ? null : galleryLead(content, images))}
-        slides={images
-          .filter((image) => !image.width || !image.height || image.width >= image.height)
-          .slice(0, 8)
-          .map((image) => image.image_url)}
+        // One photograph, and not one from the grid below: every gallery photograph is shown
+        // there, so using them here as well would show each of them twice on this page.
+        image={galleryLead(content)}
       />
       <ContentNotice />
 
