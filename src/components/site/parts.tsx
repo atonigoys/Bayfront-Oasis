@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/display";
 import { useBusinessSettings, useSiteContent } from "@/features/content/api";
-import { BRAND, welcomeSignImage } from "@/lib/constants";
+import { BRAND } from "@/lib/constants";
 import { getErrorMessage } from "@/lib/errors";
 import { responsiveImage, tallImage } from "@/lib/responsive";
 import { leadLayouts } from "@/lib/seo";
@@ -324,19 +324,19 @@ export function TextLink({
   );
 }
 
-/** The closing invitation on most pages: a photograph, one line and the way to reserve. */
+/** The closing invitation on most pages: one line and the way to reserve, on a plain brown band. */
 export function ReserveBand({
   heading = "Your table, or your celebration, by the bay.",
   body = "Choose your date and tell us how many are coming. It takes a few short steps.",
   actionLabel = actions.table.label,
   to = actions.table.to,
-  image = welcomeSignImage,
+  image = null,
 }: {
   heading?: string;
   body?: string;
   actionLabel?: string;
   to?: string;
-  /** Pass `null` for a plain band with no photograph. */
+  /** A photograph to set beside the words. The band is plain without one, which is how every page uses it. */
   image?: string | null;
 }) {
   return (

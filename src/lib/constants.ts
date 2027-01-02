@@ -205,8 +205,6 @@ export const diningTableImage = "/images/venue/dining-garden-table-setting.webp"
 /** The venue's photograph of the tables by the water. */
 export const waterfrontTablesImage = "/images/venue/waterfront-tables-by-the-bay.webp";
 
-/** The photograph beside the closing invitation to reserve. */
-export const welcomeSignImage = "/images/venue/venue-welcome-sign.webp";
 
 /**
  * The first of `candidates` that the page is not already showing, so one page never carries
@@ -224,7 +222,8 @@ export const eventStockImages: Record<string, string> = {
   weddings: "/images/stock/event-wedding.jpg",
   "birthday-celebrations": "/images/stock/event-birthday.jpg",
   anniversaries: "/images/stock/event-anniversary.jpg",
-  "corporate-gatherings": "/images/stock/event-corporate.jpg",
+  // The venue's own photograph of the lounge at night, in place of a stock picture.
+  "corporate-gatherings": "/images/venue/venue-lounge-night.webp",
   "family-celebrations": "/images/stock/event-family.jpg",
   "private-events": "/images/stock/event-private.jpg",
 };

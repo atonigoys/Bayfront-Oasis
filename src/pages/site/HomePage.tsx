@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useGallery, useMenu, useSiteContent, useTestimonials } from "@/features/content/api";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { homeWordmark, leadLayouts, pageHeads } from "@/lib/seo";
-import { BRAND, diningTableImage, firstUnused, stockImages, welcomeSignImage } from "@/lib/constants";
+import { BRAND, diningTableImage, firstUnused, stockImages } from "@/lib/constants";
 import { formatPeso } from "@/lib/money";
 import { responsiveImage } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
@@ -313,14 +313,13 @@ function Photographs() {
   // Which four to show depends on what the rest of the page shows, so that is waited for too.
   const waiting = gallery.isPending || contentPending || events.isPending;
 
-  // The photographs the sections above and below already show. The gallery's photographs that
+  // The photographs the sections above already show. The gallery's photographs that
   // are not among them come first here, so the page does not carry the same one twice.
   const shownElsewhere = [
     photo(content.home_hero.image_url, stockImages.hero),
     photo(content.home_intro.image_url, stockImages.intro),
     diningPicture,
     ...events.eventTypes.map(eventImage),
-    welcomeSignImage,
   ];
   const fresh = published.filter((image) => !shownElsewhere.includes(image.image_url));
   const repeated = published.filter((image) => shownElsewhere.includes(image.image_url));
