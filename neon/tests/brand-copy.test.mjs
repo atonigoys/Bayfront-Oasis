@@ -1,10 +1,11 @@
-// The brand copy migration, tested on an in-memory Postgres built from the real migrations.
+// The brand copy migration and the headlines that followed it, tested on an in-memory Postgres built from the real migrations.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { defaultSiteContent, mergeContent } from "../../src/features/content/defaults.ts";
 import { createNeonDatabase } from "./neon-database.mjs";
 
 const migration = readFileSync(new URL("../migrations/20261230001300_brand_copy.sql", import.meta.url), "utf8");
+const headlines = readFileSync(new URL("../migrations/20270102001600_headlines.sql", import.meta.url), "utf8");
 let db;
 const content = async (key) => (await db.query("select content from public.site_content where key = $1", [key])).rows[0].content;
 
@@ -14,6 +15,8 @@ beforeAll(async () => {
   await db.query(`update public.site_content set content = jsonb_set(content, '{heading}', '"Our own gallery title"') where key = 'gallery_intro'`);
   await db.exec(migration);
   await db.exec(migration); // safe to run twice
+  await db.exec(headlines);
+  await db.exec(headlines); // safe to run twice
 }, 120_000);
 
 describe("brand copy", () => {

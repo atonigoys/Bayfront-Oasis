@@ -503,7 +503,7 @@ export default function ReservePage() {
             stepIndex === 0 ? "max-w-[16ch] text-[clamp(2.4rem,5.6vw,4.25rem)]" : "text-[clamp(1.6rem,3vw,2.25rem)]",
           )}
         >
-          Your Next Unforgettable Moment <em className="not-italic text-gold-deep">Starts Here.</em>
+          Reserve your <em className="not-italic text-gold-deep">table or event.</em>
         </h1>
         {stepIndex === 0 ? (
           <p className="mt-6 max-w-[56ch] text-lg leading-[1.75] text-muted">
